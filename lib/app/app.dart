@@ -13,10 +13,11 @@ class RunCoachApp extends StatelessWidget {
 
   static const String appName = 'Falcata';
 
-  /// Riga di paternita', mostrata all'avvio e nelle impostazioni.
-  static const String credit = 'Ideata da Carlo Di Luigi';
+  /// Riga di paternita'. Sta in fondo alle impostazioni, non all'avvio:
+  /// la prima pagina e' tutta del marchio.
+  static const String credit = 'Creata da Carlo Di Luigi';
 
-  static const String version = '2.13.0';
+  static const String version = '2.14.0';
 
   /// Da quale scelta dell'utente dipende il tema.
   ///

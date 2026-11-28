@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,74 +82,76 @@ class _SplashScreenState extends State<SplashScreen> {
           behavior: HitTestBehavior.opaque,
           onTap: _goOn,
           child: SafeArea(
-            child: AnimatedOpacity(
-              opacity: _visible ? 1 : 0,
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOut,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-                child: Column(
-                  children: <Widget>[
-                    Expanded(
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            // Il segno dell'app, lo stesso dell'icona: tre
-                            // falcate che si allungano.
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                _Stride(width: 30, color: p.accent),
-                                const SizedBox(height: 9),
-                                _Stride(width: 48, color: p.accent),
-                                const SizedBox(height: 9),
-                                _Stride(width: 68, color: p.accent),
-                              ],
-                            ),
-                            const SizedBox(height: 26),
-                            Text(
-                              RunCoachApp.appName.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 42,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 7,
-                                color: p.ink,
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                // IL MARCHIO PRENDE LA PAGINA
+                // ---------------------------
+                // Tutto si misura sulla larghezza dello schermo, non in
+                // punti fissi: su un telefono piccolo e su uno grande il
+                // segno occupa la stessa parte della pagina.
+                final double largo = math.min(c.maxWidth, c.maxHeight * 0.62);
+                final double segno = largo * 0.78;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+                  child: Column(
+                    children: <Widget>[
+                      Expanded(
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              // Il segno dell'app, lo stesso dell'icona: tre
+                              // falcate che si allungano, una dopo l'altra.
+                              _Segno(
+                                larghezza: segno,
+                                colore: p.accent,
+                                acceso: _visible,
                               ),
-                            ),
-                            const SizedBox(height: 16),
-                            // La riga di paternita' sta qui, subito sotto il
-                            // nome, e non in fondo allo schermo: in fondo era
-                            // piccola e scolorita, cioe' illeggibile. E' un
-                            // sottotitolo, non una nota a pie' di pagina.
-                            Text(
-                              RunCoachApp.credit,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: 0.4,
-                                color: p.inkSoft,
+                              SizedBox(height: segno * 0.16),
+                              AnimatedOpacity(
+                                opacity: _visible ? 1 : 0,
+                                duration: const Duration(milliseconds: 600),
+                                curve: Curves.easeOut,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    RunCoachApp.appName.toUpperCase(),
+                                    style: TextStyle(
+                                      fontFamily: AppText.numberFamily,
+                                      fontSize: segno * 0.25,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: segno * 0.035,
+                                      height: 1,
+                                      color: p.ink,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 30),
-                            Text(
-                              hasName
-                                  ? settings.settings.greeting
-                                  : 'Allenati meglio',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: -0.2,
-                                color: p.inkFaint,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
+                      AnimatedOpacity(
+                        opacity: _visible ? 1 : 0,
+                        duration: const Duration(milliseconds: 900),
+                        curve: Curves.easeOut,
+                        child: Text(
+                          hasName
+                              ? settings.settings.greeting
+                              : 'Allenati meglio',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.2,
+                            color: p.inkSoft,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -157,20 +160,44 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 }
 
-class _Stride extends StatelessWidget {
-  const _Stride({required this.width, required this.color});
+/// Le tre falcate dell'icona, in grande, che si allungano una dopo l'altra
+/// come tre passi che prendono velocita'.
+class _Segno extends StatelessWidget {
+  const _Segno({
+    required this.larghezza,
+    required this.colore,
+    required this.acceso,
+  });
 
-  final double width;
-  final Color color;
+  final double larghezza;
+  final Color colore;
+  final bool acceso;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: 4,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(2),
+    // Proporzioni dell'icona: 18, 32 e 46 su 46, spessore 8.
+    final double spessore = larghezza * 0.17;
+    final double spazio = spessore * 0.7;
+    const List<double> quote = <double>[0.39, 0.70, 1.0];
+    return SizedBox(
+      width: larghezza,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (int i = 0; i < quote.length; i++) ...<Widget>[
+            if (i > 0) SizedBox(height: spazio),
+            AnimatedContainer(
+              duration: Duration(milliseconds: 520 + i * 160),
+              curve: Curves.easeOutCubic,
+              width: acceso ? larghezza * quote[i] : spessore,
+              height: spessore,
+              decoration: BoxDecoration(
+                color: colore,
+                borderRadius: BorderRadius.circular(spessore / 2),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -152,6 +152,36 @@ class ActivityProvider extends ChangeNotifier {
     return _persist();
   }
 
+  /// Aggiunge molte attivita' insieme e salva una volta sola.
+  ///
+  /// E' l'importazione: cinquecento corse aggiunte con [add] riscriverebbero
+  /// l'archivio intero cinquecento volte. Restituisce quante ne ha aggiunte
+  /// (zero se il salvataggio non e' riuscito).
+  Future<int> addMany(List<RunningActivity> nuove) async {
+    if (nuove.isEmpty) return 0;
+    _activities = <RunningActivity>[...nuove, ..._activities];
+    _recordsCache = null;
+    _runIndexCache = null;
+    _loadCache = null;
+    _loadSeriesCache = null;
+    _readinessCache = null;
+    _zonesCache = null;
+    _sort();
+    notifyListeners();
+
+    for (final RunningActivity a in nuove) {
+      final String? shoeId = a.shoeId;
+      if (shoeId == null) continue;
+      await _shoes.addActivityDistance(
+        shoeId: shoeId,
+        meters: a.distanceMeters,
+        when: a.startTime,
+      );
+    }
+
+    return await _persist() ? nuove.length : 0;
+  }
+
   /// Aggiorna una attivita' esistente, correggendo i km delle scarpe.
   Future<bool> update(RunningActivity activity) async {
     final RunningActivity? previous = byId(activity.id);

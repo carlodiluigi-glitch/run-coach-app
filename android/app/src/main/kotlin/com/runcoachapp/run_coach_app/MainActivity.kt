@@ -14,11 +14,22 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.util.zip.GZIPInputStream
+import java.io.OutputStream
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -59,6 +70,43 @@ class MainActivity : FlutterActivity() {
     private val openFileCode = 4714
     private var pendingResult: MethodChannel.Result? = null
     private var pendingContent: String? = null
+
+    // ================= L'IMPORTAZIONE DI MOLTE CORSE =================
+    //
+    // PERCHE' I FILE SI LEGGONO UNO ALLA VOLTA
+    // ----------------------------------------
+    // L'archivio che Garmin o Strava mandano per email puo' contenere mille
+    // corse. Passarle a Dart tutte insieme vorrebbe dire tenerle tutte in
+    // memoria in una volta, e sui telefoni economici l'app si chiuderebbe.
+    // Quindi: alla scelta si fa solo l'ELENCO (e gli zip si copiano nella
+    // cache, per poterli rileggere a pezzi), poi Dart chiede un file alla
+    // volta, lo legge, lo butta, e passa al successivo.
+    private val openRunFilesCode = 4716
+    private var runFilesResult: MethodChannel.Result? = null
+
+    private class FileCorsa(
+        val nome: String,
+        val uri: Uri?,
+        val zip: File?,
+        val voce: String?
+    )
+
+    private val fileCorsa = mutableListOf<FileCorsa>()
+
+    // ================= L'ESPORTAZIONE DI TUTTE LE CORSE =================
+    //
+    // Stesso principio dell'importazione, al contrario: Dart prepara un GPX
+    // alla volta e lo manda qui, che lo scrive subito - dentro uno zip o
+    // come file a parte in una cartella scelta dall'utente. Mille corse non
+    // stanno mai in memoria tutte insieme. Le scritture vanno in fila su un
+    // solo filo, fuori dall'interfaccia, nell'ordine in cui arrivano.
+    private val exportZipCode = 4717
+    private val exportFolderCode = 4718
+    private var exportResult: MethodChannel.Result? = null
+    private var exportZip: ZipOutputStream? = null
+    private var exportStream: OutputStream? = null
+    private var exportCartella: Uri? = null
+    private val exportFila: ExecutorService = Executors.newSingleThreadExecutor()
 
     // ====================== IL CONTAPASSI ======================
     //
@@ -264,6 +312,85 @@ class MainActivity : FlutterActivity() {
                     }
 
                     // Chiede quale copia rileggere e ne restituisce il testo.
+                    // ----------------------- importare molte corse insieme
+                    "pickRunFiles" -> {
+                        if (runFilesResult != null) {
+                            result.success(null)
+                        } else {
+                            runFilesResult = result
+                            try {
+                                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                    addCategory(Intent.CATEGORY_OPENABLE)
+                                    type = "*/*"
+                                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                                }
+                                startActivityForResult(intent, openRunFilesCode)
+                            } catch (error: Exception) {
+                                runFilesResult = null
+                                result.success(null)
+                            }
+                        }
+                    }
+
+                    "readRunFile" -> {
+                        val indice = call.argument<Int>("index") ?: -1
+                        Thread {
+                            val dati = leggiFileCorsa(indice)
+                            runOnUiThread { result.success(dati) }
+                        }.start()
+                    }
+
+                    "clearRunFiles" -> {
+                        pulisciFileCorsa()
+                        result.success(true)
+                    }
+
+                    // ------------------------ esportare tutte le corse
+                    "exportRunsBegin" -> {
+                        if (exportResult != null) {
+                            result.success(false)
+                        } else {
+                            chiudiEsportazione()
+                            val modo = call.argument<String>("mode") ?: "zip"
+                            val nome = call.argument<String>("name") ?: "Falcata-corse.zip"
+                            exportResult = result
+                            try {
+                                if (modo == "folder") {
+                                    startActivityForResult(
+                                        Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),
+                                        exportFolderCode
+                                    )
+                                } else {
+                                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                        addCategory(Intent.CATEGORY_OPENABLE)
+                                        type = "application/zip"
+                                        putExtra(Intent.EXTRA_TITLE, nome)
+                                    }
+                                    startActivityForResult(intent, exportZipCode)
+                                }
+                            } catch (error: Exception) {
+                                exportResult = null
+                                result.success(false)
+                            }
+                        }
+                    }
+
+                    "exportRunsAdd" -> {
+                        val nome = call.argument<String>("name") ?: "corsa.gpx"
+                        val testo = call.argument<String>("content") ?: ""
+                        exportFila.execute {
+                            val ok = scriviEsportazione(nome, testo)
+                            runOnUiThread { result.success(ok) }
+                        }
+                    }
+
+                    "exportRunsEnd" -> {
+                        exportFila.execute {
+                            val ok = chiudiEsportazione()
+                            runOnUiThread { result.success(ok) }
+                        }
+                    }
+
                     "openTextFile" -> {
                         if (pendingResult != null) {
                             result.success(null)
@@ -508,6 +635,60 @@ class MainActivity : FlutterActivity() {
      */
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == exportZipCode || requestCode == exportFolderCode) {
+            val risposta = exportResult
+            exportResult = null
+            if (risposta == null) return
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) {
+                risposta.success(false)
+                return
+            }
+            try {
+                if (requestCode == exportZipCode) {
+                    val out = contentResolver.openOutputStream(uri, "w")
+                    if (out == null) {
+                        risposta.success(false)
+                        return
+                    }
+                    exportStream = out
+                    exportZip = ZipOutputStream(out.buffered())
+                } else {
+                    exportCartella = DocumentsContract.buildDocumentUriUsingTree(
+                        uri,
+                        DocumentsContract.getTreeDocumentId(uri)
+                    )
+                }
+                risposta.success(true)
+            } catch (error: Exception) {
+                chiudiEsportazione()
+                risposta.success(false)
+            }
+            return
+        }
+        if (requestCode == openRunFilesCode) {
+            val risposta = runFilesResult
+            runFilesResult = null
+            if (risposta == null) return
+            val scelti = mutableListOf<Uri>()
+            if (resultCode == RESULT_OK && data != null) {
+                val clip = data.clipData
+                if (clip != null) {
+                    for (i in 0 until clip.itemCount) scelti.add(clip.getItemAt(i).uri)
+                } else {
+                    data.data?.let { scelti.add(it) }
+                }
+            }
+            if (scelti.isEmpty()) {
+                risposta.success(null)
+                return
+            }
+            Thread {
+                val nomi = preparaFileCorsa(scelti)
+                runOnUiThread { risposta.success(nomi) }
+            }.start()
+            return
+        }
         if (requestCode != saveFileCode && requestCode != openFileCode) return
 
         val risposta = pendingResult
@@ -537,6 +718,162 @@ class MainActivity : FlutterActivity() {
             }
         } catch (error: Exception) {
             risposta.success(if (requestCode == saveFileCode) false else null)
+        }
+    }
+
+    // ------------------------------------------ esportare tutte le corse
+    private fun scriviEsportazione(nome: String, testo: String): Boolean {
+        return try {
+            val zip = exportZip
+            val cartella = exportCartella
+            val byte = testo.toByteArray(Charsets.UTF_8)
+            if (zip != null) {
+                zip.putNextEntry(ZipEntry(nome))
+                zip.write(byte)
+                zip.closeEntry()
+                true
+            } else if (cartella != null) {
+                // "octet-stream" e non un tipo GPX: cosi' Android tiene il nome
+                // cosi' com'e', senza appiccicare un'estensione sua.
+                val doc = DocumentsContract.createDocument(
+                    contentResolver, cartella, "application/octet-stream", nome
+                ) ?: return false
+                contentResolver.openOutputStream(doc, "w")?.use { it.write(byte) } ?: return false
+                true
+            } else {
+                false
+            }
+        } catch (error: Throwable) {
+            false
+        }
+    }
+
+    private fun chiudiEsportazione(): Boolean {
+        var ok = true
+        try {
+            exportZip?.close()
+        } catch (error: Throwable) {
+            ok = false
+        }
+        try {
+            exportStream?.close()
+        } catch (error: Throwable) {
+        }
+        exportZip = null
+        exportStream = null
+        exportCartella = null
+        return ok
+    }
+
+    // ------------------------------------------ importare molte corse
+    private fun cartellaImport(): File = File(cacheDir, "importa").apply { mkdirs() }
+
+    private fun pulisciFileCorsa() {
+        fileCorsa.clear()
+        try {
+            cartellaImport().listFiles()?.forEach { it.delete() }
+        } catch (error: Exception) {
+            // La cache la ripulisce comunque Android.
+        }
+    }
+
+    private fun nomeDi(uri: Uri): String {
+        try {
+            contentResolver.query(
+                uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    val n = c.getString(0)
+                    if (!n.isNullOrBlank()) return n
+                }
+            }
+        } catch (error: Exception) {
+        }
+        return uri.lastPathSegment ?: "file"
+    }
+
+    /** I file di corsa che vale la pena guardare dentro uno zip. */
+    private fun leggibile(nome: String): Boolean {
+        val n = nome.lowercase()
+        return n.endsWith(".gpx") || n.endsWith(".tcx") || n.endsWith(".fit") ||
+            n.endsWith(".gpx.gz") || n.endsWith(".tcx.gz") || n.endsWith(".fit.gz")
+    }
+
+    /**
+     * Mette in fila i file scelti. Gli zip si copiano nella cache e si
+     * guardano dentro, anche uno zip dentro l'altro (l'archivio di Garmin e'
+     * fatto cosi'), fino a due livelli.
+     */
+    private fun preparaFileCorsa(scelti: List<Uri>): List<String> {
+        pulisciFileCorsa()
+        var progressivo = 0
+        fun apriZip(zip: File, livello: Int) {
+            ZipFile(zip).use { z ->
+                val voci = z.entries()
+                while (voci.hasMoreElements()) {
+                    val v = voci.nextElement()
+                    if (v.isDirectory) continue
+                    val nome = v.name.substringAfterLast('/')
+                    if (nome.startsWith(".")) continue
+                    if (nome.lowercase().endsWith(".zip") && livello < 2) {
+                        val dentro = File(cartellaImport(), "z${progressivo++}.zip")
+                        z.getInputStream(v).use { input ->
+                            dentro.outputStream().use { out -> input.copyTo(out) }
+                        }
+                        try {
+                            apriZip(dentro, livello + 1)
+                        } catch (error: Exception) {
+                        }
+                    } else if (leggibile(nome)) {
+                        fileCorsa.add(FileCorsa(nome, null, zip, v.name))
+                    }
+                }
+            }
+        }
+        for (uri in scelti) {
+            val nome = nomeDi(uri)
+            if (nome.lowercase().endsWith(".zip")) {
+                try {
+                    val copia = File(cartellaImport(), "z${progressivo++}.zip")
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        copia.outputStream().use { out -> input.copyTo(out) }
+                    }
+                    apriZip(copia, 1)
+                } catch (error: Exception) {
+                    // Zip rovinato o memoria piena: si va avanti con gli altri.
+                }
+            } else {
+                fileCorsa.add(FileCorsa(nome, uri, null, null))
+            }
+        }
+        return fileCorsa.map { it.nome }
+    }
+
+    /** Il contenuto di un file in fila, gia' scompattato se era .gz. */
+    private fun leggiFileCorsa(indice: Int): ByteArray? {
+        val f = fileCorsa.getOrNull(indice) ?: return null
+        val massimo = 60L * 1024 * 1024
+        return try {
+            var dati: ByteArray? = if (f.zip != null && f.voce != null) {
+                ZipFile(f.zip).use { z ->
+                    val v = z.getEntry(f.voce) ?: return@use null
+                    if (v.size > massimo) return@use null
+                    z.getInputStream(v).use { it.readBytes() }
+                }
+            } else if (f.uri != null) {
+                contentResolver.openInputStream(f.uri)?.use { it.readBytes() }
+            } else {
+                null
+            }
+            val d = dati
+            if (d != null && d.size >= 2 &&
+                d[0] == 0x1f.toByte() && d[1] == 0x8b.toByte()
+            ) {
+                dati = GZIPInputStream(ByteArrayInputStream(d)).use { it.readBytes() }
+            }
+            dati
+        } catch (error: Throwable) {
+            null
         }
     }
 

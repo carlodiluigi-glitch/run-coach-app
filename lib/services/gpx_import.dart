@@ -62,18 +62,18 @@ class GpxImport {
     final List<RunningActivity> corse = <RunningActivity>[];
     int scartate = 0;
 
-    final List<String> tracce = _blocchi(xml, 'trk');
+    final List<String> tracce = blocchi(xml, 'trk');
     final int tetto = math.min(tracce.length, maxPerFile);
     final int oltreIlTetto = tracce.length - tetto;
 
     for (final String traccia in tracce.take(tetto)) {
-      final List<_Punto> punti = _puntiDi(traccia);
+      final List<ImportPoint> punti = _puntiDi(traccia);
       if (punti.length < minimumPoints) {
         scartate++;
         continue;
       }
 
-      final RunningActivity? corsa = _corsaDa(punti, _nomeDi(traccia));
+      final RunningActivity? corsa = corsaDa(punti, _nomeDi(traccia));
       if (corsa == null) {
         scartate++;
         continue;
@@ -97,7 +97,7 @@ class GpxImport {
 
   // ---------------------------------------------------------------- lettura
   /// I blocchi `<tag ...> ... </tag>`, prefisso di spazio dei nomi compreso.
-  static List<String> _blocchi(String xml, String tag) {
+  static List<String> blocchi(String xml, String tag) {
     final RegExp apre = RegExp('<(?:[A-Za-z0-9_.-]+:)?$tag(?:\\s[^>]*)?>');
     final RegExp chiude = RegExp('</(?:[A-Za-z0-9_.-]+:)?$tag\\s*>');
 
@@ -126,9 +126,9 @@ class GpxImport {
   /// punto successivo: quota e orario stanno li' dentro. E' piu' semplice che
   /// isolare la chiusura, e funziona anche con i punti auto-chiusi
   /// (`<trkpt ... />`), che quota e orario non ce l'hanno proprio.
-  static List<_Punto> _puntiDi(String traccia) {
+  static List<ImportPoint> _puntiDi(String traccia) {
     final List<Match> aperture = _trkpt.allMatches(traccia).toList();
-    final List<_Punto> out = <_Punto>[];
+    final List<ImportPoint> out = <ImportPoint>[];
 
     for (int i = 0; i < aperture.length; i++) {
       final Match m = aperture[i];
@@ -142,7 +142,7 @@ class GpxImport {
           i + 1 < aperture.length ? aperture[i + 1].start : traccia.length;
       final String corpo = traccia.substring(m.end, fine);
 
-      out.add(_Punto(
+      out.add(ImportPoint(
         lat: lat,
         lon: lon,
         quota: double.tryParse(_contenuto(corpo, 'ele') ?? ''),
@@ -167,6 +167,12 @@ class GpxImport {
     return nome
         .replaceAll('<![CDATA[', '')
         .replaceAll(']]>', '')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&apos;', "'")
+        .replaceAll('&#39;', "'")
+        .replaceAll('&amp;', '&')
         .trim();
   }
 
@@ -179,12 +185,16 @@ class GpxImport {
   /// stesso conto, quindi una corsa importata e una registrata si possono
   /// confrontare. Sommare le differenze qui darebbe una distanza piu' lunga
   /// delle corse registrate con l'app, e l'indice di forma ne uscirebbe storto.
-  static RunningActivity? _corsaDa(List<_Punto> punti, String nome) {
-    final List<_Punto> conOrario =
-        punti.where((_Punto p) => p.quando != null).toList();
+  static RunningActivity? corsaDa(
+    List<ImportPoint> punti,
+    String nome, {
+    String origine = 'GPX',
+  }) {
+    final List<ImportPoint> conOrario =
+        punti.where((ImportPoint p) => p.quando != null).toList();
     if (conOrario.length < minimumPoints) return null;
 
-    conOrario.sort((_Punto a, _Punto b) => a.quando!.compareTo(b.quando!));
+    conOrario.sort((ImportPoint a, ImportPoint b) => a.quando!.compareTo(b.quando!));
     final DateTime inizio = conOrario.first.quando!;
     final DateTime fine = conOrario.last.quando!;
     final int durata = fine.difference(inizio).inSeconds;
@@ -192,7 +202,7 @@ class GpxImport {
 
     final GpsFilter filtro = GpsFilter(maxAccuracyMeters: 1000);
     final List<RoutePoint> traccia = <RoutePoint>[];
-    for (final _Punto p in conOrario) {
+    for (final ImportPoint p in conOrario) {
       final int secondi = p.quando!.difference(inizio).inSeconds;
       filtro.process(
         latitude: p.lat,
@@ -226,7 +236,7 @@ class GpxImport {
       durationSeconds: durata,
       distanceMeters: metri,
       route: traccia,
-      note: 'Importata da GPX',
+      note: 'Importata da $origine',
     );
   }
 
@@ -250,8 +260,9 @@ class GpxImport {
       ];
 }
 
-class _Punto {
-  const _Punto({
+/// Un punto di una traccia letta da file (GPX, TCX o FIT).
+class ImportPoint {
+  const ImportPoint({
     required this.lat,
     required this.lon,
     this.quota,

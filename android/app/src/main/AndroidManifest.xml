@@ -90,6 +90,13 @@
         android:name="android.hardware.location.gps"
         android:required="false" />
 
+    <!-- L'app si usa in verticale, ma non pretende un telefono che sappia
+         stare in verticale: senza questa riga Google Play la nasconde a
+         tablet e Chromebook che hanno solo l'orizzontale. -->
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
+
     <application
         android:label="Falcata"
         android:name="${applicationName}"

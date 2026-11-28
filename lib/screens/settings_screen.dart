@@ -320,9 +320,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Importa le tue corse',
-                  subtitle: 'Se corri gia\' da prima: porta dentro lo storico '
-                      'da file GPX e l\'app parte sapendo chi sei.',
+                  title: 'Importa ed esporta le corse',
+                  subtitle: 'Porta dentro lo storico da Garmin, Strava e '
+                      'altri (GPX, TCX, FIT, anche tanti file o uno zip '
+                      'insieme), oppure porta fuori tutte le corse in GPX.',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.importa),
                 ),

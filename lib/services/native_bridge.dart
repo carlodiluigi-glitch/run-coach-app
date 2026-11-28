@@ -142,6 +142,88 @@ class NativeBridge {
     }
   }
 
+  /// Fa scegliere uno o piu' file di corse (GPX, TCX, FIT, anche dentro
+  /// uno zip) e restituisce l'elenco dei nomi.
+  ///
+  /// I file non arrivano qui: si leggono uno alla volta con [readRunFile],
+  /// cosi' un archivio con mille corse non sta mai tutto in memoria insieme.
+  /// `null` se ha annullato.
+  Future<List<String>?> pickRunFiles() async {
+    try {
+      final List<dynamic>? nomi =
+          await _channel.invokeMethod<List<dynamic>>('pickRunFiles');
+      return nomi?.map((dynamic n) => '$n').toList();
+    } catch (error) {
+      debugPrint('NativeBridge: scelta dei file non disponibile ($error)');
+      return null;
+    }
+  }
+
+  /// Il contenuto del file numero [index] dell'ultimo elenco scelto.
+  Future<Uint8List?> readRunFile(int index) async {
+    try {
+      return await _channel.invokeMethod<Uint8List>(
+        'readRunFile',
+        <String, dynamic>{'index': index},
+      );
+    } catch (error) {
+      debugPrint('NativeBridge: lettura del file non riuscita ($error)');
+      return null;
+    }
+  }
+
+  /// Butta la copia temporanea degli zip.
+  Future<void> clearRunFiles() async {
+    try {
+      await _channel.invokeMethod<bool>('clearRunFiles');
+    } catch (_) {}
+  }
+
+  /// Comincia l'esportazione di molte corse: fa scegliere dove.
+  ///
+  /// [mode] e' `zip` (un unico file, [name]) o `folder` (un file per corsa
+  /// nella cartella scelta). `false` se ha annullato. Poi si manda un file
+  /// alla volta con [exportRunsAdd] e si chiude con [exportRunsEnd].
+  Future<bool> exportRunsBegin({
+    required String mode,
+    String name = 'Falcata-corse.zip',
+  }) async {
+    try {
+      final bool? ok = await _channel.invokeMethod<bool>(
+        'exportRunsBegin',
+        <String, dynamic>{'mode': mode, 'name': name},
+      );
+      return ok ?? false;
+    } catch (error) {
+      debugPrint('NativeBridge: esportazione non disponibile ($error)');
+      return false;
+    }
+  }
+
+  Future<bool> exportRunsAdd({
+    required String name,
+    required String content,
+  }) async {
+    try {
+      final bool? ok = await _channel.invokeMethod<bool>(
+        'exportRunsAdd',
+        <String, dynamic>{'name': name, 'content': content},
+      );
+      return ok ?? false;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  Future<bool> exportRunsEnd() async {
+    try {
+      final bool? ok = await _channel.invokeMethod<bool>('exportRunsEnd');
+      return ok ?? false;
+    } catch (error) {
+      return false;
+    }
+  }
+
   /// Chiede quale file aprire e ne restituisce il testo.
   ///
   /// `null` se ha annullato o se il file non si e' potuto leggere.

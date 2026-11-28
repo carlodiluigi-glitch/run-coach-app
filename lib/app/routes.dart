@@ -89,7 +89,8 @@ class AppRoutes {
   /// Copia di sicurezza dell'archivio: salvare e rimettere.
   static const String backup = '/copia';
 
-  /// Portare dentro le corse gia' fatte, da file GPX.
+  /// Portare dentro le corse gia' fatte (GPX, TCX, FIT, zip) e portarle
+  /// fuori tutte in GPX.
   static const String importa = '/importa';
 
   /// Quale voce usa il coach, e quanto deve dire.
