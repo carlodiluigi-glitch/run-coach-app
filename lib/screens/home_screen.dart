@@ -419,6 +419,14 @@ class _ReadinessCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (activities.todayRun != null) ...<Widget>[
+              const SizedBox(height: 4),
+              Text(
+                'Com\'eri prima di correre oggi. Quella di domani terra\' '
+                'conto della seduta.',
+                style: AppText.caption.copyWith(color: p.inkFaint),
+              ),
+            ],
             const SizedBox(height: 10),
             Text(
               r.reasons.first,
@@ -905,6 +913,8 @@ class _TodayCard extends StatelessWidget {
   /// ed e' anzi il modo giusto di passare una giornata storta.
   String? _avviso(BuildContext context) {
     if (!session.isQuality) return null;
+    // Gia' corsa: un consiglio su una seduta finita non serve a niente.
+    if (context.watch<ActivityProvider>().todayRun != null) return null;
     final Readiness r = context.watch<ActivityProvider>().readiness;
 
     if (r.blockedByPain) {
@@ -929,6 +939,8 @@ class _TodayCard extends StatelessWidget {
     final AppPalette p = AppPalette.of(context);
     final Color tone =
         session.kind == SessionKind.easy ? p.inkFaint : p.accent;
+    final RunningActivity? fatta =
+        context.watch<ActivityProvider>().todayRun;
 
     return AppCard(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
@@ -956,6 +968,47 @@ class _TodayCard extends StatelessWidget {
             session.detail,
             style: AppText.caption.copyWith(color: p.inkSoft),
           ),
+
+          // OGGI SI E' GIA' CORSO
+          //
+          // La scheda resta - e' il piano di oggi - ma dice che e' fatto, e
+          // non propone piu' di partire ne' di spostare la seduta. Quello che
+          // conta adesso e' il recupero; la fatica di oggi entra nella
+          // prontezza di domani mattina.
+          if (fatta != null) ...<Widget>[
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: () => Navigator.of(context)
+                  .pushNamed(AppRoutes.activityDetail, arguments: fatta.id),
+              borderRadius: BorderRadius.circular(AppRadius.small + 2),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
+                decoration: BoxDecoration(
+                  color: p.green.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.small + 2),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(Icons.check_circle_rounded, size: 18, color: p.green),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Fatto: ${fatta.name}, '
+                        '${formatDistanceWithUnit(fatta.distanceMeters)} in '
+                        '${formatDuration(fatta.duration)}. Adesso recupera: '
+                        'la fatica di oggi entra nella prontezza di domani.',
+                        style: AppText.caption.copyWith(
+                          color: p.ink,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
 
           // LA REAZIONE DEL MOTORE
           //
@@ -999,7 +1052,7 @@ class _TodayCard extends StatelessWidget {
               ),
             ),
           ],
-          if (session.kind != SessionKind.race) ...<Widget>[
+          if (session.kind != SessionKind.race && fatta == null) ...<Widget>[
             const SizedBox(height: 12),
             SizedBox(
               height: 46,

@@ -363,15 +363,64 @@ class ActivityProvider extends ChangeNotifier {
     return ok;
   }
 
+  /// Quanto deve durare una corsa per dire "oggi ho gia' corso": due passi
+  /// per scaldarsi o un GPS acceso per sbaglio non contano.
+  static const int minSecondsForTodayRun = 10 * 60;
+
+  /// La prima corsa di oggi, se c'e' gia' stata.
+  RunningActivity? get todayRun {
+    final DateTime adesso = DateTime.now();
+    RunningActivity? prima;
+    for (final RunningActivity a in _activities) {
+      final DateTime t = a.startTime.toLocal();
+      if (t.year != adesso.year ||
+          t.month != adesso.month ||
+          t.day != adesso.day) {
+        continue;
+      }
+      if (a.durationSeconds < minSecondsForTodayRun) continue;
+      if (prima == null || a.startTime.isBefore(prima.startTime)) prima = a;
+    }
+    return prima;
+  }
+
   /// Quanto sei pronto oggi, con il perche'.
+  ///
+  /// LA PRONTEZZA E' QUELLA DI PRIMA DI CORRERE
+  /// ------------------------------------------
+  /// Serve a decidere la seduta di oggi. Una volta corsa, ricalcolarla con
+  /// la seduta dentro era un errore che si vedeva: check-in a 72, "pronto",
+  /// 3 x 2000 fatto, e subito dopo 46 con "sposta questa seduta a domani" -
+  /// la seduta appena finita. La fatica di oggi conta per domani, e domani
+  /// mattina entra nel conto da sola.
+  ///
+  /// Quindi, se oggi hai gia' corso, il numero resta quello del momento in
+  /// cui sei partito: senza le corse di oggi, con l'ora della partenza.
   Readiness get readiness {
     final Readiness? cached = _readinessCache;
     if (cached != null) return cached;
 
+    final RunningActivity? corsaDiOggi = todayRun;
+    if (corsaDiOggi == null) {
+      return _readinessCache = _readinessEngine.compute(
+        load: trainingLoad,
+        checkIn: todayCheckIn,
+        lastQualityAt: _lastQualityAt(),
+      );
+    }
+
+    final DateTime adesso = DateTime.now();
+    final DateTime inizioGiorno =
+        DateTime(adesso.year, adesso.month, adesso.day);
+    final List<RunningActivity> primaDiOggi = _activities
+        .where((RunningActivity a) =>
+            a.startTime.toLocal().isBefore(inizioGiorno))
+        .toList();
     return _readinessCache = _readinessEngine.compute(
-      load: trainingLoad,
+      load: _loadEngine.stateFor(primaDiOggi, trainingZones, now: adesso),
       checkIn: todayCheckIn,
-      lastQualityAt: _lastQualityAt(),
+      lastQualityAt: _lastQualityAt(prima: inizioGiorno),
+      now: corsaDiOggi.startTime.toLocal(),
     );
   }
 
@@ -379,7 +428,8 @@ class ActivityProvider extends ChangeNotifier {
   ///
   /// Si guardano solo gli ultimi giorni: piu' indietro non serve a niente e
   /// classificare un tracciato costa, perche' va riletto punto per punto.
-  DateTime? _lastQualityAt() {
+  /// Con [prima] si ignorano le corse da quel momento in poi.
+  DateTime? _lastQualityAt({DateTime? prima}) {
     final TrainingZones? zones = trainingZones;
     if (zones == null) return null;
 
@@ -388,6 +438,7 @@ class ActivityProvider extends ChangeNotifier {
     DateTime? ultima;
     for (final RunningActivity a in _activities) {
       if (a.startTime.isBefore(limite)) continue;
+      if (prima != null && !a.startTime.toLocal().isBefore(prima)) continue;
       final SessionAnalysis analisi = _classifier.analyse(a, zones);
       if (!analisi.intensity.countsAsQuality) continue;
       if (ultima == null || a.startTime.isAfter(ultima)) ultima = a.startTime;

@@ -147,7 +147,18 @@ class ReadinessEngine {
         recuperoNorm = 1.0;
       } else {
         recuperoNorm = (ore / qualityShadowHours).clamp(0.0, 1.0);
-        if (ore < 24) {
+        // Il motivo si scrive col calendario, non con le ore: una seduta di
+        // stamattina e' "oggi", non "ieri", anche se sono passate meno di
+        // ventiquattr'ore come per quella di ieri sera.
+        final DateTime giornoQualita = DateTime(
+            lastQualityAt.year, lastQualityAt.month, lastQualityAt.day);
+        final DateTime giornoOggi =
+            DateTime(reference.year, reference.month, reference.day);
+        final int giorni =
+            (giornoOggi.difference(giornoQualita).inHours / 24).round();
+        if (giorni <= 0) {
+          motivi.add('Oggi hai gia\' fatto una seduta di qualita\'');
+        } else if (giorni == 1) {
           motivi.add('Ieri hai fatto una seduta di qualita\'');
         } else {
           motivi.add('La seduta dura e\' di due giorni fa');

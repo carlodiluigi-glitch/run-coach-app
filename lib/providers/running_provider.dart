@@ -1035,6 +1035,26 @@ class RunningProvider extends ChangeNotifier {
           final double meters = event.remainingMeters ?? 0;
           unawaited(_coach.speak(_coach.phrases.lastMeters(meters.round())));
           break;
+        case WorkoutEventType.openingPace:
+          final String? passo = spokenPace(event.paceSecPerKm);
+          if (passo == null) break;
+          // L'obiettivo si ricorda solo se si e' fuori di piu' di 5 secondi
+          // al chilometro: dentro, "tieni questo passo" e' tutto quello che
+          // serve sentire.
+          final double? centro =
+              event.step?.step.paceTarget?.centerSecPerKm;
+          final bool lontano = centro != null &&
+              event.paceSecPerKm != null &&
+              (event.paceSecPerKm! - centro).abs() > 5;
+          unawaited(_coach.speak(
+            _coach.phrases.openingPace(
+              meters: WorkoutEngine.openingMeters.round(),
+              paceLabel: passo,
+              targetLabel: lontano ? spokenPace(centro) : null,
+            ),
+            priority: SpeechPriority.high,
+          ));
+          break;
         case WorkoutEventType.finished:
           // Anche l'ultima fase lascia il suo parziale.
           _closeStepLap(event.previousStep);

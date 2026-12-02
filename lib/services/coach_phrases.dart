@@ -177,6 +177,22 @@ class CoachPhrases {
     }
   }
 
+  /// Il passo dei primi 300 metri di una ripetuta lunga.
+  ///
+  /// E' il numero da prendere come riferimento per il resto della ripetuta:
+  /// detto una volta, presto, quando c'e' ancora tutta la ripetuta per
+  /// tenerlo. Se c'e' un obiettivo e ci si e' lontani, si dice anche quello;
+  /// se ci si e' dentro, basta dire di tenerlo.
+  String openingPace({
+    required int meters,
+    required String paceLabel,
+    String? targetLabel,
+  }) {
+    final String base = 'Primi $meters metri a $paceLabel.';
+    if (targetLabel != null) return '$base Obiettivo $targetLabel.';
+    return '$base Tieni questo passo.';
+  }
+
   String lastMeters(int meters) => _pick(_byPersonality(
         normal: <String>['Ultimi $meters metri.'],
         motivational: <String>[

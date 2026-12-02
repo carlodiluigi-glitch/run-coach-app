@@ -384,10 +384,15 @@ class _RunScreenState extends State<RunScreen> {
                       size: 24,
                     ),
                   ),
+                  // Durante un allenamento a fasi il passo medio di tutta la
+                  // corsa mescola riscaldamento, recuperi e ripetute: non dice
+                  // niente. Quello che serve e' il passo della fase in corso.
                   Expanded(
                     child: BigMetric(
-                      label: 'Passo medio',
-                      value: formatPace(run.averagePaceSecPerKm),
+                      label: hasWorkout ? 'Passo fase' : 'Passo medio',
+                      value: formatPace(hasWorkout
+                          ? engine?.stepAveragePaceSecPerKm
+                          : run.averagePaceSecPerKm),
                       unit: '/km',
                       size: 24,
                     ),
@@ -790,6 +795,72 @@ class _StepProgress extends StatelessWidget {
   final RunningProvider run;
   final WorkoutEngine engine;
 
+  /// Le righe del tempo della ripetuta: obiettivo, proiezione, primi 300 m.
+  /// Vuote fuori dalle fasi di lavoro lunghe.
+  List<Widget> _righeRipetuta(WorkoutEngine engine, AppPalette p) {
+    final ResolvedStep? step = engine.currentStep;
+    if (step == null || !WorkoutEngine.isLongWorkStep(step.step)) {
+      return const <Widget>[];
+    }
+    final List<Widget> righe = <Widget>[];
+
+    final int? obiettivo = engine.stepTargetSeconds;
+    final int? previsto = engine.stepProjectedSeconds;
+    final double? avvio = engine.openingPaceSecPerKm;
+
+    if (obiettivo != null) {
+      righe.add(_riga(
+        'Obiettivo',
+        '${step.step.goalLabel} in '
+            '${formatDuration(Duration(seconds: obiettivo))}',
+        p.inkSoft,
+      ));
+    }
+    if (previsto != null) {
+      // Verde se si chiude entro il 3% dell'obiettivo, arancione se no.
+      // Senza obiettivo resta bianco: non c'e' un giusto.
+      Color colore = p.ink;
+      if (obiettivo != null && obiettivo > 0) {
+        final double scarto = (previsto - obiettivo).abs() / obiettivo;
+        colore = scarto <= 0.03 ? p.green : p.orange;
+      }
+      righe.add(_riga(
+        'A questo passo',
+        '${formatDuration(Duration(seconds: previsto))}  ·  '
+            '${formatPaceWithUnit(engine.stepAveragePaceSecPerKm)}',
+        colore,
+      ));
+    }
+    if (avvio != null) {
+      righe.add(_riga(
+        'Primi ${WorkoutEngine.openingMeters.round()} m',
+        formatPaceWithUnit(avvio),
+        p.accent,
+      ));
+    }
+    return righe;
+  }
+
+  Widget _riga(String etichetta, String valore, Color colore) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              etichetta.toUpperCase(),
+              style: AppText.label.copyWith(color: AppPalette.run.inkFaint),
+            ),
+          ),
+          Text(
+            valore,
+            style: AppText.number(17, color: colore),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = AppPalette.run;
@@ -841,6 +912,16 @@ class _StepProgress extends StatelessWidget {
             ),
           ],
         ),
+        // IL TEMPO DELLA RIPETUTA
+        //
+        // Su una ripetuta lunga si corre guardando un numero solo: il tempo
+        // a cui si chiude. Qui c'e' quello che si dovrebbe fare (2000 m in
+        // 8:00) e quello a cui si sta andando col passo tenuto finora, piu'
+        // il passo dei primi 300 metri, che e' il riferimento da tenere.
+        if (_righeRipetuta(engine, p).isNotEmpty) ...<Widget>[
+          const SizedBox(height: 10),
+          ..._righeRipetuta(engine, p),
+        ],
         if (next != null) ...<Widget>[
           const SizedBox(height: 5),
           Text(

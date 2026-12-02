@@ -1,30 +1,25 @@
-2.14.0 - Apertura nuova, import ed export di tante corse insieme
-================================================================
+2.15.0 - Il tempo della ripetuta, il passo dei primi 300 metri, la prontezza dopo la corsa
+=========================================================================================
 
-1) LA PRIMA PAGINA
-------------------
-Il marchio prende la pagina: le tre falcate dell'icona, in grande, che si
-allungano una dopo l'altra, e FALCATA sotto. Tolta la riga in basso;
-"Creata da Carlo Di Luigi" resta in fondo alle Impostazioni.
+1) IL TEMPO DELLA RIPETUTA E I PRIMI 300 METRI
+----------------------------------------------
+La richiesta: "sul 3 x 2000 voglio vedere il tempo del 2000 per regolarmi,
+e dopo i primi 300 metri dimmi il passo, cosi' lo tengo".
 
-2) IMPORTARE DA GARMIN (e da tutti gli altri)
----------------------------------------------
-Un tester: "i file vanno importati uno alla volta". Adesso:
-  - si scelgono tanti file insieme;
-  - si leggono GPX, TCX e FIT (il formato degli orologi Garmin);
-  - si puo' scegliere direttamente lo zip con l'archivio completo che
-    Garmin manda per email: leggo io tutto quello che c'e' dentro;
-  - pedalate, camminate e tapis roulant restano fuori da soli;
-  - la stessa corsa in due file entra una volta sola;
-  - si vede "Leggo 12 di 340..." e ci si puo' fermare a meta'.
+Durante le ripetute lunghe (da 600 m o 2 minuti in su), sotto la barra
+della fase:
+  - OBIETTIVO: il tempo a cui chiudere la ripetuta (2000 m in 8:00);
+  - A QUESTO PASSO: il tempo a cui la chiudi tenendo il passo di adesso,
+    verde se sei entro il 3% dell'obiettivo, arancione se no;
+  - PRIMI 300 M: il passo dei primi 300 metri, da tenere.
+Dopo 300 metri la voce dice "Primi 300 metri a 4 e 03 al chilometro.
+Tieni questo passo." Se sei lontano dall'obiettivo, ricorda l'obiettivo.
+In basso, durante un allenamento a fasi, "Passo medio" diventa "Passo
+fase": il passo della ripetuta in corso, non di tutta la corsa.
 
-3) ESPORTARE TUTTO
-------------------
-Nella stessa pagina (Impostazioni > Importa ed esporta le corse): tutte le
-corse in GPX in un colpo solo, in un unico zip oppure un file per corsa in
-una cartella. Su Garmin Connect o Strava si caricano tutte insieme.
-
-4) PLAY STORE
--------------
-L'app non pretende piu' uno schermo che sappia stare in verticale: Google
-Play non la nasconde piu' a tablet e Chromebook.
+2) LA PRONTEZZA NON CAMBIA DOPO LA CORSA DI OGGI
+------------------------------------------------
+Check-in 72, "pronto"; fatto il 3 x 2000; la Home passava a 46 e diceva
+di spostare la seduta appena finita. Adesso la prontezza di oggi resta
+quella di prima di partire (la fatica entra domani), la seduta di oggi si
+segna come fatta, e il motivo dice "oggi" e non "ieri" quando serve.

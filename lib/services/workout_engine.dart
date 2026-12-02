@@ -15,6 +15,10 @@ enum WorkoutEventType {
   /// Mancano pochi metri alla fine di uno step a distanza.
   lastMeters,
 
+  /// Fatti i primi [WorkoutEngine.openingMeters] di una fase di lavoro: il
+  /// passo tenuto fin qui, da prendere come riferimento per il resto.
+  openingPace,
+
   /// L'allenamento e' terminato.
   finished,
 }
@@ -27,6 +31,7 @@ class WorkoutEvent {
     this.previousStep,
     this.countdownSeconds,
     this.remainingMeters,
+    this.paceSecPerKm,
   });
 
   final WorkoutEventType type;
@@ -40,6 +45,9 @@ class WorkoutEvent {
 
   final int? countdownSeconds;
   final double? remainingMeters;
+
+  /// Il passo dei primi metri della fase (solo per `openingPace`).
+  final double? paceSecPerKm;
 }
 
 /// Motore che esegue automaticamente la sequenza di step di un allenamento.
@@ -72,11 +80,24 @@ class WorkoutEngine {
   final Set<int> _announcedCountdowns = <int>{};
   bool _announcedLastMeters = false;
 
+  /// Il passo dei primi [openingMeters] della fase in corso, appena misurato.
+  double? _openingPace;
+
   /// Soglie di countdown, in secondi, annunciate prima della fine di uno step.
   static const List<int> countdownThresholds = <int>[10, 5, 3, 2, 1];
 
   /// Metri residui sotto i quali si annuncia "ultimi metri".
   static const double lastMetersThreshold = 100.0;
+
+  /// Dopo quanti metri di una fase di lavoro si dice il passo d'avvio.
+  ///
+  /// PERCHE' 300
+  /// -----------
+  /// Abbastanza perche' il GPS abbia un passo vero e non il balzo della
+  /// partenza; abbastanza presto perche' su una ripetuta lunga ci sia ancora
+  /// quasi tutta la ripetuta per tenerlo. E' il numero che usa chi corre:
+  /// "i primi 300 mi dicono a che passo sono partito".
+  static const double openingMeters = 300.0;
 
   List<ResolvedStep> get steps => List<ResolvedStep>.unmodifiable(_steps);
 
@@ -154,6 +175,53 @@ class WorkoutEngine {
   /// Passo target dello step corrente.
   PaceTarget? get currentPaceTarget => currentStep?.step.paceTarget;
 
+  /// Una fase di lavoro abbastanza lunga da meritare il passo d'avvio: una
+  /// ripetuta o un tratto di corsa da almeno 600 m o 2 minuti. Sui 200 e sui
+  /// 400 i primi 300 metri sono quasi tutta la ripetuta: non servirebbe.
+  static bool isLongWorkStep(WorkoutStep step) {
+    if (step.type != StepType.interval && step.type != StepType.run) {
+      return false;
+    }
+    return step.isDistanceBased
+        ? step.goalDistanceMeters >= 600
+        : step.goalSeconds >= 120;
+  }
+
+  /// Il passo dei primi [openingMeters] della fase in corso, se gia' fatti.
+  double? get openingPaceSecPerKm => _openingPace;
+
+  /// Il passo medio della fase in corso, dall'inizio della fase a adesso.
+  ///
+  /// `null` nei primissimi metri, quando un numero sarebbe solo rumore.
+  double? get stepAveragePaceSecPerKm {
+    final double metri = stepDistanceMeters;
+    final int secondi = stepElapsedSeconds;
+    if (metri < 50 || secondi < 10) return null;
+    return secondi / metri * 1000.0;
+  }
+
+  /// Il tempo che la fase in corso dovrebbe durare al passo target: un 2000
+  /// a 4:00/km -> 480 secondi. Solo per le fasi a distanza con un target.
+  int? get stepTargetSeconds {
+    final WorkoutStep? step = currentStep?.step;
+    if (step == null || !step.isDistanceBased) return null;
+    final double? passo = step.paceTarget?.centerSecPerKm;
+    if (passo == null) return null;
+    return (step.goalDistanceMeters / 1000.0 * passo).round();
+  }
+
+  /// Quanto durera' la fase in corso se si tiene il passo medio di adesso.
+  ///
+  /// Solo per le fasi a distanza, e solo dopo i primi 100 metri.
+  int? get stepProjectedSeconds {
+    final WorkoutStep? step = currentStep?.step;
+    if (step == null || !step.isDistanceBased) return null;
+    if (stepDistanceMeters < 100) return null;
+    final double? passo = stepAveragePaceSecPerKm;
+    if (passo == null) return null;
+    return (step.goalDistanceMeters / 1000.0 * passo).round();
+  }
+
   /// Avvia il motore. Restituisce gli eventi iniziali.
   List<WorkoutEvent> start() {
     if (_started || _steps.isEmpty) return const <WorkoutEvent>[];
@@ -163,6 +231,7 @@ class WorkoutEngine {
     _stepStartSeconds = _totalSeconds;
     _announcedCountdowns.clear();
     _announcedLastMeters = false;
+    _openingPace = null;
     return <WorkoutEvent>[
       WorkoutEvent(type: WorkoutEventType.started, step: currentStep),
       WorkoutEvent(type: WorkoutEventType.stepStarted, step: currentStep),
@@ -216,6 +285,7 @@ class WorkoutEngine {
           _currentIndex++;
           _announcedCountdowns.clear();
           _announcedLastMeters = false;
+          _openingPace = null;
           events.add(WorkoutEvent(
             type: WorkoutEventType.stepStarted,
             step: currentStep,
@@ -227,6 +297,21 @@ class WorkoutEngine {
     }
 
     if (_finished) return events;
+
+    // Il passo dei primi 300 metri di una fase di lavoro lunga.
+    final ResolvedStep? inCorso = currentStep;
+    if (inCorso != null &&
+        _openingPace == null &&
+        isLongWorkStep(inCorso.step) &&
+        stepDistanceMeters >= openingMeters &&
+        stepElapsedSeconds > 0) {
+      _openingPace = stepElapsedSeconds / stepDistanceMeters * 1000.0;
+      events.add(WorkoutEvent(
+        type: WorkoutEventType.openingPace,
+        step: inCorso,
+        paceSecPerKm: _openingPace,
+      ));
+    }
 
     // Countdown vocale prima della fine dello step a tempo.
     final int? secondsLeft = remainingSeconds;
@@ -274,6 +359,7 @@ class WorkoutEngine {
     _stepStartSeconds = _totalSeconds;
     _announcedCountdowns.clear();
     _announcedLastMeters = false;
+    _openingPace = null;
 
     if (_currentIndex + 1 >= _steps.length) {
       _finished = true;
