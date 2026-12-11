@@ -7,6 +7,8 @@ import '../models/lap.dart';
 import '../models/running_activity.dart';
 import '../models/workout_step.dart';
 import 'fitness_service.dart';
+import 'heart_model.dart';
+import 'heart_rate.dart';
 import 'records_service.dart';
 
 /// Una prestazione utilizzabile per stimare la forma.
@@ -19,6 +21,7 @@ class PerformanceSample {
     this.rpe,
     this.activityId,
     this.label,
+    this.heartFraction,
   });
 
   final double meters;
@@ -28,6 +31,10 @@ class PerformanceSample {
 
   /// Fatica percepita dichiarata, se c'e'.
   final int? rpe;
+
+  /// Il battito medio del tratto in frazione del massimo, se c'era la
+  /// fascia. Dice se in quel tratto si stava spingendo davvero.
+  final double? heartFraction;
 
   final String? activityId;
 
@@ -252,16 +259,53 @@ class RunIndexEngine {
   /// come "forse non spingeva" era un bug vero: una gara entrava nel motore
   /// al 60% del suo peso perche' nessuno le aveva chiesto quanto era costata.
   /// In gara si spinge per definizione.
-  static double effortWeightFor(EstimateSource source, int? rpe) {
+  ///
+  /// CON IL BATTITO
+  /// --------------
+  /// La fatica dichiarata e' per tutta la corsa; il battito e' del tratto.
+  /// Un 3 km veloce dentro un'uscita a battito di soglia era uno sforzo vero;
+  /// lo stesso 3 km a battito da lento era una discesa, il vento alle spalle
+  /// o il GPS: non dice niente su quanto vai forte, e pesa quasi zero. Se c'e'
+  /// anche la fatica dichiarata, contano tutte e due a meta'.
+  static double effortWeightFor(
+    EstimateSource source,
+    int? rpe, {
+    double? heartFraction,
+  }) {
     switch (source) {
       case EstimateSource.race:
       case EstimateSource.timeTrial:
       case EstimateSource.userEntered:
         return 1.0;
       default:
-        return PerceivedEffort.reliabilityWeight(rpe);
+        final double dalBattito = heartFraction == null
+            ? -1
+            : heartEffortWeight(heartFraction);
+        if (dalBattito < 0) return PerceivedEffort.reliabilityWeight(rpe);
+        if (rpe == null) return dalBattito;
+        return (PerceivedEffort.reliabilityWeight(rpe) + dalBattito) / 2;
     }
   }
+
+  /// Quanto il battito di un tratto dice che si stava spingendo.
+  ///
+  /// Sulla stessa scala della fatica dichiarata: da 90% del massimo in su e'
+  /// uno sforzo pieno (come una fatica 9), sotto il 75% e' un lento (come una
+  /// fatica 4). Sono le frazioni medie di un tratto da 1,5 a 10 km corso a
+  /// fondo: il battito arriva in ritardo, quindi la media del tratto sta
+  /// qualche punto sotto il battito di fine tratto. VALORI EMPIRICI, TARABILI.
+  static double heartEffortWeight(double fraction) {
+    if (fraction >= 0.90) return 1.0;
+    if (fraction >= 0.87) return 0.85;
+    if (fraction >= 0.84) return 0.7;
+    if (fraction >= 0.80) return 0.5;
+    if (fraction >= 0.75) return 0.3;
+    return 0.1;
+  }
+
+  /// Il peso dello sforzo di una prestazione, con tutto quello che si sa.
+  static double effortOf(PerformanceSample s) =>
+      effortWeightFor(s.source, s.rpe, heartFraction: s.heartFraction);
 
   /// Sotto questa fatica una prestazione non e' una misura della forma.
   ///
@@ -380,7 +424,7 @@ class RunIndexEngine {
     final DateTime reference = now ?? DateTime.now();
     final int days = reference.difference(sample.date).inDays;
     final double w = sample.source.reliability *
-        effortWeightFor(sample.source, sample.rpe) *
+        effortOf(sample) *
         ageWeight(days) *
         distanceWeight(sample.meters);
     return w.clamp(0.0, 1.0);
@@ -392,10 +436,14 @@ class RunIndexEngine {
   /// Per ogni corsa si cerca il tratto piu' veloce su ciascuna distanza
   /// standard che la corsa contiene. Non sono gare, ma sono la migliore
   /// evidenza disponibile a chi non ne fa.
+  ///
+  /// Con [heart] (basta il massimo) ogni tratto si porta dietro il suo
+  /// battito medio, e il peso dice se era uno sforzo vero.
   List<PerformanceSample> samplesFromActivities(
     List<RunningActivity> activities, {
     DateTime? now,
     RecordsService records = const RecordsService(),
+    HeartModel? heart,
   }) {
     final DateTime reference = now ?? DateTime.now();
     final List<PerformanceSample> out = <PerformanceSample>[];
@@ -457,12 +505,26 @@ class RunIndexEngine {
       final bool sedutaAFasi =
           activity.isStructuredWorkout && declared == null;
 
+      final bool colBattito =
+          heart != null && activity.heartRateSamples.isNotEmpty;
+
       for (final double meters in segmentDistances) {
         if (sedutaAFasi) break;
         if (activity.distanceMeters < meters) continue;
-        final int? seconds =
-            records.fastestTimeForDistance(activity.route, meters);
-        if (seconds == null || seconds <= 0) continue;
+        final FastestSegment? tratto =
+            records.fastestSegment(activity.route, meters);
+        final int? seconds = tratto?.seconds;
+        if (tratto == null || seconds == null || seconds <= 0) continue;
+
+        double? frazione;
+        if (colBattito) {
+          final int? medio = HeartRateStats.average(
+            activity.heartRateSamples,
+            fromSeconds: tratto.startSeconds,
+            toSeconds: tratto.endSeconds,
+          );
+          if (medio != null) frazione = medio / heart!.max;
+        }
 
         out.add(PerformanceSample(
           meters: meters,
@@ -472,10 +534,12 @@ class RunIndexEngine {
           rpe: activity.rpe,
           activityId: activity.id,
           label: _distanceLabel(meters),
+          heartFraction: frazione,
         ));
       }
 
-      final PerformanceSample? reps = _sampleFromReps(activity);
+      final PerformanceSample? reps =
+          _sampleFromReps(activity, heartMax: heart?.max);
       if (reps != null) out.add(reps);
 
       // In una gara conta la gara intera, non il tratto migliore: se la
@@ -530,7 +594,10 @@ class RunIndexEngine {
   /// Pesa come seduta di allenamento (0,65): piu' di un tratto dentro una
   /// corsa normale, meno di una gara. In allenamento quasi nessuno arriva
   /// fino in fondo come in gara.
-  PerformanceSample? _sampleFromReps(RunningActivity activity) {
+  PerformanceSample? _sampleFromReps(
+    RunningActivity activity, {
+    int? heartMax,
+  }) {
     // Il lavoro non e' stato fatto: i tratti marcati "ripetuta" sono stati
     // corsi piano, e leggerli come ripetute farebbe scendere l'indice per
     // una seduta che non c'e' stata.
@@ -544,6 +611,10 @@ class RunIndexEngine {
     double slowest = 0;
     int shortest = 1 << 30;
     int longest = 0;
+    // Il battito medio delle ripetute, pesato per durata, se i giri ce
+    // l'hanno.
+    double battitoPesato = 0;
+    int secondiBattito = 0;
 
     for (final Lap lap in activity.laps) {
       if (lap.stepKind != repKind) continue;
@@ -559,7 +630,16 @@ class RunIndexEngine {
       if (pace > slowest) slowest = pace;
       if (lap.durationSeconds < shortest) shortest = lap.durationSeconds;
       if (lap.durationSeconds > longest) longest = lap.durationSeconds;
+      final int? fc = lap.heartRateAverage;
+      if (fc != null) {
+        battitoPesato += fc * lap.durationSeconds;
+        secondiBattito += lap.durationSeconds;
+      }
     }
+    final double? frazione =
+        (heartMax != null && heartMax > 0 && secondiBattito > 0)
+            ? battitoPesato / secondiBattito / heartMax
+            : null;
 
     if (count < 1 || seconds <= 0) return null;
     if (fastest <= 0 || !fastest.isFinite) return null;
@@ -586,6 +666,7 @@ class RunIndexEngine {
         rpe: activity.rpe,
         activityId: activity.id,
         label: '${(seconds / 60).round()} minuti di soglia',
+        heartFraction: frazione,
       );
     }
 
@@ -602,6 +683,11 @@ class RunIndexEngine {
       activityId: activity.id,
       label: '$count ripetute (${(meters / 1000).toStringAsFixed(1)} km di '
           'lavoro)',
+      // Nelle ripetute brevi il battito arriva in ritardo: la media di una
+      // ripetuta da 400 corsa a fondo sta qualche punto sotto quella di un
+      // tratto continuo. Quattro punti di correzione, per non punire chi le
+      // ha fatte bene.
+      heartFraction: frazione == null ? null : frazione + 0.04,
     );
   }
 
@@ -698,7 +784,7 @@ class RunIndexEngine {
     int seed = 0;
     for (int i = 0; i < byDate.length; i++) {
       final WeightedSample s = byDate[i];
-      if (effortWeightFor(s.sample.source, s.sample.rpe) >= measurementEffort) {
+      if (effortOf(s.sample) >= measurementEffort) {
         seed = i;
         break;
       }
@@ -886,7 +972,7 @@ class RunIndexEngine {
     final List<WeightedSample> measures = samples
         .where((WeightedSample s) =>
             s.rawIndex > current ||
-            effortWeightFor(s.sample.source, s.sample.rpe) >= maximalEffort)
+            effortOf(s.sample) >= maximalEffort)
         .toList();
 
     double weightSum = 0;

@@ -13,6 +13,7 @@ import '../providers/shoe_provider.dart';
 import '../services/cadence.dart';
 import '../services/calorie_estimate.dart';
 import '../services/elevation_service.dart';
+import '../services/heart_rate.dart';
 import '../services/pace_zone_engine.dart';
 import '../services/run_profile.dart';
 import '../services/records_service.dart';
@@ -21,6 +22,7 @@ import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/faccine.dart';
+import '../widgets/heart_zones_view.dart';
 import '../widgets/inset_list.dart';
 import '../widgets/lap_table.dart';
 import '../widgets/metric_card.dart';
@@ -79,7 +81,18 @@ class ActivityDetailScreen extends StatelessWidget {
     // nome che aveva sul programma.
     final ElevationSummary dislivello =
         const ElevationService().of(activity.route);
-    final List<ProfileSample> profilo = RunProfile.of(activity.route);
+    final List<ProfileSample> profilo = RunProfile.of(
+      activity.route,
+      heartRate: activity.heartRateSamples,
+    );
+
+    // Il battito: media, massimo e tempo nelle zone, se c'era la fascia.
+    final HeartZones? zoneCardio = provider.heartZones;
+    final List<int>? tempoNelleZone =
+        (zoneCardio == null || activity.heartRateSamples.isEmpty)
+            ? null
+            : HeartRateStats.secondsInZones(
+                activity.heartRateSamples, zoneCardio);
     final double? cadenza = Cadence.average(activity.route);
     final int? passiTotali = Cadence.totalSteps(activity.route);
 
@@ -96,7 +109,8 @@ class ActivityDetailScreen extends StatelessWidget {
     final TrainingZones? zones = provider.trainingZones;
     final SessionAnalysis? analysis = zones == null
         ? null
-        : const SessionClassifier().analyse(activity, zones);
+        : const SessionClassifier()
+            .analyse(activity, zones, heart: provider.heartModel);
 
     return Scaffold(
       appBar: AppBar(
@@ -299,6 +313,65 @@ class ActivityDetailScreen extends StatelessWidget {
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
+            ],
+
+            // ----------------------------------------------------- il battito
+            if (activity.heartRateAverage != null) ...<Widget>[
+              const SectionTitle('Battito'),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: MetricCard(
+                      label: 'Medio',
+                      value: '${activity.heartRateAverage}',
+                      unit: 'bpm',
+                      valueFontSize: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: MetricCard(
+                      label: 'Massimo',
+                      value: activity.heartRateMax == null
+                          ? '--'
+                          : '${activity.heartRateMax}',
+                      unit: 'bpm',
+                      valueFontSize: 28,
+                    ),
+                  ),
+                ],
+              ),
+              if (tempoNelleZone != null && zoneCardio != null) ...<Widget>[
+                const SizedBox(height: 12),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'TEMPO NELLE ZONE',
+                        style: AppText.label.copyWith(color: p.inkFaint),
+                      ),
+                      const SizedBox(height: 10),
+                      HeartZonesBars(
+                        secondsInZones: tempoNelleZone,
+                        zones: zoneCardio,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (zoneCardio != null &&
+                  provider.heartBasics?.maxMeasured != true)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, top: 8),
+                  child: Text(
+                    'Zone calcolate su un massimo stimato '
+                    '(${zoneCardio.max}): dall\'eta\', alzato se nelle corse '
+                    'hai toccato di piu\'. Se conosci il tuo, scrivilo in '
+                    'Impostazioni > Fascia cardio.',
+                    style: AppText.caption.copyWith(color: p.inkFaint),
+                  ),
+                ),
             ],
 
             // ----------------------------------------- percorso e dislivello
@@ -567,12 +640,6 @@ class ActivityDetailScreen extends StatelessWidget {
                         'male non si puo\' smascherare da qui.',
                     showChevron: false,
                   ),
-                if (activity.heartRateAverage != null)
-                  AppListRow(
-                    title: 'FC media',
-                    value: '${activity.heartRateAverage} bpm',
-                    showChevron: false,
-                  ),
                 if (activity.dynamics?.cadenceSpm != null)
                   AppListRow(
                     title: 'Cadenza',
@@ -582,26 +649,28 @@ class ActivityDetailScreen extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 14),
-            AppCard(
-              padding: const EdgeInsets.fromLTRB(14, 13, 15, 14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Icon(Icons.favorite_border, size: 18, color: p.inkFaint),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Frequenza cardiaca, cadenza, oscillazione verticale, HRV e '
-                      'sonno sono gia previsti nel modello dati: verranno mostrati '
-                      'qui quando sara collegata una sorgente reale (fascia cardio '
-                      'o orologio).',
-                      style: AppText.caption.copyWith(color: p.inkFaint),
+            if (activity.heartRateAverage == null &&
+                !activity.type.isManual) ...<Widget>[
+              const SizedBox(height: 14),
+              AppCard(
+                padding: const EdgeInsets.fromLTRB(14, 13, 15, 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(Icons.favorite_border, size: 18, color: p.inkFaint),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Niente battito in questa corsa. Con una fascia cardio '
+                        'collegata (Impostazioni > Fascia cardio) qui trovi '
+                        'battito medio, massimo e tempo nelle zone.',
+                        style: AppText.caption.copyWith(color: p.inkFaint),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

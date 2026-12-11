@@ -1,3 +1,5 @@
+import '../services/heart_rate.dart';
+import 'health_data.dart';
 import 'lap.dart';
 import 'running_activity.dart';
 
@@ -35,6 +37,7 @@ class RunSnapshot {
     required this.laps,
     required this.route,
     this.workoutId,
+    this.heartRateSamples = const <HeartRateSample>[],
   });
 
   final DateTime startTime;
@@ -50,6 +53,9 @@ class RunSnapshot {
   final List<Lap> laps;
   final List<RoutePoint> route;
   final String? workoutId;
+
+  /// Il battito annotato fin qui, se c'era la fascia.
+  final List<HeartRateSample> heartRateSamples;
 
   /// Sotto questa soglia non vale la pena proporre il recupero: e' un avvio
   /// per sbaglio, non una corsa.
@@ -70,6 +76,9 @@ class RunSnapshot {
         laps: List<Lap>.from(laps),
         route: List<RoutePoint>.from(route),
         workoutId: workoutId,
+        heartRateSamples: List<HeartRateSample>.from(heartRateSamples),
+        heartRateAverage: HeartRateStats.average(heartRateSamples),
+        heartRateMax: HeartRateStats.maximum(heartRateSamples),
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -82,12 +91,17 @@ class RunSnapshot {
         'workoutId': workoutId,
         'laps': laps.map((Lap l) => l.toJson()).toList(),
         'route': route.map((RoutePoint p) => p.toJson()).toList(),
+        if (heartRateSamples.isNotEmpty)
+          'fc': heartRateSamples
+              .map((HeartRateSample s) => s.toJson())
+              .toList(),
       };
 
   factory RunSnapshot.fromJson(Map<String, dynamic> json) {
     final List<dynamic> rawLaps = (json['laps'] as List<dynamic>?) ?? <dynamic>[];
     final List<dynamic> rawRoute =
         (json['route'] as List<dynamic>?) ?? <dynamic>[];
+    final List<dynamic> rawHr = (json['fc'] as List<dynamic>?) ?? <dynamic>[];
 
     return RunSnapshot(
       startTime: DateTime.tryParse(json['startTime'] as String? ?? '') ??
@@ -107,6 +121,11 @@ class RunSnapshot {
           .whereType<Map<dynamic, dynamic>>()
           .map((Map<dynamic, dynamic> e) =>
               RoutePoint.fromJson(e.cast<String, dynamic>()))
+          .toList(),
+      heartRateSamples: rawHr
+          .whereType<Map<dynamic, dynamic>>()
+          .map((Map<dynamic, dynamic> e) =>
+              HeartRateSample.fromJson(e.cast<String, dynamic>()))
           .toList(),
     );
   }

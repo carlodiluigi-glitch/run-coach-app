@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/training_plan.dart';
 import '../models/workout.dart';
 import '../screens/backup_screen.dart';
 import '../screens/battery_screen.dart';
@@ -26,6 +27,8 @@ import '../screens/stats_screen.dart';
 import '../screens/unlock_screen.dart';
 import '../screens/week_edit_screen.dart';
 import '../screens/guide_screen.dart';
+import '../screens/heart_strap_screen.dart';
+import '../screens/session_screen.dart';
 import '../screens/workout_builder_screen.dart';
 import '../screens/workout_library_screen.dart';
 
@@ -92,6 +95,12 @@ class AppRoutes {
   /// Portare dentro le corse gia' fatte (GPX, TCX, FIT, zip) e portarle
   /// fuori tutte in GPX.
   static const String importa = '/importa';
+
+  /// La fascia cardio: sceglierla, vederla funzionare, le zone.
+  static const String fascia = '/fascia';
+
+  /// Una seduta del piano, per intero. Argomento: la [PlannedSession].
+  static const String seduta = '/seduta';
 
   /// Quale voce usa il coach, e quanto deve dire.
   static const String voce = '/voce';
@@ -214,6 +223,25 @@ class AppRoutes {
       case importa:
         return MaterialPageRoute<void>(
           builder: (_) => const ImportScreen(),
+          settings: routeSettings,
+        );
+
+      case fascia:
+        return MaterialPageRoute<void>(
+          builder: (_) => const HeartStrapScreen(),
+          settings: routeSettings,
+        );
+
+      case seduta:
+        final Object? scelta = routeSettings.arguments;
+        if (scelta is! PlannedSession) {
+          return MaterialPageRoute<void>(
+            builder: (_) => const HomeScreen(),
+            settings: routeSettings,
+          );
+        }
+        return MaterialPageRoute<void>(
+          builder: (_) => SessionScreen(session: scelta),
           settings: routeSettings,
         );
 

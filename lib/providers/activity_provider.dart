@@ -6,6 +6,8 @@ import '../models/run_snapshot.dart';
 import '../models/running_activity.dart';
 import '../services/pace_zone_engine.dart';
 import '../services/readiness_engine.dart';
+import '../services/heart_model.dart';
+import '../services/heart_rate.dart';
 import '../services/session_classifier.dart';
 import '../services/training_load_engine.dart';
 import '../services/records_service.dart';
@@ -42,6 +44,14 @@ class ActivityProvider extends ChangeNotifier {
   static const PaceZoneEngine _paceZoneEngine = PaceZoneEngine();
   RunIndexResult? _runIndexCache;
   TrainingZones? _zonesCache;
+
+  // Il cuore dell'atleta. Due versioni perche' una serve all'indice di forma
+  // (basta il massimo) e l'altra ha bisogno delle zone di passo, che a loro
+  // volta vengono dall'indice: senza dividerle sarebbe un cerchio.
+  HeartModel? _heartBasicCache;
+  bool _heartBasicReady = false;
+  HeartModel? _heartModelCache;
+  bool _heartModelReady = false;
   AthleteProfile _athleteProfile = const AthleteProfile();
 
   static const TrainingLoadEngine _loadEngine = TrainingLoadEngine();
@@ -116,6 +126,10 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _heartBasicCache = null;
+    _heartBasicReady = false;
+    _heartModelCache = null;
+    _heartModelReady = false;
     _loaded = true;
     _errorMessage = _storage.lastError;
     notifyListeners();
@@ -137,6 +151,10 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _heartBasicCache = null;
+    _heartBasicReady = false;
+    _heartModelCache = null;
+    _heartModelReady = false;
     _sort();
     notifyListeners();
 
@@ -166,6 +184,10 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _heartBasicCache = null;
+    _heartBasicReady = false;
+    _heartModelCache = null;
+    _heartModelReady = false;
     _sort();
     notifyListeners();
 
@@ -195,6 +217,10 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _heartBasicCache = null;
+    _heartBasicReady = false;
+    _heartModelCache = null;
+    _heartModelReady = false;
     _sort();
     notifyListeners();
 
@@ -228,6 +254,10 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _heartBasicCache = null;
+    _heartBasicReady = false;
+    _heartModelCache = null;
+    _heartModelReady = false;
     notifyListeners();
 
     final String? shoeId = activity?.shoeId;
@@ -269,6 +299,10 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _heartBasicCache = null;
+    _heartBasicReady = false;
+    _heartModelCache = null;
+    _heartModelReady = false;
     notifyListeners();
 
     final bool ok = await _storage.saveAthleteProfile(profile);
@@ -285,11 +319,34 @@ class ActivityProvider extends ChangeNotifier {
     if (cached != null) return cached;
 
     final List<PerformanceSample> samples = <PerformanceSample>[
-      ..._runIndexEngine.samplesFromActivities(_activities),
+      ..._runIndexEngine.samplesFromActivities(
+        _activities,
+        heart: heartBasics,
+      ),
       ..._runIndexEngine.samplesFromProfile(_athleteProfile),
     ];
     return _runIndexCache = _runIndexEngine.estimate(samples);
   }
+
+  /// Il massimo del cuore (scritto, stimato o visto nelle corse). Basta per
+  /// le zone e per l'indice di forma. `null` senza eta' e senza massimo.
+  HeartModel? get heartBasics {
+    if (_heartBasicReady) return _heartBasicCache;
+    _heartBasicReady = true;
+    return _heartBasicCache = HeartModel.basic(_activities, _athleteProfile);
+  }
+
+  /// Il modello completo: massimo, soglia cardiaca, battito tipico per
+  /// velocita'. Lo usano carico, prontezza e classificazione delle sedute.
+  HeartModel? get heartModel {
+    if (_heartModelReady) return _heartModelCache;
+    _heartModelReady = true;
+    return _heartModelCache =
+        HeartModel.build(_activities, _athleteProfile, trainingZones);
+  }
+
+  /// Le zone del battito da mostrare. `null` se non si possono calcolare.
+  HeartZones? get heartZones => heartBasics?.zones;
 
   /// Zone di allenamento ricavate dall'indice. `null` se non stimabile.
   TrainingZones? get trainingZones =>
@@ -298,13 +355,17 @@ class ActivityProvider extends ChangeNotifier {
   // ------------------------------------------------------ motore adattivo
   /// Carico, fatica e condizione di oggi.
   TrainingLoadState get trainingLoad =>
-      _loadCache ??= _loadEngine.stateFor(_activities, trainingZones);
+      _loadCache ??= _loadEngine.stateFor(
+        _activities,
+        trainingZones,
+        heart: heartModel,
+      );
 
   /// Il carico di una singola seduta, per mostrarlo nel dettaglio attivita'.
   double? loadOf(RunningActivity activity) {
     final TrainingZones? zones = trainingZones;
     if (zones == null) return null;
-    return _loadEngine.loadOf(activity, zones);
+    return _loadEngine.loadOf(activity, zones, heart: heartModel);
   }
 
   /// Condizione e fatica giorno per giorno, per il grafico.
@@ -318,7 +379,12 @@ class ActivityProvider extends ChangeNotifier {
     if (cache != null && _loadSeriesDays == days) return cache;
     _loadSeriesDays = days;
     return _loadSeriesCache =
-        _loadEngine.seriesFor(_activities, trainingZones, days: days);
+        _loadEngine.seriesFor(
+          _activities,
+          trainingZones,
+          days: days,
+          heart: heartModel,
+        );
   }
 
   /// I check-in del mattino, dal piu' recente.
@@ -406,6 +472,7 @@ class ActivityProvider extends ChangeNotifier {
         load: trainingLoad,
         checkIn: todayCheckIn,
         lastQualityAt: _lastQualityAt(),
+        heartDrift: _heartDrift(),
       );
     }
 
@@ -417,11 +484,41 @@ class ActivityProvider extends ChangeNotifier {
             a.startTime.toLocal().isBefore(inizioGiorno))
         .toList();
     return _readinessCache = _readinessEngine.compute(
-      load: _loadEngine.stateFor(primaDiOggi, trainingZones, now: adesso),
+      load: _loadEngine.stateFor(
+        primaDiOggi,
+        trainingZones,
+        now: adesso,
+        heart: heartModel,
+      ),
       checkIn: todayCheckIn,
       lastQualityAt: _lastQualityAt(prima: inizioGiorno),
       now: corsaDiOggi.startTime.toLocal(),
+      heartDrift: _heartDrift(prima: inizioGiorno),
     );
+  }
+
+  /// Quanto il cuore ha lavorato piu' del solito, a parita' di passo,
+  /// nell'ultima corsa con la fascia degli ultimi tre giorni.
+  ///
+  /// "Il solito" e' quello di PRIMA di quella corsa: confrontarla con un
+  /// solito che la contiene la confronterebbe un po' con se stessa.
+  double? _heartDrift({DateTime? prima}) {
+    final DateTime limite = DateTime.now().subtract(const Duration(days: 3));
+    RunningActivity? ultima;
+    for (final RunningActivity a in _activities) {
+      if (a.heartRateSamples.isEmpty) continue;
+      if (a.startTime.isBefore(limite)) continue;
+      if (prima != null && !a.startTime.toLocal().isBefore(prima)) continue;
+      if (ultima == null || a.startTime.isAfter(ultima.startTime)) ultima = a;
+    }
+    if (ultima == null) return null;
+    final HeartModel? solito = HeartModel.build(
+      _activities,
+      _athleteProfile,
+      trainingZones,
+      before: ultima.startTime,
+    );
+    return solito?.driftOf(ultima);
   }
 
   /// L'ultima seduta riconosciuta come dura dal classificatore.
@@ -439,7 +536,8 @@ class ActivityProvider extends ChangeNotifier {
     for (final RunningActivity a in _activities) {
       if (a.startTime.isBefore(limite)) continue;
       if (prima != null && !a.startTime.toLocal().isBefore(prima)) continue;
-      final SessionAnalysis analisi = _classifier.analyse(a, zones);
+      final SessionAnalysis analisi =
+          _classifier.analyse(a, zones, heart: heartModel);
       if (!analisi.intensity.countsAsQuality) continue;
       if (ultima == null || a.startTime.isAfter(ultima)) ultima = a.startTime;
     }
@@ -495,6 +593,7 @@ class ActivityProvider extends ChangeNotifier {
             .where((RunningActivity a) => a.startTime.isBefore(allora))
             .toList(),
         now: allora,
+        heart: heartBasics,
       ),
       ..._runIndexEngine
           .samplesFromProfile(_athleteProfile)

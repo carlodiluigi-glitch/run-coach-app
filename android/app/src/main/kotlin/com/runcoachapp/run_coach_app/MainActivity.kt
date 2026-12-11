@@ -30,7 +30,9 @@ import java.util.concurrent.Executors
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
+import android.bluetooth.BluetoothAdapter
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -60,6 +62,15 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
 
     private val deviceChannel = "com.runcoachapp.run_coach_app/device"
+
+    // ================== LA FASCIA CARDIO ==================
+    // Il lavoro vero sta in FasciaCardio.kt. Qui ci sono solo i due canali e
+    // la richiesta dei permessi, che ha bisogno dell'Activity.
+    private val heartChannel = "com.runcoachapp.run_coach_app/heart"
+    private val heartEventsChannel = "com.runcoachapp.run_coach_app/heart_events"
+    private val heartRequestCode = 4719
+    private var fascia: FasciaCardio? = null
+    private var permessiFasciaRisposta: MethodChannel.Result? = null
     private val notificationRequestCode = 4711
 
     // La copia di sicurezza passa dal selettore di file di Android (SAF):
@@ -164,6 +175,59 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // ---------------------------------------------------- fascia cardio
+        val cardio = FasciaCardio(applicationContext)
+        fascia = cardio
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, heartEventsChannel)
+            .setStreamHandler(cardio)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, heartChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "supported" -> result.success(cardio.haBluetoothLe())
+                    "bluetoothOn" -> result.success(cardio.bluetoothAcceso())
+                    "hasPermission" -> result.success(cardio.haPermessi())
+
+                    // Si risponde quando l'utente ha scelto, non subito: la
+                    // schermata della fascia deve sapere se puo' cercare.
+                    "requestPermission" -> {
+                        if (cardio.haPermessi()) {
+                            result.success(true)
+                        } else if (permessiFasciaRisposta != null) {
+                            result.success(false)
+                        } else {
+                            permessiFasciaRisposta = result
+                            try {
+                                requestPermissions(
+                                    cardio.permessiNecessari(),
+                                    heartRequestCode
+                                )
+                            } catch (error: Exception) {
+                                permessiFasciaRisposta = null
+                                result.success(false)
+                            }
+                        }
+                    }
+
+                    // Apre la finestra di sistema "Attivare il Bluetooth?".
+                    "enableBluetooth" -> result.success(chiediBluetooth())
+
+                    "scan" -> result.success(cardio.cerca())
+                    "stopScan" -> {
+                        cardio.fermaRicerca()
+                        result.success(true)
+                    }
+                    "connect" -> {
+                        val id = call.argument<String>("id")
+                        result.success(if (id == null) false else cardio.collega(id))
+                    }
+                    "disconnect" -> {
+                        cardio.scollega()
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, deviceChannel)
             .setMethodCallHandler { call, result ->
@@ -620,9 +684,34 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         // Un ascoltatore di sensori lasciato aperto consuma batteria anche con
         // l'app chiusa, ed e' esattamente il difetto che questa app passa il
-        // tempo a evitare.
+        // tempo a evitare. Vale anche per la fascia cardio.
         fermaPassi()
+        fascia?.scollega()
         super.onDestroy()
+    }
+
+    /** Apre la finestra di sistema "Attivare il Bluetooth?". */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun chiediBluetooth(): Boolean = try {
+        startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+        true
+    } catch (error: Exception) {
+        false
+    }
+
+    // I permessi degli altri (il GPS di geolocator) passano da qui: super va
+    // chiamato sempre, prima di guardare se e' la risposta della fascia.
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == heartRequestCode) {
+            val risposta = permessiFasciaRisposta
+            permessiFasciaRisposta = null
+            risposta?.success(fascia?.haPermessi() == true)
+        }
     }
 
     /**

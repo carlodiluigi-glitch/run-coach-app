@@ -3,6 +3,7 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/health_data.dart';
 import '../models/lap.dart';
 import '../models/run_snapshot.dart';
 import '../models/running_activity.dart';
@@ -14,12 +15,14 @@ import '../services/cadence.dart';
 import '../services/conto_giri.dart';
 import '../services/gps_filter.dart';
 import '../services/gps_service.dart';
+import '../services/heart_rate.dart';
 import '../services/permission_service.dart';
 import '../services/storage_service.dart';
 import '../services/native_bridge.dart';
 import '../services/workout_engine.dart';
 import '../utils/formatters.dart';
 import '../utils/speech_formatters.dart';
+import 'heart_strap_provider.dart';
 
 /// Stato della registrazione.
 enum RunState { idle, ready, running, paused, finished }
@@ -40,11 +43,13 @@ class RunningProvider extends ChangeNotifier {
     required AudioCoachService coach,
     NativeBridge? nativeBridge,
     StorageService? storage,
+    HeartStrapProvider? heartStrap,
   })  : _gps = gpsService,
         _permissions = permissionService,
         _coach = coach,
         _native = nativeBridge ?? NativeBridge(),
-        _storage = storage;
+        _storage = storage,
+        _heart = heartStrap;
 
   final GpsService _gps;
   final PermissionService _permissions;
@@ -54,6 +59,21 @@ class RunningProvider extends ChangeNotifier {
   /// Dove si scrive la corsa mentre la si registra. `null` nei test che non
   /// hanno bisogno del disco.
   final StorageService? _storage;
+
+  // ------------------------------------------------------------ il battito
+  //
+  // La fascia cardio, se l'utente ne ha scelta una. Il battito si annota con
+  // lo stesso cronometro della corsa (tempo attivo, pause escluse), cosi' il
+  // secondo 600 del battito e' il secondo 600 del percorso.
+  final HeartStrapProvider? _heart;
+  final HeartRateRecorder _hr = HeartRateRecorder();
+
+  /// Da quando la fascia tace durante la corsa, se tace.
+  DateTime? _heartSilentSince;
+  bool _heartWarned = false;
+
+  /// Dopo quanto silenzio della fascia lo si dice a voce.
+  static const int heartSilenceSeconds = 20;
 
   // ------------------------------------------------------------------ stato
   RunState _state = RunState.idle;
@@ -199,6 +219,16 @@ class RunningProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// `true` se l'utente usa una fascia cardio: la schermata mostra il
+  /// battito (o il trattino, se la fascia tace).
+  bool get usesHeartStrap => _heart?.hasStrap ?? false;
+
+  /// Il battito di adesso. `null` se la fascia non c'e' o tace.
+  int? get currentBpm => _heart?.liveBpm;
+
+  /// Il battito annotato finora.
+  List<HeartRateSample> get heartRateSamples => _hr.samples;
+
   double get distanceMeters => _distanceMeters;
   Duration get elapsed => _stopwatch.elapsed;
   int get elapsedSeconds => _stopwatch.elapsed.inSeconds;
@@ -282,6 +312,10 @@ class RunningProvider extends ChangeNotifier {
       // Si avvia subito lo stream per agganciare il segnale prima dello START.
       await _startGpsStream();
 
+      // La fascia si collega adesso, mentre si aspetta il GPS: allo START il
+      // battito c'e' gia'. Non si aspetta: senza fascia si corre lo stesso.
+      unawaited(_heart?.connectSaved());
+
       // Il permesso per il sensore dei passi si chiede QUI, mentre si aspetta
       // il segnale, e non allo START.
       //
@@ -312,6 +346,9 @@ class RunningProvider extends ChangeNotifier {
   Future<void> stopPreview() async {
     if (isActive) return;
     await _stopGpsStream();
+    // Uscendo senza correre si lascia anche la fascia. A corsa finita no:
+    // la si lascia in reset(), dopo il salvataggio.
+    if (_state != RunState.finished) unawaited(_heart?.release());
     if (_state == RunState.ready) _state = RunState.idle;
   }
 
@@ -435,6 +472,7 @@ class RunningProvider extends ChangeNotifier {
     await _coach.speak(_coach.phrases.stopped(), priority: SpeechPriority.high);
 
     final DateTime start = _startTime ?? DateTime.now();
+    final List<HeartRateSample> battito = _hr.samples;
     final RunningActivity activity = RunningActivity(
       startTime: start,
       name: activityName,
@@ -444,6 +482,9 @@ class RunningProvider extends ChangeNotifier {
       laps: List<Lap>.from(_laps),
       route: List<RoutePoint>.from(_route),
       workoutId: _workout?.id,
+      heartRateSamples: List<HeartRateSample>.from(battito),
+      heartRateAverage: HeartRateStats.average(battito),
+      heartRateMax: HeartRateStats.maximum(battito),
     );
 
     _state = RunState.finished;
@@ -459,6 +500,9 @@ class RunningProvider extends ChangeNotifier {
     await _stopSteps();
     // La corsa e' stata salvata o buttata: il file di recupero non serve piu'.
     await _storage?.clearRunSnapshot();
+    // E la fascia si lascia: tenerla collegata consuma la sua pila e quella
+    // del telefono. Si ricollega da sola alla prossima corsa.
+    unawaited(_heart?.release());
     _resetInternals();
     _state = RunState.idle;
     _workout = null;
@@ -526,6 +570,9 @@ class RunningProvider extends ChangeNotifier {
     _warnedAboutStall = false;
     _stepsNow = null;
     _lastStepsReadSecond = -10;
+    _hr.reset();
+    _heartSilentSince = null;
+    _heartWarned = false;
   }
 
   Future<void> _startGpsStream({bool background = false}) async {
@@ -662,6 +709,7 @@ class RunningProvider extends ChangeNotifier {
 
     _pushPaceSample();
     _readSteps();
+    _recordHeart();
     _checkAutoLap();
     _updateWorkout();
     _checkStartReminder();
@@ -703,7 +751,43 @@ class RunningProvider extends ChangeNotifier {
         laps: List<Lap>.from(_laps),
         route: List<RoutePoint>.from(_route),
         workoutId: _workout?.id,
+        heartRateSamples: _hr.samples,
       );
+
+  /// Annota il battito e si accorge se la fascia smette di mandarlo.
+  ///
+  /// La fascia che tace si dice una volta, dopo venti secondi: prima e' un
+  /// colpo perso del Bluetooth, e annunciarlo farebbe solo rumore. Quando
+  /// torna si dice che e' tornata, cosi' chi corre non continua a chiedersi
+  /// se i numeri sullo schermo sono buoni.
+  void _recordHeart() {
+    final HeartStrapProvider? heart = _heart;
+    if (heart == null || !heart.hasStrap) return;
+    final int? bpm = heart.liveBpm;
+    _hr.offer(second: elapsedSeconds, bpm: bpm);
+
+    if (bpm != null) {
+      if (_heartWarned) {
+        unawaited(_coach.speak('Fascia cardio di nuovo collegata.'));
+      }
+      _heartSilentSince = null;
+      _heartWarned = false;
+      return;
+    }
+    // Si avvisa solo se la fascia aveva gia' mandato qualcosa: una fascia
+    // lasciata a casa non e' un guasto da annunciare ogni corsa.
+    if (!_hr.hasData) return;
+    final DateTime now = DateTime.now();
+    _heartSilentSince ??= now;
+    if (!_heartWarned &&
+        now.difference(_heartSilentSince!).inSeconds >= heartSilenceSeconds) {
+      _heartWarned = true;
+      unawaited(_coach.speak(
+        'La fascia cardio non manda il battito. Controlla che sia ben '
+        'aderente.',
+      ));
+    }
+  }
 
   /// Si accorge quando il telefono smette di mandare punti.
   ///
@@ -841,6 +925,9 @@ class RunningProvider extends ChangeNotifier {
         distanceLabel: spokenDistance(lap.distanceMeters),
         timeLabel: spokenDuration(lap.durationSeconds),
         paceLabel: spokenPace(lap.paceSecondsPerKm),
+        heartRate: _coach.detail == SpokenDetail.essenziale
+            ? null
+            : lap.heartRateAverage,
       ),
     ));
   }
@@ -878,6 +965,8 @@ class RunningProvider extends ChangeNotifier {
       manual: manual,
       stepLabel: stepLabel,
       stepKind: stepKind,
+      heartRateAverage:
+          _hr.averageBetween(totalSeconds - lapSeconds, totalSeconds),
     );
     // Il giro precedente va preso PRIMA di aggiungere questo, se no il
     // confronto sarebbe fra il giro e se stesso.
@@ -958,6 +1047,7 @@ class RunningProvider extends ChangeNotifier {
           essenziale ? null : spokenDistance(_distanceMeters),
       totalTimeLabel: essenziale ? null : spokenDuration(lap.totalTimeSeconds),
       cadence: tutto ? cadenzaGiro?.round() : null,
+      heartRate: essenziale ? null : lap.heartRateAverage,
       remainingLabel: tutto ? _quantoManca() : null,
     );
   }

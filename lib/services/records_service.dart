@@ -114,7 +114,12 @@ class RecordsService {
   /// Tempo piu' veloce impiegato per coprire [targetMeters] consecutivi dentro
   /// il tracciato. Restituisce `null` se la corsa e' piu' corta del target o se
   /// il tracciato non e' utilizzabile.
-  int? fastestTimeForDistance(List<RoutePoint> route, double targetMeters) {
+  int? fastestTimeForDistance(List<RoutePoint> route, double targetMeters) =>
+      fastestSegment(route, targetMeters)?.seconds;
+
+  /// Come [fastestTimeForDistance], ma dice anche DOVE: da che secondo a che
+  /// secondo della corsa. Serve per leggere il battito di quel tratto.
+  FastestSegment? fastestSegment(List<RoutePoint> route, double targetMeters) {
     if (targetMeters <= 0 || route.length < 2) return null;
 
     final int n = route.length;
@@ -145,6 +150,8 @@ class RecordsService {
     if (cumulative[n - 1] < targetMeters) return null;
 
     double? best;
+    double bestStart = 0;
+    double bestEnd = 0;
     int start = 0;
 
     for (int end = 1; end < n; end++) {
@@ -172,11 +179,17 @@ class RecordsService {
       final double elapsed = time[end] - startTime;
       if (elapsed > 0 && (best == null || elapsed < best)) {
         best = elapsed;
+        bestStart = startTime;
+        bestEnd = time[end];
       }
     }
 
     if (best == null) return null;
-    return best.round();
+    return FastestSegment(
+      seconds: best.round(),
+      startSeconds: bestStart.round(),
+      endSeconds: bestEnd.round(),
+    );
   }
 
   /// Calcola tutti i record personali sullo storico fornito.
@@ -259,4 +272,19 @@ class RecordsService {
       activitiesWithGps: withGps,
     );
   }
+}
+
+/// Il tratto piu' veloce su una distanza: quanto ci e' voluto, e dove sta.
+class FastestSegment {
+  const FastestSegment({
+    required this.seconds,
+    required this.startSeconds,
+    required this.endSeconds,
+  });
+
+  final int seconds;
+
+  /// Secondi della corsa (tempo attivo) a cui il tratto comincia e finisce.
+  final int startSeconds;
+  final int endSeconds;
 }

@@ -79,6 +79,23 @@
          alla prima corsa, e non si insiste. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
+    <!-- LA FASCIA CARDIO
+         Per cercare la fascia e collegarsi. Fino ad Android 11 bastavano i
+         permessi "vecchi" (piu' la posizione, che l'app ha gia' per il GPS);
+         da Android 12 ce ne sono due appositi. La ricerca e' dichiarata
+         "neverForLocation": cerca solo fasce, non usa il Bluetooth per capire
+         dove si e'. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <!-- Il sensore dei passi non c'e' su tutti i telefoni: l'app si installa
          comunque e la cadenza semplicemente non compare. -->
     <uses-feature
@@ -95,6 +112,12 @@
          tablet e Chromebook che hanno solo l'orizzontale. -->
     <uses-feature
         android:name="android.hardware.screen.portrait"
+        android:required="false" />
+
+    <!-- La fascia e' un di piu': un telefono senza Bluetooth Low Energy deve
+         poter installare l'app lo stesso. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
         android:required="false" />
 
     <application

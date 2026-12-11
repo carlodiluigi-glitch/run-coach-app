@@ -10,6 +10,7 @@ import '../models/workout_step.dart';
 import '../utils/giorni.dart';
 import 'cadence.dart';
 import 'elevation_service.dart';
+import 'heart_model.dart';
 import 'pace_zone_engine.dart';
 import 'session_classifier.dart';
 import 'training_load_engine.dart';
@@ -66,6 +67,7 @@ class CoachExport {
     TrainingLoadState? load,
     TrainingPlan? plan,
     Map<DateTime, int> dailySteps = const <DateTime, int>{},
+    HeartModel? heart,
   }) {
     final StringBuffer b = StringBuffer();
     final DateTime oggi = soloGiorno(now);
@@ -82,8 +84,15 @@ class CoachExport {
     b.writeln();
 
     _atleta(b, profile, fitnessIndex, zones, load, plan, oggi);
+    if (heart != null) {
+      b.writeln('Battito massimo: ${heart.max} '
+          '${heart.maxMeasured ? '[dichiarato]' : '[calcolato, stimato dall\'eta\' o dalle corse]'}. '
+          'Soglia cardiaca: ${heart.threshold} '
+          '${heart.thresholdLearned ? '[calcolato dalle corse con la fascia]' : '[calcolato, stima all\'88% del massimo]'}.');
+      b.writeln();
+    }
     _storico(b, activities, oggi);
-    _dettaglio(b, activities, checkIns, zones, plan, oggi, dailySteps);
+    _dettaglio(b, activities, checkIns, zones, plan, oggi, dailySteps, heart);
     _prossimaSettimana(b, plan, lunediProssimo);
     _istruzioni(b, lunediProssimo);
 
@@ -196,6 +205,7 @@ class CoachExport {
     TrainingPlan? plan,
     DateTime oggi,
     Map<DateTime, int> passi,
+    HeartModel? heart,
   ) {
     b.writeln('== ULTIMI $giorniInDettaglio GIORNI, GIORNO PER GIORNO ==');
     b.writeln('Per ogni giorno: cosa prevedeva il piano, cosa e\' stato '
@@ -239,13 +249,18 @@ class CoachExport {
         b.writeln('Fatto: niente.');
       }
       for (final RunningActivity x in corse) {
-        _corsa(b, x, zones);
+        _corsa(b, x, zones, heart);
       }
       b.writeln();
     }
   }
 
-  void _corsa(StringBuffer b, RunningActivity x, TrainingZones? zones) {
+  void _corsa(
+    StringBuffer b,
+    RunningActivity x,
+    TrainingZones? zones, [
+    HeartModel? heart,
+  ]) {
     final String tipo = x.workoutSkipped
         // Avviato ma non fatto: per l'AI e' una corsa libera, e deve sapere
         // cosa era previsto, se no propone di "recuperare" una seduta che
@@ -286,7 +301,8 @@ class CoachExport {
     _fasi(b, x);
 
     if (zones != null && x.route.length >= 2) {
-      final SessionAnalysis a = const SessionClassifier().analyse(x, zones);
+      final SessionAnalysis a =
+          const SessionClassifier().analyse(x, zones, heart: heart);
       b.writeln('  [calcolato] intensita\' reale: ${a.intensity.label}, '
           '${a.qualityMinutes.round()} minuti continui a ritmo soglia o piu\' '
           'veloce.');
@@ -340,9 +356,8 @@ class CoachExport {
     if (!aFasi) {
       final List<String> parziali = <String>[
         for (final Lap l in x.laps)
-          l.distanceMeters >= 900
-              ? _passo(l.paceSecondsPerKm)
-              : '${_passo(l.paceSecondsPerKm)} (${(l.distanceMeters).round()} m)',
+          '${l.distanceMeters >= 900 ? _passo(l.paceSecondsPerKm) : '${_passo(l.paceSecondsPerKm)} (${(l.distanceMeters).round()} m)'}'
+              '${l.heartRateAverage == null ? '' : ' fc ${l.heartRateAverage}'}',
       ];
       b.writeln('  [misurato] parziali: ${parziali.join(', ')}.');
       return;
@@ -355,7 +370,8 @@ class CoachExport {
       final String ruolo = _ruolo(l.stepKind);
       b.writeln('    - ${l.stepLabel ?? 'Fase'} ($ruolo): '
           '${_distanza(l.distanceMeters)} in ${_durata(l.durationSeconds)}, '
-          'passo ${_passo(l.paceSecondsPerKm)}.');
+          'passo ${_passo(l.paceSecondsPerKm)}'
+          '${l.heartRateAverage == null ? '' : ', fc media ${l.heartRateAverage}'}.');
       if (l.stepKind == StepType.interval.storageKey) {
         metriLavoro += l.distanceMeters;
         secondiLavoro += l.durationSeconds;

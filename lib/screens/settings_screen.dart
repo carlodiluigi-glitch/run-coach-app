@@ -5,6 +5,7 @@ import '../app/app.dart';
 import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../models/user_settings.dart';
+import '../providers/heart_strap_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
@@ -313,6 +314,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ],
               ),
+            ),
+
+            const SizedBox(height: 20),
+            const SectionTitle('Sensori'),
+            InsetList(
+              children: <Widget>[
+                AppListRow(
+                  title: 'Fascia cardio',
+                  subtitle: context.watch<HeartStrapProvider>().hasStrap
+                      ? 'Scelta: '
+                          '${context.watch<HeartStrapProvider>().strapName}. '
+                          'Si collega da sola quando apri la corsa.'
+                      : 'Collega la fascia al petto (Polar, Garmin, Decathlon '
+                          '...) per vedere e sentire il battito in corsa.',
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.fascia),
+                ),
+              ],
             ),
 
             const SizedBox(height: 20),

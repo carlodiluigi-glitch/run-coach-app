@@ -13,6 +13,7 @@ class Lap {
     this.manual = false,
     this.stepLabel,
     this.stepKind,
+    this.heartRateAverage,
   });
 
   /// Numero progressivo del lap (parte da 1).
@@ -47,6 +48,9 @@ class Lap {
   /// salvati prima che questo campo esistesse.
   final String? stepKind;
 
+  /// Il battito medio del giro, se c'era la fascia. `null` = non misurato.
+  final int? heartRateAverage;
+
   /// Passo del lap in secondi per chilometro. `null` se non calcolabile.
   double? get paceSecondsPerKm =>
       paceFromDistanceAndTime(distanceMeters, durationSeconds);
@@ -59,6 +63,7 @@ class Lap {
         'manual': manual,
         'stepLabel': stepLabel,
         'stepKind': stepKind,
+        if (heartRateAverage != null) 'fc': heartRateAverage,
       };
 
   factory Lap.fromJson(Map<String, dynamic> json) => Lap(
@@ -69,5 +74,6 @@ class Lap {
         manual: json['manual'] as bool? ?? false,
         stepLabel: json['stepLabel'] as String?,
         stepKind: json['stepKind'] as String?,
+        heartRateAverage: (json['fc'] as num?)?.toInt(),
       );
 }

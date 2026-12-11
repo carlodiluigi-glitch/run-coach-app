@@ -13,6 +13,8 @@ import '../widgets/empty_state.dart';
 import '../widgets/fumetto.dart';
 import '../widgets/inset_list.dart';
 import '../widgets/metric_display.dart';
+import '../widgets/plan_week_view.dart';
+import '../widgets/workout_blocks.dart';
 
 /// Il piano di allenamento: settimana per settimana, seduta per seduta.
 class PlanScreen extends StatefulWidget {
@@ -93,15 +95,35 @@ class _PlanScreenState extends State<PlanScreen> {
             32,
           ),
           children: <Widget>[
+            // IL TUO PIANO
+            //
+            // L'obiettivo come riga piccola, il numero della settimana in
+            // grande: e' quello che si viene a cercare qui. Sotto, tutte le
+            // settimane in una riga colorata per fase.
             Text(
-              plan.config.goal.label,
-              style: AppText.largeTitle.copyWith(color: p.ink),
+              'IL TUO PIANO · ${plan.config.goal.label.toUpperCase()}',
+              style: AppText.label.copyWith(color: p.inkSoft),
             ),
-            const SizedBox(height: 5),
+            const SizedBox(height: 2),
             Text(
-              'Settimana $currentNumber di ${plan.weeks.length}  ·  '
-              '${plan.config.daysPerWeek} giorni a settimana',
-              style: AppText.caption.copyWith(color: p.inkFaint),
+              'SETTIMANA $currentNumber',
+              style: AppText.number(52, color: p.ink).copyWith(
+                fontWeight: FontWeight.w700,
+                height: 1.0,
+              ),
+            ),
+            Text(
+              'di ${plan.weeks.length}  ·  '
+              '${plan.config.daysPerWeek} giorni a settimana  ·  '
+              '${plan.weeks[(currentNumber - 1).clamp(0, plan.weeks.length - 1)].phase.label}',
+              style: AppText.caption.copyWith(color: p.inkSoft),
+            ),
+            const SizedBox(height: 12),
+            PlanPhaseBar(
+              plan: plan,
+              current: currentNumber,
+              shown: shown,
+              onTapWeek: (int n) => setState(() => _shownWeek = n),
             ),
             const SizedBox(height: 16),
 
@@ -125,12 +147,21 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
 
             const SizedBox(height: 14),
+            WeekVolumeCard(
+              week: week,
+              activities: context.watch<ActivityProvider>().activities,
+            ),
+            const SizedBox(height: 14),
             for (final PlannedSession session in week.sessions)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _SessionCard(
                   session: session,
                   isToday: _sameDay(session.date, today),
+                  onOpen: () => Navigator.of(context).pushNamed(
+                    AppRoutes.seduta,
+                    arguments: session,
+                  ),
                   onStart: session.hasWorkout
                       ? () => Navigator.of(context).pushNamed(
                             AppRoutes.run,
@@ -514,15 +545,22 @@ class _WeekHeader extends StatelessWidget {
 }
 
 /// Una seduta del piano.
+///
+/// Una riga con il tratto del colore della seduta a sinistra (lo stesso
+/// codice dei blocchi), la forma della seduta in piccolo e il pulsante per
+/// partire. Quella di oggi e' scura, come sulla Home: si trova subito.
+/// Toccandola si apre la seduta per intero, passo per passo.
 class _SessionCard extends StatelessWidget {
   const _SessionCard({
     required this.session,
     required this.isToday,
+    required this.onOpen,
     required this.onStart,
   });
 
   final PlannedSession session;
   final bool isToday;
+  final VoidCallback onOpen;
   final VoidCallback onStart;
 
   static const List<String> _weekdays = <String>[
@@ -538,110 +576,173 @@ class _SessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = AppPalette.of(context);
+    final Color tone = WorkoutColors.forKind(session.kind);
 
-    Color accentFor(SessionKind kind) {
-      switch (kind) {
-        case SessionKind.race:
-          return p.red;
-        case SessionKind.long:
-          return p.blue;
-        case SessionKind.easy:
-          return p.inkFaint;
-        default:
-          return p.accent;
-      }
-    }
+    final Color sfondo = isToday ? WorkoutColors.card : p.surface;
+    final Color testo = isToday ? WorkoutColors.cardInk : p.ink;
+    final Color testoSoft =
+        isToday ? WorkoutColors.cardInkSoft : p.inkSoft;
+    final Color testoFaint =
+        isToday ? WorkoutColors.cardInkFaint : p.inkFaint;
 
-    final Color tone = accentFor(session.kind);
-
-    return AppCard(
-      color: isToday ? p.surfaceElevated : null,
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+    return Material(
+      color: sfondo,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(
-                width: 44,
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                decoration: BoxDecoration(
-                  color: tone,
-                  borderRadius: BorderRadius.circular(AppRadius.small),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  _weekdays[(session.date.weekday - 1).clamp(0, 6)],
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                    color: p.on(tone),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Text(
-                      session.title,
-                      style: AppText.row.copyWith(
-                        color: p.ink,
-                        fontWeight: FontWeight.w700,
+                    Container(
+                      width: 6,
+                      decoration: BoxDecoration(
+                        color: tone,
+                        borderRadius: BorderRadius.circular(3),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${session.kind.label}'
-                      '${session.distanceMeters == null ? '' : '  ·  ${formatDistanceAuto(session.distanceMeters!)}'}',
-                      style: AppText.caption.copyWith(color: p.inkFaint),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 38,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Text(
+                            _weekdays[(session.date.weekday - 1).clamp(0, 6)],
+                            style: AppText.label.copyWith(
+                              color: testoFaint,
+                              fontSize: 10,
+                            ),
+                          ),
+                          Text(
+                            '${session.date.day}',
+                            style: AppText.number(26, color: testo),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Text(
+                            session.title,
+                            style: AppText.row.copyWith(
+                              color: testo,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${session.kind.label}'
+                            '${session.distanceMeters == null ? '' : '  ·  ${formatDistanceAuto(session.distanceMeters!)}'}',
+                            style: AppText.caption.copyWith(color: testoFaint),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (isToday)
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: WorkoutColors.work,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                          child: Text(
+                            'OGGI',
+                            style: AppText.label.copyWith(
+                              color: WorkoutColors.card,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Center(
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: testoFaint,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              if (isToday)
+              if (session.workout != null &&
+                  !session.workout!.isEmpty) ...<Widget>[
+                const SizedBox(height: 12),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                   decoration: BoxDecoration(
-                    color: p.accent,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    color: isToday
+                        ? const Color(0xFF1C1E21)
+                        : WorkoutColors.card,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    'OGGI',
-                    style: AppText.label.copyWith(color: p.onAccent),
+                  child: WorkoutBlocksBar(
+                    workout: session.workout!,
+                    kind: session.kind,
+                    height: 26,
                   ),
                 ),
+              ],
+              const SizedBox(height: 10),
+              Text(
+                session.detail,
+                style: AppText.caption.copyWith(color: testoSoft),
+              ),
+              if (session.kind != SessionKind.race) ...<Widget>[
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 44,
+                  child: isToday
+                      ? FilledButton.icon(
+                          onPressed: onStart,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: WorkoutColors.work,
+                            foregroundColor: WorkoutColors.card,
+                          ),
+                          icon: Icon(
+                            session.hasWorkout
+                                ? Icons.play_arrow_rounded
+                                : Icons.directions_run_rounded,
+                            size: 20,
+                          ),
+                          label: Text(
+                            session.hasWorkout
+                                ? 'Esegui questa seduta'
+                                : 'Parti con una corsa libera',
+                          ),
+                        )
+                      : OutlinedButton.icon(
+                          onPressed: onStart,
+                          icon: Icon(
+                            session.hasWorkout
+                                ? Icons.play_arrow_rounded
+                                : Icons.directions_run_rounded,
+                            size: 20,
+                          ),
+                          label: Text(
+                            session.hasWorkout
+                                ? 'Esegui questa seduta'
+                                : 'Parti con una corsa libera',
+                          ),
+                        ),
+                ),
+              ],
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            session.detail,
-            style: AppText.caption.copyWith(color: p.inkSoft),
-          ),
-          if (session.kind != SessionKind.race) ...<Widget>[
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 44,
-              child: OutlinedButton.icon(
-                onPressed: onStart,
-                icon: Icon(
-                  session.hasWorkout
-                      ? Icons.play_arrow_rounded
-                      : Icons.directions_run_rounded,
-                  size: 20,
-                ),
-                label: Text(
-                  session.hasWorkout
-                      ? 'Esegui questa seduta'
-                      : 'Parti con una corsa libera',
-                ),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

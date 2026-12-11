@@ -1,25 +1,74 @@
-2.15.0 - Il tempo della ripetuta, il passo dei primi 300 metri, la prontezza dopo la corsa
-=========================================================================================
+2.17.0 - La nuova grafica (piu' la fascia cardio della 2.16.0)
+==============================================================
 
-1) IL TEMPO DELLA RIPETUTA E I PRIMI 300 METRI
-----------------------------------------------
-La richiesta: "sul 3 x 2000 voglio vedere il tempo del 2000 per regolarmi,
-e dopo i primi 300 metri dimmi il passo, cosi' lo tengo".
+Questo pacchetto contiene anche tutta la 2.16.0 (fascia cardio e battito
+dentro i calcoli), che non era ancora stata caricata: e' descritta sotto.
 
-Durante le ripetute lunghe (da 600 m o 2 minuti in su), sotto la barra
-della fase:
-  - OBIETTIVO: il tempo a cui chiudere la ripetuta (2000 m in 8:00);
-  - A QUESTO PASSO: il tempo a cui la chiudi tenendo il passo di adesso,
-    verde se sei entro il 3% dell'obiettivo, arancione se no;
-  - PRIMI 300 M: il passo dei primi 300 metri, da tenere.
-Dopo 300 metri la voce dice "Primi 300 metri a 4 e 03 al chilometro.
-Tieni questo passo." Se sei lontano dall'obiettivo, ricorda l'obiettivo.
-In basso, durante un allenamento a fasi, "Passo medio" diventa "Passo
-fase": il passo della ripetuta in corso, non di tutta la corsa.
+LA NUOVA GRAFICA
+----------------
+Stile ispirato alle app di corsa moderne, coi colori di Falcata. Niente
+funzioni tolte: cambia come si vedono.
 
-2) LA PRONTEZZA NON CAMBIA DOPO LA CORSA DI OGGI
-------------------------------------------------
-Check-in 72, "pronto"; fatto il 3 x 2000; la Home passava a 46 e diceva
-di spostare la seduta appena finita. Adesso la prontezza di oggi resta
-quella di prima di partire (la fatica entra domani), la seduta di oggi si
-segna come fatta, e il motivo dice "oggi" e non "ieri" quando serve.
+  - I BLOCCHI: ogni seduta e' disegnata come una fila di blocchi, larghi
+    quanto durano e alti quanto sono duri. Azzurro facile, lime ripetuta,
+    grigio recupero, arancio medio, verde lungo. Lo stesso codice di colori
+    in Home, nel piano, nella seduta e in corsa.
+  - HOME: data e saluto in grande, la striscia dei sette giorni (oggi pieno,
+    puntino del colore della seduta, spunta verde dove hai corso), la seduta
+    di oggi in una scheda scura con i blocchi e il pulsante INIZIA, l'anello
+    della prontezza, i prossimi tre giorni del piano.
+  - LA SEDUTA PER INTERO: toccando la seduta (in Home, nella striscia, nei
+    prossimi giorni o nel piano) si apre la pagina nuova: distanza, durata,
+    passo del lavoro, il grafico a blocchi, i passi uno per uno con le
+    ripetizioni raccolte in un riquadro "RIPETI 3 VOLTE".
+  - PIANO: "SETTIMANA 6" in grande, tutte le settimane in una barra colorata
+    per fase (si tocca per saltare a una settimana), la scheda scura del
+    volume con i chilometri fatti su previsti giorno per giorno, le sedute
+    con il tratto colorato e i blocchi in piccolo; quella di oggi e' scura.
+  - IN CORSA (con un allenamento): il nome della fase in grande
+    ("RIPETUTA 2/3"), tutta la seduta in blocchi con quello in corso che si
+    riempie, la barra della ripetuta con "1240 M DI 2 KM / MANCANO 760 M",
+    il riquadro obiettivo / a questo passo / primi 300 m. Il numero grande
+    adesso e' il PASSO DELLA FASE (quello su cui si chiude la ripetuta);
+    il passo del momento e' sotto, piu' piccolo. Nella corsa libera non
+    cambia niente.
+
+2.16.0 - La fascia cardio, e il battito dentro i calcoli
+========================================================
+
+1) LA FASCIA CARDIO (provata pensando alla Coospo H6)
+-----------------------------------------------------
+Impostazioni > Sensori > Fascia cardio: si cerca, si sceglie, si vede il
+battito arrivare. Funziona con tutte le fasce Bluetooth standard (Coospo,
+Polar, Garmin HRM, Wahoo, Decathlon...), senza le loro app.
+Da li' in poi si collega da sola aprendo la corsa e si stacca a corsa
+finita. Nella stessa pagina: battito massimo e a riposo, e le cinque zone.
+
+2) IN CORSA
+-----------
+Battito e zona dal vivo, col colore della zona. A fine giro e a fine
+ripetuta la voce dice anche il battito medio. Se la fascia smette di
+mandare il battito lo dice una volta, e quando torna lo dice.
+
+3) DOPO LA CORSA
+----------------
+Battito medio e massimo, tempo in ogni zona, la riga del battito nel
+grafico della corsa, il battito di ogni giro. Il battito esce nei GPX
+esportati (Garmin Connect e Strava lo leggono) ed entra dai GPX, TCX e FIT
+importati.
+
+4) I CALCOLI, RICALIBRATI COL BATTITO
+-------------------------------------
+Senza fascia tutto come prima. Con la fascia:
+  - FATICA E CARICO: ogni tratto vale il piu' alto fra passo e battito,
+    cosi' contano anche caldo, vento e salite. Stessa scala (100 = un'ora
+    a soglia).
+  - PRONTEZZA: se nell'ultima corsa il battito era piu' alto del solito a
+    parita' di passo, scende (fino a 10 punti) e lo dice per primo.
+  - INDICE DI FORMA: un tratto veloce a battito basso (discesa, vento,
+    GPS) quasi non conta; uno a battito alto conta come sforzo vero.
+  - SEDUTE: facile/medio/duro anche dal battito. Vale la piu' dura delle
+    due letture.
+La soglia cardiaca all'inizio e' stimata (88% del massimo); dopo qualche
+corsa con la fascia a ritmi diversi si impara dalle tue corse. Il massimo
+stimato dall'eta' si alza da solo se nelle corse si vede di piu'.

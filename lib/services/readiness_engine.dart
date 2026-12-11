@@ -69,6 +69,13 @@ class Readiness {
 ///    attaccati non sono due allenamenti, sono un allenamento e un danno.
 /// 4. **Il dolore** - che non e' un punteggio: e' un interruttore.
 ///
+/// E, con la fascia cardio, un quinto segnale: **il cuore a parita' di
+/// passo**. Se nell'ultima corsa il battito era piu' alto del solito alla
+/// stessa velocita', il corpo sta lavorando di piu' per fare la stessa cosa:
+/// stanchezza che si accumula, una notte storta, il caldo, un malanno in
+/// arrivo. E' uno dei segnali piu' precoci che ci siano, e arriva prima che
+/// le gambe lo dicano. Sposta il punteggio di qualche punto, non lo decide.
+///
 /// PERCHE' IL DOLORE NON SI SOMMA
 /// ------------------------------
 /// Se il dolore fosse una voce come le altre, un punteggio alto altrove lo
@@ -94,6 +101,13 @@ class ReadinessEngine {
   /// Il punteggio massimo consentito quando c'e' dolore dichiarato.
   static const int painCeiling = 35;
 
+  /// Battiti in piu' (a parita' di passo) oltre i quali e' un segnale chiaro
+  /// e oltre i quali e' un indizio. Sotto i cinque e' la variabilita' normale
+  /// fra un giorno e l'altro. VALORI EMPIRICI, TARABILI.
+  static const double driftHighBpm = 8;
+  static const double driftMildBpm = 5;
+  static const double driftLowBpm = -4;
+
   /// Ore entro cui una seduta di qualita' pesa ancora sulle gambe.
   static const int qualityShadowHours = 48;
 
@@ -102,6 +116,7 @@ class ReadinessEngine {
     DailyCheckIn? checkIn,
     DateTime? lastQualityAt,
     DateTime? now,
+    double? heartDrift,
   }) {
     final DateTime reference = now ?? DateTime.now();
     final List<String> motivi = <String>[];
@@ -204,6 +219,29 @@ class ReadinessEngine {
     }
     int punteggio = (norm * 100).round().clamp(0, 100);
 
+    // ------------------------------------------- 5. il cuore a parita' di passo
+    final double? deriva = heartDrift;
+    if (deriva != null) {
+      final int battiti = deriva.round();
+      if (deriva >= driftHighBpm) {
+        punteggio -= 10;
+        motivi.insert(
+          0,
+          'Nell\'ultima corsa il battito era $battiti piu\' alto del solito '
+          'a parita\' di passo: stanchezza, poco sonno, caldo o un malanno',
+        );
+      } else if (deriva >= driftMildBpm) {
+        punteggio -= 5;
+        motivi.add('Nell\'ultima corsa il battito era un po\' piu\' alto del '
+            'solito a parita\' di passo (+$battiti)');
+      } else if (deriva <= driftLowBpm) {
+        punteggio += 3;
+        motivi.add('Nell\'ultima corsa il battito era piu\' basso del solito '
+            'a parita\' di passo: buon segno');
+      }
+      punteggio = punteggio.clamp(0, 100);
+    }
+
     // ----------------------------------------------------------- 4. dolore
     final bool dolore = checkIn?.hasPain ?? false;
     if (dolore) {
@@ -224,6 +262,7 @@ class ReadinessEngine {
     if (load.isReliable) confidenza += 0.4;
     if (checkIn != null) confidenza += 0.25;
     if (load.historyDays >= 14) confidenza += 0.1;
+    if (heartDrift != null) confidenza += 0.05;
     confidenza = confidenza.clamp(0.0, 0.95);
 
     if (!load.isReliable) {

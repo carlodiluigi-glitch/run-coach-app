@@ -245,6 +245,8 @@ class AthleteProfile {
     bool clearBirthYear = false,
     bool clearRunningYears = false,
     bool clearWeight = false,
+    bool clearRestingHeartRate = false,
+    bool clearMaxHeartRate = false,
     List<PersonalBest>? personalBests,
   }) =>
       AthleteProfile(
@@ -255,8 +257,11 @@ class AthleteProfile {
         runningYears:
             clearRunningYears ? null : (runningYears ?? this.runningYears),
         availableDays: availableDays ?? this.availableDays,
-        restingHeartRate: restingHeartRate ?? this.restingHeartRate,
-        maxHeartRate: maxHeartRate ?? this.maxHeartRate,
+        restingHeartRate: clearRestingHeartRate
+            ? null
+            : (restingHeartRate ?? this.restingHeartRate),
+        maxHeartRate:
+            clearMaxHeartRate ? null : (maxHeartRate ?? this.maxHeartRate),
         inactiveSinceWeeks:
             clearInactive ? null : (inactiveSinceWeeks ?? this.inactiveSinceWeeks),
         personalBests: personalBests ?? this.personalBests,

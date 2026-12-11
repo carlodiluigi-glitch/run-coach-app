@@ -39,6 +39,7 @@ class _CoachScreenState extends State<CoachScreen> {
       load: a.trainingLoad,
       plan: plans.plan,
       dailySteps: context.read<DailyStepsProvider>().stepsByDay,
+      heart: a.heartModel,
     );
   }
 

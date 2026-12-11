@@ -1,9 +1,9 @@
-/// Modelli predisposti per funzioni future (cardio, HRV, sonno).
+/// Battito, HRV, sonno.
 ///
-/// IMPORTANTE: questi modelli servono solo a preparare l'architettura.
-/// L'app **non** inventa e **non** stima nessuno di questi valori: restano
-/// `null` finche' non sara' collegata una sorgente dati reale (fascia cardio
-/// Bluetooth, orologio, ecc.).
+/// IMPORTANTE: l'app **non** inventa e **non** stima nessuno di questi valori.
+/// Il battito arriva dalla fascia cardio Bluetooth (dalla 2.16) o dai file
+/// importati che lo contengono; HRV e sonno restano `null` finche' non ci
+/// sara' una sorgente vera.
 library;
 
 /// Campione di frequenza cardiaca istantanea.

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import '../models/health_data.dart';
 import '../models/running_activity.dart';
 import 'cadence.dart';
 import 'elevation_service.dart';
+import 'heart_rate.dart';
 import 'route_windows.dart';
 
 /// Come e' andata la corsa, metro per metro: il passo e la quota.
@@ -51,9 +53,14 @@ class RunProfile {
   static const int defaultMaxSamples = 70;
 
   /// Il profilo di una corsa. Vuoto se non c'e' abbastanza tracciato.
+  ///
+  /// Con [heartRate] ogni punto ha anche il battito medio del suo tratto:
+  /// lo stesso cronometro (tempo attivo) misura il percorso e il battito,
+  /// quindi i secondi si corrispondono.
   static List<ProfileSample> of(
     List<RoutePoint> route, {
     int maxSamples = defaultMaxSamples,
+    List<HeartRateSample> heartRate = const <HeartRateSample>[],
   }) {
     final List<RouteWindow> finestre =
         _raggruppa(RouteWindows.of(route), maxSamples);
@@ -76,11 +83,25 @@ class RunProfile {
 
     final List<ProfileSample> out = <ProfileSample>[];
     double percorsi = 0;
+    int? secondoPrima;
     for (final RouteWindow f in finestre) {
       percorsi += f.meters;
       final int? secondo =
           f.endIndex < route.length ? route[f.endIndex].elapsedSeconds : null;
+      double? battito;
+      if (heartRate.isNotEmpty && secondo != null) {
+        final int? media = secondoPrima == null
+            ? null
+            : HeartRateStats.average(
+                heartRate,
+                fromSeconds: secondoPrima,
+                toSeconds: secondo,
+              );
+        battito = (media ?? HeartRateStats.at(heartRate, secondo))?.toDouble();
+      }
+      secondoPrima = secondo;
       out.add(ProfileSample(
+        heartRate: battito,
         meters: percorsi,
         paceSecondsPerKm: f.paceSecondsPerKm,
         altitude: f.endIndex < quote.length ? quote[f.endIndex] : null,
@@ -161,6 +182,15 @@ class RunProfile {
   static bool hasAltitude(List<ProfileSample> profilo) =>
       profilo.any((ProfileSample s) => s.altitude != null);
 
+  /// `true` se c'e' abbastanza battito da disegnare: come per la cadenza,
+  /// almeno un terzo dei punti.
+  static bool hasHeartRate(List<ProfileSample> profilo) {
+    if (profilo.length < minimumSamples) return false;
+    final int quanti =
+        profilo.where((ProfileSample s) => s.heartRate != null).length;
+    return quanti * 3 >= profilo.length;
+  }
+
   /// `true` se vale la pena disegnare il riquadro della cadenza.
   ///
   /// Non basta UN punto come per la quota: una cadenza fatta di tre spigoli in
@@ -184,6 +214,7 @@ class ProfileSample {
     required this.altitude,
     this.fromSpeed = false,
     this.cadenceStepsPerMinute,
+    this.heartRate,
   });
 
   /// Metri percorsi dall'inizio.
@@ -203,4 +234,7 @@ class ProfileSample {
   /// La cadenza in quel punto, in passi al minuto. `null` dove non si sa: non
   /// uno zero, che vorrebbe dire "non appoggiava i piedi".
   final double? cadenceStepsPerMinute;
+
+  /// Il battito medio del tratto. `null` dove la fascia non c'era o taceva.
+  final double? heartRate;
 }

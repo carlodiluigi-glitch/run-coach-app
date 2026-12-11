@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import '../models/estimate.dart';
 import '../models/running_activity.dart';
+import 'heart_model.dart';
+import 'heart_rate.dart';
 import 'pace_zone_engine.dart';
 import 'route_windows.dart';
 import '../utils/giorni.dart';
@@ -36,12 +38,30 @@ import '../utils/giorni.dart';
 /// L'unita' e' tarata cosi': **100 punti = un'ora esatta a ritmo soglia**.
 /// Un'ora di lento ne fa circa 70, un 5x1000 dentro un'ora ne fa circa 130.
 ///
+/// CON LA FASCIA CARDIO
+/// --------------------
+/// Il passo da solo non sa del caldo, del vento e delle salite: un lento a
+/// 5:30 in agosto costa piu' dello stesso lento a novembre, e il passo li
+/// conta uguali. Il battito invece lo sa.
+///
+/// Quando la corsa ha il battito, per ogni finestra si calcola anche
+///
+///     intensita' cardiaca = battito / soglia cardiaca
+///
+/// (che vale 1 a soglia, come quella del passo) e si tiene **la piu' alta
+/// delle due**. Perche' la piu' alta e non solo il battito: nelle ripetute
+/// brevi il cuore arriva in ritardo, e un 400 corso forte finirebbe prima che
+/// il battito lo racconti. Il passo vede le ripetute, il battito vede il
+/// caldo e le salite: insieme non perdono niente.
+///
+/// La scala resta la stessa (100 = un'ora a soglia), quindi le corse senza
+/// fascia e quelle con la fascia si sommano nello stesso carico.
+///
 /// QUELLO CHE QUESTO NUMERO NON SA
 /// -------------------------------
-/// Il caldo, il vento, le salite, quanto hai dormito. Il carico misura il
-/// lavoro meccanico, non il costo totale della giornata. Per quello serve la
-/// fatica percepita, che l'app chiede a fine corsa e che entra nella
-/// prontezza (vedi ReadinessEngine) invece che nel carico.
+/// Quanto hai dormito, come stavano le gambe. Per quello serve la fatica
+/// percepita, che l'app chiede a fine corsa e che entra nella prontezza (vedi
+/// ReadinessEngine) invece che nel carico.
 class TrainingLoadEngine {
   const TrainingLoadEngine();
 
@@ -63,6 +83,11 @@ class TrainingLoadEngine {
   /// camminando, o il tracciato ha perso il segnale.
   static const double minIntensity = 0.45;
 
+  /// Tetto all'intensita' cardiaca: nessuno sta molto sopra la sua soglia
+  /// per piu' di qualche minuto, e un battito di 1,2 volte la soglia e' gia'
+  /// il massimo.
+  static const double maxHeartIntensity = 1.2;
+
   /// Costanti di tempo, in giorni.
   ///
   /// SETTE E VENTOTTO, E PERCHE'
@@ -81,11 +106,18 @@ class TrainingLoadEngine {
   // ------------------------------------------------------ carico di una seduta
   /// Il carico di una singola attivita'. `null` se non c'e' abbastanza per
   /// dirlo.
-  double? loadOf(RunningActivity activity, TrainingZones zones) {
+  ///
+  /// Con [heart] e una corsa che ha il battito, ogni finestra vale la piu'
+  /// alta fra l'intensita' del passo e quella del battito.
+  double? loadOf(
+    RunningActivity activity,
+    TrainingZones zones, {
+    HeartModel? heart,
+  }) {
     final double thresholdPace = zones[TrainingZone.threshold].centre;
     if (thresholdPace <= 0) return null;
 
-    final List<_Slice> slices = _slices(activity, thresholdPace);
+    final List<_Slice> slices = _slices(activity, thresholdPace, heart);
     if (slices.isEmpty) return null;
 
     double punti = 0;
@@ -100,8 +132,16 @@ class TrainingLoadEngine {
   /// Con il tracciato si usano le finestre; senza, si ripiega sul passo
   /// medio - meno preciso, ma un'attivita' inserita a mano non puo' valere
   /// zero solo perche' non ha il GPS.
-  List<_Slice> _slices(RunningActivity activity, double thresholdPace) {
+  List<_Slice> _slices(
+    RunningActivity activity,
+    double thresholdPace,
+    HeartModel? heart,
+  ) {
     final List<_Slice> out = <_Slice>[];
+    final bool colBattito =
+        heart != null && activity.heartRateSamples.isNotEmpty;
+    final double sogliaCardiaca =
+        colBattito ? heart!.threshold.toDouble() : 0;
 
     // Le finestre le costruisce RouteWindows, che e' lo stesso codice usato dal
     // classificatore. Una copia sola, e i metri vengono dalla velocita' del
@@ -114,8 +154,22 @@ class TrainingLoadEngine {
     )) {
       final double? pace = finestra.paceSecondsPerKm;
       if (pace == null) continue;
-      final double intensita =
-          (thresholdPace / pace).clamp(0.0, maxIntensity);
+      double intensita = (thresholdPace / pace).clamp(0.0, maxIntensity);
+      if (colBattito &&
+          sogliaCardiaca > 0 &&
+          finestra.endIndex < activity.route.length) {
+        final int fine = activity.route[finestra.endIndex].elapsedSeconds;
+        final int? battito = HeartRateStats.average(
+          activity.heartRateSamples,
+          fromSeconds: fine - finestra.seconds.round(),
+          toSeconds: fine,
+        );
+        if (battito != null) {
+          final double cardiaca =
+              (battito / sogliaCardiaca).clamp(0.0, maxHeartIntensity);
+          if (cardiaca > intensita) intensita = cardiaca;
+        }
+      }
       if (intensita >= minIntensity) {
         out.add(_Slice(finestra.seconds, intensita));
       }
@@ -139,12 +193,14 @@ class TrainingLoadEngine {
     List<RunningActivity> activities,
     TrainingZones? zones, {
     DateTime? now,
+    HeartModel? heart,
   }) {
     final List<TrainingLoadPoint> serie = seriesFor(
       activities,
       zones,
       now: now,
       days: 0, // tutta la storia: qui serve solo l'ultimo giorno
+      heart: heart,
     );
     final DateTime reference = _dayOnly(now ?? DateTime.now());
     if (serie.isEmpty) return TrainingLoadState.empty(reference);
@@ -191,6 +247,7 @@ class TrainingLoadEngine {
     TrainingZones? zones, {
     DateTime? now,
     int days = 90,
+    HeartModel? heart,
   }) {
     final DateTime reference = _dayOnly(now ?? DateTime.now());
     if (zones == null) return const <TrainingLoadPoint>[];
@@ -199,7 +256,7 @@ class TrainingLoadEngine {
     final Map<DateTime, double> perDay = <DateTime, double>{};
     DateTime? primo;
     for (final RunningActivity a in activities) {
-      final double? carico = loadOf(a, zones);
+      final double? carico = loadOf(a, zones, heart: heart);
       if (carico == null || carico <= 0) continue;
       final DateTime giorno = _dayOnly(a.startTime);
       if (giorno.isAfter(reference)) continue;

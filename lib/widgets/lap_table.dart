@@ -161,8 +161,14 @@ class _LapRow extends StatelessWidget {
                 style: AppText.number(21, color: timeColor),
               ),
               const SizedBox(height: 3),
+              // Il battito medio del giro, se c'era la fascia: accanto al
+              // passo, perche' e' li' che si confrontano (stesso passo, battito
+              // che sale = fatica che cresce).
               Text(
-                formatPaceWithUnit(lap.paceSecondsPerKm),
+                lap.heartRateAverage == null
+                    ? formatPaceWithUnit(lap.paceSecondsPerKm)
+                    : '${formatPaceWithUnit(lap.paceSecondsPerKm)}  ·  '
+                        '\u2665 ${lap.heartRateAverage}',
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -19,6 +21,7 @@ import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
 import '../widgets/metric_display.dart';
+import '../widgets/workout_blocks.dart';
 
 /// Schermata iniziale: a che punto sei questa settimana, come si parte, dove
 /// si va.
@@ -49,29 +52,41 @@ class HomeScreen extends StatelessWidget {
           children: <Widget>[
             // ------------------------------------------------ intestazione
             //
-            // "Ciao Carlo" era la cosa piu' grande dello schermo e non diceva
-            // niente: il carattere piu' grosso era andato all'informazione con
-            // meno contenuto. Adesso e' una riga, e lo spazio va a quello che
-            // serve a decidere.
+            // La data, il saluto in grande e la settimana del piano: tre
+            // righe che dicono "oggi, tu, a che punto sei". Il saluto e' grande
+            // ma corto, e sotto c'e' subito la striscia dei giorni.
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Expanded(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        RunCoachApp.appName.toUpperCase(),
-                        style: AppText.label.copyWith(color: p.accent),
+                        '${RunCoachApp.appName.toUpperCase()}  ·  '
+                        '${formatDateLong(DateTime.now()).toUpperCase()}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.label.copyWith(color: p.inkSoft),
                       ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          settings.settings.greeting,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.caption.copyWith(color: p.inkFaint),
+                      const SizedBox(height: 2),
+                      Text(
+                        settings.settings.greeting.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.number(44, color: p.ink).copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.0,
                         ),
                       ),
+                      if (plans.hasPlan &&
+                          plans.weekFor(DateTime.now()) != null)
+                        Text(
+                          'SETTIMANA ${plans.weekFor(DateTime.now())!.number}'
+                          ' DI ${plans.plan!.weeks.length}  ·  '
+                          '${plans.weekFor(DateTime.now())!.phase.label.toUpperCase()}',
+                          style: AppText.label.copyWith(color: p.inkFaint),
+                        ),
                     ],
                   ),
                 ),
@@ -84,7 +99,11 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
+
+            // ------------------------------------------- i sette giorni
+            const _WeekStrip(),
+            const SizedBox(height: 14),
 
             // ------------------------------- una corsa che non si e' persa
             const _RecoveryCard(),
@@ -99,6 +118,9 @@ class HomeScreen extends StatelessWidget {
             // una settimana che diceva zero tre volte. Quando non c'era, non
             // c'era niente al suo posto: e il vuoto non e' una risposta.
             _OggiCard(session: today),
+
+            // --------------------------------------------- prossimi giorni
+            const _ProssimiGiorni(),
 
             const SizedBox(height: 14),
 
@@ -381,40 +403,28 @@ class _ReadinessCard extends StatelessWidget {
                   'PRONTEZZA',
                   style: AppText.label.copyWith(color: p.inkFaint),
                 ),
-                const Spacer(),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: colore().withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    r.band.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: colore(),
-                    ),
-                  ),
-                ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
               children: <Widget>[
-                Text(
-                  '${r.score}',
-                  style: AppText.number(40, color: colore()),
-                ),
-                const SizedBox(width: 6),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(
-                    'su 100  ·  fiducia ${r.confidenceLabel}',
-                    style: AppText.caption.copyWith(color: p.inkFaint),
+                _AnelloProntezza(score: r.score, colore: colore()),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        r.band.label.toUpperCase(),
+                        style: AppText.number(26, color: colore()).copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'su 100  ·  fiducia ${r.confidenceLabel}',
+                        style: AppText.caption.copyWith(color: p.inkFaint),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -937,143 +947,507 @@ class _TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = AppPalette.of(context);
-    final Color tone =
-        session.kind == SessionKind.easy ? p.inkFaint : p.accent;
+    final Color tone = WorkoutColors.forKind(session.kind);
     final RunningActivity? fatta =
         context.watch<ActivityProvider>().todayRun;
+    final String? avviso = _avviso(context);
+    final bool grave = _avvisoGrave(context);
 
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+    final double? metri =
+        session.distanceMeters ?? session.workout?.estimatedMeters;
+    final int? secondi =
+        session.durationSeconds ?? session.workout?.estimatedSeconds;
+    final List<String> meta = <String>[
+      if (metri != null) formatDistanceWithUnit(metri, decimals: 1),
+      if (secondi != null) 'circa ${(secondi / 60).round()} min',
+    ];
+
+    // LA SCHEDA SCURA
+    //
+    // La seduta di oggi e' l'unica cosa scura della Home: l'occhio ci
+    // cade per prima. Dentro c'e' la forma della seduta a blocchi - larghi
+    // quanto durano, alti quanto sono duri - e il pulsante per partire.
+    // Toccando la scheda si apre la seduta passo per passo.
+    return Material(
+      color: WorkoutColors.card,
+      borderRadius: BorderRadius.circular(26),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).pushNamed(
+          AppRoutes.seduta,
+          arguments: session,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                session.kind.label.toUpperCase(),
-                style: AppText.label.copyWith(color: tone),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(session.title, style: AppText.title.copyWith(color: p.ink)),
-          const SizedBox(height: 6),
-          Text(
-            session.detail,
-            style: AppText.caption.copyWith(color: p.inkSoft),
-          ),
-
-          // OGGI SI E' GIA' CORSO
-          //
-          // La scheda resta - e' il piano di oggi - ma dice che e' fatto, e
-          // non propone piu' di partire ne' di spostare la seduta. Quello che
-          // conta adesso e' il recupero; la fatica di oggi entra nella
-          // prontezza di domani mattina.
-          if (fatta != null) ...<Widget>[
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: () => Navigator.of(context)
-                  .pushNamed(AppRoutes.activityDetail, arguments: fatta.id),
-              borderRadius: BorderRadius.circular(AppRadius.small + 2),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
-                decoration: BoxDecoration(
-                  color: p.green.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.small + 2),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Icon(Icons.check_circle_rounded, size: 18, color: p.green),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Fatto: ${fatta.name}, '
-                        '${formatDistanceWithUnit(fatta.distanceMeters)} in '
-                        '${formatDuration(fatta.duration)}. Adesso recupera: '
-                        'la fatica di oggi entra nella prontezza di domani.',
-                        style: AppText.caption.copyWith(
-                          color: p.ink,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-
-          // LA REAZIONE DEL MOTORE
-          //
-          // Il programma e' stato scritto settimane fa. Se oggi non sei nelle
-          // condizioni di farlo, dirlo QUI - sulla scheda della seduta, prima
-          // che tu esca - e' l'unico momento in cui serve a qualcosa.
-          //
-          // Non cambia il piano e non toglie il pulsante: l'ultima parola e'
-          // dell'atleta. Dice quello che sa e lascia decidere.
-          if (_avviso(context) != null) ...<Widget>[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
-              decoration: BoxDecoration(
-                color: _avvisoGrave(context)
-                    ? p.red.withValues(alpha: 0.12)
-                    : p.orange.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppRadius.small + 2),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
                 children: <Widget>[
-                  Icon(
-                    _avvisoGrave(context)
-                        ? Icons.report_gmailerrorred_outlined
-                        : Icons.info_outline,
-                    size: 17,
-                    color: _avvisoGrave(context) ? p.red : p.orange,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: tone,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
                     child: Text(
-                      _avviso(context)!,
-                      style: AppText.caption.copyWith(
-                        color: _avvisoGrave(context) ? p.red : p.orange,
-                        height: 1.35,
+                      session.kind.label.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                        color: WorkoutColors.card,
                       ),
                     ),
+                  ),
+                  const Spacer(),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: WorkoutColors.cardInkFaint,
                   ),
                 ],
               ),
-            ),
-          ],
-          if (session.kind != SessionKind.race && fatta == null) ...<Widget>[
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 46,
-              child: FilledButton.icon(
-                onPressed: () => Navigator.of(context).pushNamed(
-                  AppRoutes.run,
-                  arguments: session.workout,
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: p.accent,
-                  foregroundColor: p.onAccent,
-                ),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: Text(session.hasWorkout ? 'Esegui' : 'Parti'),
+              const SizedBox(height: 10),
+              Text(
+                session.title.toUpperCase(),
+                style: AppText.number(46, color: WorkoutColors.cardInk)
+                    .copyWith(fontWeight: FontWeight.w700, height: 1.0),
               ),
-            ),
-          ],
-        ],
+              if (meta.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 4),
+                Text(
+                  meta.join('  ·  '),
+                  style: AppText.body.copyWith(
+                    color: WorkoutColors.cardInkSoft,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              if (session.workout != null && !session.workout!.isEmpty) ...<Widget>[
+                WorkoutBlocksBar(
+                  workout: session.workout!,
+                  kind: session.kind,
+                  height: 54,
+                ),
+                const SizedBox(height: 8),
+                WorkoutBlocksLegend(
+                  workout: session.workout!,
+                  kind: session.kind,
+                ),
+              ] else
+                SessionBlockBar(kind: session.kind, height: 40),
+              const SizedBox(height: 10),
+              Text(
+                session.detail,
+                style: AppText.caption.copyWith(
+                  color: WorkoutColors.cardInkFaint,
+                  height: 1.35,
+                ),
+              ),
+
+              // OGGI SI E' GIA' CORSO
+              //
+              // La scheda resta - e' il piano di oggi - ma dice che e' fatto,
+              // e non propone piu' di partire ne' di spostare la seduta.
+              // Quello che conta adesso e' il recupero; la fatica di oggi
+              // entra nella prontezza di domani mattina.
+              if (fatta != null) ...<Widget>[
+                const SizedBox(height: 12),
+                InkWell(
+                  onTap: () => Navigator.of(context)
+                      .pushNamed(AppRoutes.activityDetail, arguments: fatta.id),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
+                    decoration: BoxDecoration(
+                      color: WorkoutColors.long.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Icon(Icons.check_circle_rounded,
+                            size: 18, color: WorkoutColors.long),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Fatto: ${fatta.name}, '
+                            '${formatDistanceWithUnit(fatta.distanceMeters)} in '
+                            '${formatDuration(fatta.duration)}. Adesso recupera: '
+                            'la fatica di oggi entra nella prontezza di domani.',
+                            style: AppText.caption.copyWith(
+                              color: WorkoutColors.cardInk,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+
+              // LA REAZIONE DEL MOTORE
+              //
+              // Il programma e' stato scritto settimane fa. Se oggi non sei
+              // nelle condizioni di farlo, dirlo QUI - sulla scheda della
+              // seduta, prima che tu esca - e' l'unico momento in cui serve.
+              //
+              // Non cambia il piano e non toglie il pulsante: l'ultima parola
+              // e' dell'atleta. Dice quello che sa e lascia decidere.
+              if (avviso != null) ...<Widget>[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
+                  decoration: BoxDecoration(
+                    color: grave
+                        ? p.red.withValues(alpha: 0.2)
+                        : WorkoutColors.steady.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(
+                        grave
+                            ? Icons.report_gmailerrorred_outlined
+                            : Icons.info_outline,
+                        size: 17,
+                        color: grave
+                            ? const Color(0xFFFF6B5E)
+                            : WorkoutColors.steady,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          avviso,
+                          style: AppText.caption.copyWith(
+                            color: grave
+                                ? const Color(0xFFFF8A80)
+                                : WorkoutColors.steady,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (session.kind != SessionKind.race && fatta == null) ...<Widget>[
+                const SizedBox(height: 14),
+                SizedBox(
+                  height: 54,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context).pushNamed(
+                      AppRoutes.run,
+                      arguments: session.workout,
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: WorkoutColors.work,
+                      foregroundColor: WorkoutColors.card,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: const Text('INIZIA'),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
+}
+
+/// I sette giorni della settimana in una striscia.
+///
+/// Oggi e' pieno, gli altri sono contorni. Sotto ogni giorno un puntino del
+/// colore della seduta in programma; un segno di spunta verde dove si e'
+/// corso. Toccando un giorno con una seduta, la seduta si apre.
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip();
+
+  static const List<String> _iniziali = <String>[
+    'L', 'M', 'M', 'G', 'V', 'S', 'D',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final PlanProvider plans = context.watch<PlanProvider>();
+    final ActivityProvider activities = context.watch<ActivityProvider>();
+
+    final DateTime adesso = DateTime.now();
+    final DateTime oggi = DateTime(adesso.year, adesso.month, adesso.day);
+    final DateTime lunedi = oggi.subtract(Duration(days: oggi.weekday - 1));
+
+    final Set<int> corsi = <int>{};
+    for (final RunningActivity a in activities.activities) {
+      final DateTime g =
+          DateTime(a.startTime.year, a.startTime.month, a.startTime.day);
+      final int d = g.difference(lunedi).inDays;
+      if (d >= 0 && d < 7) corsi.add(d);
+    }
+
+    return Row(
+      children: <Widget>[
+        for (int d = 0; d < 7; d++) ...<Widget>[
+          if (d > 0) const SizedBox(width: 6),
+          Expanded(
+            child: Builder(builder: (BuildContext _) {
+              final DateTime giorno = lunedi.add(Duration(days: d));
+              final List<PlannedSession> sedute = plans.sessionsOn(giorno);
+              final PlannedSession? seduta =
+                  sedute.isEmpty ? null : sedute.first;
+              final bool eOggi = giorno == oggi;
+              final bool corso = corsi.contains(d);
+
+              final Color fondo = eOggi ? p.ink : p.surface;
+              final Color testo = eOggi ? p.background : p.ink;
+
+              return GestureDetector(
+                onTap: seduta == null
+                    ? null
+                    : () => Navigator.of(context).pushNamed(
+                          AppRoutes.seduta,
+                          arguments: seduta,
+                        ),
+                child: Container(
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: fondo,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        _iniziali[d],
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: eOggi
+                              ? p.background.withValues(alpha: 0.7)
+                              : p.inkFaint,
+                        ),
+                      ),
+                      Text(
+                        '${giorno.day}',
+                        style: AppText.number(22, color: testo),
+                      ),
+                      const SizedBox(height: 3),
+                      SizedBox(
+                        height: 10,
+                        child: corso
+                            ? const Icon(
+                                Icons.check_rounded,
+                                size: 12,
+                                color: WorkoutColors.long,
+                              )
+                            : seduta == null
+                                ? null
+                                : Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      color: WorkoutColors.forKind(
+                                        seduta.kind,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Le prossime sedute del piano, una per riga, con il tratto del loro colore.
+///
+/// Solo le prossime tre, nei prossimi sette giorni: quanto basta per
+/// organizzarsi la settimana senza aprire il piano.
+class _ProssimiGiorni extends StatelessWidget {
+  const _ProssimiGiorni();
+
+  static const List<String> _giorni = <String>[
+    'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final PlanProvider plans = context.watch<PlanProvider>();
+    if (!plans.hasPlan) return const SizedBox.shrink();
+
+    final DateTime adesso = DateTime.now();
+    final DateTime oggi = DateTime(adesso.year, adesso.month, adesso.day);
+    final List<PlannedSession> prossime = <PlannedSession>[];
+    for (int d = 1; d <= 7 && prossime.length < 3; d++) {
+      prossime.addAll(plans.sessionsOn(oggi.add(Duration(days: d))));
+    }
+    if (prossime.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SectionTitle('Prossimi giorni'),
+        for (final PlannedSession s in prossime.take(3))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Material(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => Navigator.of(context).pushNamed(
+                  AppRoutes.seduta,
+                  arguments: s,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        width: 6,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: WorkoutColors.forKind(s.kind),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 40,
+                        child: Column(
+                          children: <Widget>[
+                            Text(
+                              _giorni[(s.date.weekday - 1).clamp(0, 6)]
+                                  .toUpperCase(),
+                              style: AppText.label.copyWith(
+                                color: p.inkFaint,
+                                fontSize: 10,
+                              ),
+                            ),
+                            Text(
+                              '${s.date.day}',
+                              style: AppText.number(22, color: p.ink),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              s.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body.copyWith(
+                                color: p.ink,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              '${s.kind.label}'
+                              '${s.distanceMeters == null ? '' : '  ·  ${formatDistanceAuto(s.distanceMeters!)}'}',
+                              style: AppText.caption.copyWith(
+                                color: p.inkSoft,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right_rounded, color: p.inkFaint),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// L'anello della prontezza: pieno quanto il punteggio, del colore della
+/// banda, con il numero in mezzo.
+class _AnelloProntezza extends StatelessWidget {
+  const _AnelloProntezza({required this.score, required this.colore});
+
+  final int score;
+  final Color colore;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return SizedBox(
+      width: 76,
+      height: 76,
+      child: CustomPaint(
+        painter: _AnelloPainter(
+          quota: (score / 100).clamp(0.0, 1.0),
+          colore: colore,
+          traccia: p.separator,
+        ),
+        child: Center(
+          child: Text('$score', style: AppText.number(30, color: p.ink)),
+        ),
+      ),
+    );
+  }
+}
+
+class _AnelloPainter extends CustomPainter {
+  _AnelloPainter({
+    required this.quota,
+    required this.colore,
+    required this.traccia,
+  });
+
+  final double quota;
+  final Color colore;
+  final Color traccia;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const double spessore = 8;
+    final Rect r = Offset.zero & size;
+    final Rect dentro = r.deflate(spessore / 2);
+    final Paint base = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = spessore
+      ..color = traccia;
+    canvas.drawArc(dentro, 0, math.pi * 2, false, base);
+    if (quota <= 0) return;
+    final Paint arco = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = spessore
+      ..strokeCap = StrokeCap.round
+      ..color = colore;
+    canvas.drawArc(dentro, -math.pi / 2, math.pi * 2 * quota, false, arco);
+  }
+
+  @override
+  bool shouldRepaint(_AnelloPainter old) =>
+      old.quota != quota || old.colore != colore || old.traccia != traccia;
 }
 
 class _MiniMetric extends StatelessWidget {

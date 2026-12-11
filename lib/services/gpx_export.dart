@@ -1,4 +1,5 @@
 import '../models/running_activity.dart';
+import 'heart_rate.dart';
 
 /// Scrive le corse in GPX, per portarle fuori: Garmin Connect, Strava,
 /// qualunque altra app.
@@ -60,8 +61,12 @@ class GpxExport {
     final DateTime inizio = a.startTime.toUtc();
     final StringBuffer b = StringBuffer()
       ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      // Il secondo spazio dei nomi e' quello di Garmin per il battito: lo
+      // leggono Garmin Connect, Strava e quasi tutte le altre app.
       ..writeln('<gpx version="1.1" creator="Falcata" '
-          'xmlns="http://www.topografix.com/GPX/1/1">')
+          'xmlns="http://www.topografix.com/GPX/1/1" '
+          'xmlns:gpxtpx="http://www.garmin.com/xmlschemas/'
+          'TrackPointExtension/v1">')
       ..writeln('  <metadata><time>${_ora(inizio)}</time></metadata>')
       ..writeln('  <trk>')
       ..writeln('    <name>${_xml(a.name)}</name>')
@@ -79,9 +84,18 @@ class GpxExport {
           'lon="${p.longitude.toStringAsFixed(7)}">');
       final double? q = p.altitude;
       if (q != null) b.write('<ele>${q.toStringAsFixed(1)}</ele>');
-      b.writeln('<time>'
+      b.write('<time>'
           '${_ora(inizio.add(Duration(seconds: p.elapsedSeconds)))}'
-          '</time></trkpt>');
+          '</time>');
+      final int? fc = a.heartRateSamples.isEmpty
+          ? null
+          : HeartRateStats.at(a.heartRateSamples, p.elapsedSeconds);
+      if (fc != null) {
+        b.write('<extensions><gpxtpx:TrackPointExtension>'
+            '<gpxtpx:hr>$fc</gpxtpx:hr>'
+            '</gpxtpx:TrackPointExtension></extensions>');
+      }
+      b.writeln('</trkpt>');
     }
     b
       ..writeln('    </trkseg>')

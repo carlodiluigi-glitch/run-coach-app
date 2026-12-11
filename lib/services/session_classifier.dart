@@ -1,4 +1,7 @@
+import '../models/health_data.dart';
 import '../models/running_activity.dart';
+import 'heart_model.dart';
+import 'heart_rate.dart';
 import 'pace_zone_engine.dart';
 import 'route_windows.dart';
 
@@ -131,7 +134,14 @@ class SessionClassifier {
   static const double moderateHardFraction = 0.40;
   static const double steadyFraction = 0.25;
 
-  SessionAnalysis analyse(RunningActivity activity, TrainingZones zones) {
+  /// Con [heart] e una corsa col battito, la seduta e' la piu' dura fra
+  /// quella letta dal passo e quella letta dal battito (vedi
+  /// [_classifyByHeart]).
+  SessionAnalysis analyse(
+    RunningActivity activity,
+    TrainingZones zones, {
+    HeartModel? heart,
+  }) {
     final double totalMinutes = activity.durationSeconds / 60.0;
     final double? averagePace = activity.averagePaceSecondsPerKm;
 
@@ -193,7 +203,23 @@ class SessionClassifier {
       explanation: '',
     );
 
-    final SessionIntensity intensity = _classify(draft);
+    final SessionIntensity dalPasso = _classify(draft);
+    SessionIntensity intensity = dalPasso;
+    String? notaBattito;
+
+    if (heart != null && activity.heartRateSamples.isNotEmpty) {
+      final _DalBattito? b =
+          _classifyByHeart(activity.heartRateSamples, heart.threshold);
+      if (b != null && b.intensity.rank > dalPasso.rank) {
+        intensity = b.intensity;
+        notaBattito = b.minutiSoglia >= 1
+            ? ' Col battito: ${b.minutiSoglia.toStringAsFixed(0)} minuti '
+                'alla soglia cardiaca o sopra, piu\' di quanto dica il passo '
+                '(caldo, salite o stanchezza).'
+            : ' Col battito e\' stata piu\' dura di quanto dica il passo '
+                '(caldo, salite o stanchezza).';
+      }
+    }
 
     return SessionAnalysis(
       intensity: intensity,
@@ -203,12 +229,87 @@ class SessionClassifier {
       totalMinutes: draft.totalMinutes,
       averagePaceSecPerKm: averagePace,
       explanation: _explain(
-        intensity: intensity,
-        qualityMinutes: qualityMinutes,
-        analysis: draft,
-        fromRoute: fromRoute,
-      ),
+            intensity: intensity,
+            qualityMinutes: qualityMinutes,
+            analysis: draft,
+            fromRoute: fromRoute,
+          ) +
+          (notaBattito ?? ''),
     );
+  }
+
+  /// La seduta letta dal battito.
+  ///
+  /// Le stesse regole del passo, con la soglia cardiaca al posto del passo di
+  /// soglia:
+  ///  - qualita' = tratti continui di almeno un minuto a 97% della soglia
+  ///    cardiaca o sopra (tre battiti di margine: la soglia e' una stima);
+  ///  - "ritmo medio" = 90% della soglia o sopra;
+  ///  - "sopra il lento" = 85% della soglia o sopra;
+  ///  - rigenerante = piu' di meta' del tempo sotto il 75%.
+  ///
+  /// Serve a vedere quello che il passo non vede: un lento corso al caldo o
+  /// in salita che nel cuore e' stato un medio. Non serve per le ripetute
+  /// brevi - li' il battito arriva in ritardo - ed e' per questo che si tiene
+  /// la piu' dura delle due letture e non questa al posto dell'altra.
+  _DalBattito? _classifyByHeart(List<HeartRateSample> fc, int soglia) {
+    if (fc.length < 30 || soglia <= 0) return null;
+    double totale = 0;
+    double sopraSoglia = 0;
+    double blocco = 0;
+    double medio = 0;
+    double scorrevole = 0;
+    double piano = 0;
+
+    void chiudi() {
+      if (blocco >= minQualityBlockSeconds) sopraSoglia += blocco;
+      blocco = 0;
+    }
+
+    for (int i = 0; i < fc.length; i++) {
+      final HeartRateSample s = fc[i];
+      if (s.bpm < HeartRateRules.minBpm || s.bpm > HeartRateRules.maxBpm) {
+        chiudi();
+        continue;
+      }
+      final int passo = i + 1 < fc.length
+          ? fc[i + 1].elapsedSeconds - s.elapsedSeconds
+          : HeartRateRules.sampleEverySeconds;
+      if (passo <= 0) continue;
+      if (passo > 10) {
+        // La fascia ha taciuto: quel tempo non si sa, e spezza il blocco.
+        chiudi();
+        continue;
+      }
+      final double f = s.bpm / soglia;
+      totale += passo;
+      if (f >= 0.97) {
+        blocco += passo;
+      } else {
+        chiudi();
+      }
+      if (f >= 0.90) medio += passo;
+      if (f >= 0.85) scorrevole += passo;
+      if (f < 0.75) piano += passo;
+    }
+    chiudi();
+    if (totale < 600) return null;
+
+    final double minuti = sopraSoglia / 60.0;
+    SessionIntensity i;
+    if (minuti >= hardQualityMinutes) {
+      i = SessionIntensity.hard;
+    } else if (minuti >= moderateQualityMinutes ||
+        medio / totale >= moderateHardFraction) {
+      i = SessionIntensity.moderate;
+    } else if (scorrevole / totale >= steadyFraction) {
+      i = SessionIntensity.steady;
+    } else if (piano / totale > 0.6) {
+      i = SessionIntensity.recovery;
+    } else {
+      i = SessionIntensity.easy;
+    }
+    return _DalBattito(i, minuti);
   }
 
   /// Confronta quello che era previsto con quello che e' successo.
@@ -394,4 +495,10 @@ class _Window {
 
   final TrainingZone? zone;
   final double seconds;
+}
+
+class _DalBattito {
+  const _DalBattito(this.intensity, this.minutiSoglia);
+  final SessionIntensity intensity;
+  final double minutiSoglia;
 }

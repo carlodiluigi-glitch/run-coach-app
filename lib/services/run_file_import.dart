@@ -59,6 +59,11 @@ class TcxImport {
       RegExp(r'<(?:[A-Za-z0-9_.-]+:)?Time\s*>\s*([^<\s]+)');
   static final RegExp _sport = RegExp(r'''Sport\s*=\s*["']([^"']+)["']''');
 
+  /// Il battito del punto: <HeartRateBpm><Value>156</Value></HeartRateBpm>.
+  static final RegExp _battito = RegExp(
+    r'HeartRateBpm[^>]*>\s*<(?:[A-Za-z0-9_.-]+:)?Value>\s*(\d+)',
+  );
+
   static GpxResult parse(String xml) {
     final List<String> attivita = GpxImport.blocchi(xml, 'Activity');
     if (attivita.isEmpty) {
@@ -97,6 +102,7 @@ class TcxImport {
           lon: lon,
           quota: double.tryParse(_quota.firstMatch(p)?.group(1) ?? ''),
           quando: DateTime.tryParse(_ora.firstMatch(p)?.group(1) ?? '')?.toLocal(),
+          battito: int.tryParse(_battito.firstMatch(p)?.group(1) ?? ''),
         ));
       }
       final RunningActivity? corsa = GpxImport.corsaDa(
@@ -134,10 +140,11 @@ class TcxImport {
 /// campi di queste dimensioni", poi i messaggi di DATI che seguono quella
 /// definizione. Qui si leggono solo due tipi di messaggio:
 ///
-///  - `record` (20): un punto traccia - ora, latitudine, longitudine, quota;
+///  - `record` (20): un punto traccia - ora, latitudine, longitudine, quota,
+///    battito;
 ///  - `session` (18): lo sport, per lasciare fuori pedalate e camminate.
 ///
-/// Tutto il resto (battito, potenza, giri, campi degli sviluppatori) si salta
+/// Tutto il resto (potenza, giri, campi degli sviluppatori) si salta
 /// sapendone solo la lunghezza, che la definizione dice sempre.
 ///
 /// Come per il GPX, l'errore possibile e' "questo file non si legge", mai
@@ -229,6 +236,7 @@ class FitImport {
       int? lon;
       int? quota;
       int? quotaEstesa;
+      int? battito;
       int p = pos;
       for (final _Campo c in d.campi) {
         if (d.globale == _record) {
@@ -247,6 +255,10 @@ class FitImport {
           } else if (c.numero == 78 && c.dimensione == 4) {
             final int v = bd.getUint32(p, d.ordine);
             if (v != 0xFFFFFFFF) quotaEstesa = v;
+          } else if (c.numero == 3 && c.dimensione == 1) {
+            // Il battito: un byte, 255 = non misurato.
+            final int v = b[p];
+            if (v != 0xFF) battito = v;
           }
         } else if (d.globale == _session &&
             c.numero == 5 &&
@@ -276,6 +288,7 @@ class FitImport {
         lat: la,
         lon: lo,
         quota: q == null ? null : q / 5.0 - 500.0,
+        battito: battito,
         quando: DateTime.fromMillisecondsSinceEpoch(
           (ora + _epocaFit) * 1000,
           isUtc: true,

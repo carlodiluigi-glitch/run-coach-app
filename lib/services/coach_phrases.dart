@@ -326,6 +326,7 @@ class CoachPhrases {
     String? totalDistanceLabel,
     String? totalTimeLabel,
     int? cadence,
+    int? heartRate,
     String? remainingLabel,
   }) {
     final StringBuffer b = StringBuffer();
@@ -353,6 +354,10 @@ class CoachPhrases {
       b.write(' Cadenza $cadence.');
     }
 
+    if (heartRate != null) {
+      b.write(' Battito medio $heartRate.');
+    }
+
     if (totalDistanceLabel != null && totalTimeLabel != null) {
       b.write(' Totale $totalDistanceLabel in $totalTimeLabel.');
     }
@@ -373,11 +378,15 @@ class CoachPhrases {
     required String distanceLabel,
     required String timeLabel,
     String? paceLabel,
+    int? heartRate,
   }) {
     final StringBuffer buffer = StringBuffer();
     buffer.write('$stepLabel: $distanceLabel in $timeLabel.');
     if (paceLabel != null) {
       buffer.write(' Passo $paceLabel.');
+    }
+    if (heartRate != null) {
+      buffer.write(' Battito medio $heartRate.');
     }
     return buffer.toString();
   }

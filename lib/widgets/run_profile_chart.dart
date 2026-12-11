@@ -66,6 +66,7 @@ class _RunProfileChartState extends State<RunProfileChart> {
     final List<ProfileSample> dati = widget.profile;
     final bool conQuota = RunProfile.hasAltitude(dati);
     final bool conCadenza = RunProfile.hasCadence(dati);
+    final bool conBattito = RunProfile.hasHeartRate(dati);
 
     final List<double> passi = <double>[
       for (final ProfileSample s in dati)
@@ -80,8 +81,12 @@ class _RunProfileChartState extends State<RunProfileChart> {
     final ProfileSample? scelto =
         _toccato == null ? null : dati[_toccato!.clamp(0, dati.length - 1)];
 
+    // Ogni riquadro oltre il secondo porta la sua altezza: schiacciare il
+    // passo per far stare gli altri vorrebbe dire rovinare il principale.
+    final int riquadri =
+        1 + (conCadenza ? 1 : 0) + (conBattito ? 1 : 0) + (conQuota ? 1 : 0);
     final double altezza =
-        widget.height + (conQuota && conCadenza ? 54 : 0);
+        widget.height + 54.0 * math.max(0, riquadri - 2);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,11 +139,13 @@ class _RunProfileChartState extends State<RunProfileChart> {
                 dati: dati,
                 conQuota: conQuota,
                 conCadenza: conCadenza,
+                conBattito: conBattito,
                 piuVeloce: piuVeloce,
                 piuLento: piuLento,
                 toccato: _toccato,
                 linea: p.accent,
                 cadenza: p.blue,
+                battito: p.red,
                 quota: p.inkFaint,
                 griglia: p.separator,
                 sfondo: p.surface,
@@ -166,6 +173,8 @@ class _RunProfileChartState extends State<RunProfileChart> {
     final StringBuffer b = StringBuffer('${formatPace(s.paceSecondsPerKm)} /km');
     final double? cad = s.cadenceStepsPerMinute;
     if (cad != null) b.write('  ·  ${cad.round()} ppm');
+    final double? fc = s.heartRate;
+    if (fc != null) b.write('  ·  ${fc.round()} bpm');
     final double? quota = s.altitude;
     if (quota != null) b.write('  ·  ${quota.round()} m');
     return b.toString();
@@ -188,11 +197,13 @@ class _ProfilePainter extends CustomPainter {
     required this.dati,
     required this.conQuota,
     required this.conCadenza,
+    required this.conBattito,
     required this.piuVeloce,
     required this.piuLento,
     required this.toccato,
     required this.linea,
     required this.cadenza,
+    required this.battito,
     required this.quota,
     required this.griglia,
     required this.sfondo,
@@ -202,11 +213,13 @@ class _ProfilePainter extends CustomPainter {
   final List<ProfileSample> dati;
   final bool conQuota;
   final bool conCadenza;
+  final bool conBattito;
   final double piuVeloce;
   final double piuLento;
   final int? toccato;
   final Color linea;
   final Color cadenza;
+  final Color battito;
   final Color quota;
   final Color griglia;
   final Color sfondo;
@@ -231,6 +244,10 @@ class _ProfilePainter extends CustomPainter {
   /// cinque metri non va disegnato come una montagna.
   static const double bandaMinimaQuota = 20.0;
 
+  /// La banda minima del battito. Stesso motivo della cadenza: un lento a
+  /// 145-150 per un'ora e' un battito piatto, e deve sembrarlo.
+  static const double bandaMinimaBattito = 20.0;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (dati.length < 2 || size.width <= 0 || size.height <= 0) return;
@@ -240,7 +257,10 @@ class _ProfilePainter extends CustomPainter {
     // Il passo si prende la parte grossa: e' il grafico, gli altri due lo
     // spiegano. Quanto esattamente dipende da quanti riquadri ci sono, e il
     // conto sta qui in un posto solo invece che sparso nel disegno.
-    final int quanti = 1 + (conCadenza ? 1 : 0) + (conQuota ? 1 : 0);
+    final int quanti = 1 +
+        (conCadenza ? 1 : 0) +
+        (conBattito ? 1 : 0) +
+        (conQuota ? 1 : 0);
     final double disponibile = size.height - stacco * (quanti - 1);
     if (disponibile <= 0) return;
 
@@ -248,7 +268,9 @@ class _ProfilePainter extends CustomPainter {
         ? 1.0
         : quanti == 2
             ? 0.68
-            : 0.54;
+            : quanti == 3
+                ? 0.54
+                : 0.46;
     final double altezzaPasso = disponibile * pesoPasso;
     final double altezzaAltri =
         quanti == 1 ? 0 : (disponibile - altezzaPasso) / (quanti - 1);
@@ -258,6 +280,8 @@ class _ProfilePainter extends CustomPainter {
     cima += altezzaPasso + stacco;
     final double cimaCadenza = conCadenza ? cima : -1;
     if (conCadenza) cima += altezzaAltri + stacco;
+    final double cimaBattito = conBattito ? cima : -1;
+    if (conBattito) cima += altezzaAltri + stacco;
     final double cimaQuota = conQuota ? cima : -1;
 
     double x(int i) => size.width * i / (dati.length - 1);
@@ -318,6 +342,35 @@ class _ProfilePainter extends CustomPainter {
           spessore: 1.6,
         );
         _scritta(canvas, 'CADENZA', 0, cimaCadenza - 1);
+      }
+    }
+
+    // ------------------------------------------------------------ il battito
+    if (conBattito) {
+      final List<double> valori = <double>[
+        for (final ProfileSample s in dati)
+          if (s.heartRate != null) s.heartRate!,
+      ];
+      if (valori.length >= 2) {
+        final double minB = valori.reduce(math.min);
+        final double maxB = valori.reduce(math.max);
+        final double bandaB = math.max(bandaMinimaBattito, maxB - minB);
+        final double centroB = (minB + maxB) / 2;
+        double yBat(double v) {
+          final double rel = ((v - (centroB - bandaB / 2)) / bandaB)
+              .clamp(0.0, 1.0);
+          return cimaBattito + altezzaAltri - rel * altezzaAltri;
+        }
+
+        _disegnaLinea(
+          canvas: canvas,
+          x: x,
+          valore: (ProfileSample s) => s.heartRate,
+          y: yBat,
+          colore: battito,
+          spessore: 1.6,
+        );
+        _scritta(canvas, 'BATTITO', 0, cimaBattito - 1);
       }
     }
 
@@ -468,5 +521,6 @@ class _ProfilePainter extends CustomPainter {
       old.dati != dati ||
       old.linea != linea ||
       old.conQuota != conQuota ||
-      old.conCadenza != conCadenza;
+      old.conCadenza != conCadenza ||
+      old.conBattito != conBattito;
 }

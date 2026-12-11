@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'app/app.dart';
 import 'providers/activity_provider.dart';
 import 'providers/daily_steps_provider.dart';
+import 'providers/heart_strap_provider.dart';
 import 'providers/plan_provider.dart';
 import 'providers/running_provider.dart';
 import 'providers/settings_provider.dart';
@@ -45,12 +46,15 @@ Future<void> main() async {
   final PlanProvider planProvider = PlanProvider(storage: storage);
   final DailyStepsProvider dailyStepsProvider =
       DailyStepsProvider(storage: storage, nativeBridge: nativeBridge);
+  final HeartStrapProvider heartStrapProvider =
+      HeartStrapProvider(storage: storage);
   final RunningProvider runningProvider = RunningProvider(
     gpsService: gps,
     permissionService: permissions,
     coach: coach,
     nativeBridge: nativeBridge,
     storage: storage,
+    heartStrap: heartStrapProvider,
   );
 
   // Caricamento dei dati locali prima di mostrare la Home.
@@ -59,6 +63,8 @@ Future<void> main() async {
   await workoutProvider.load();
   await activityProvider.load();
   await planProvider.load();
+  // Solo quale fascia e' stata scelta: collegarsi si fa aprendo la corsa.
+  await heartStrapProvider.load();
   // Senza await: la prima lettura del contapassi puo' tardare qualche
   // secondo, e la Home non deve aspettarla.
   unawaited(dailyStepsProvider.load());
@@ -80,6 +86,8 @@ Future<void> main() async {
         ChangeNotifierProvider<DailyStepsProvider>.value(
             value: dailyStepsProvider),
         ChangeNotifierProvider<RunningProvider>.value(value: runningProvider),
+        ChangeNotifierProvider<HeartStrapProvider>.value(
+            value: heartStrapProvider),
       ],
       child: const RunCoachApp(),
     ),

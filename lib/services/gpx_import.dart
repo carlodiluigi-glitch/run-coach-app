@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../models/running_activity.dart';
 import 'gps_filter.dart';
+import 'heart_rate.dart';
 
 /// Legge un file GPX e ne ricava corse da mettere nell'archivio.
 ///
@@ -147,6 +148,9 @@ class GpxImport {
         lon: lon,
         quota: double.tryParse(_contenuto(corpo, 'ele') ?? ''),
         quando: DateTime.tryParse(_contenuto(corpo, 'time') ?? '')?.toLocal(),
+        // Garmin, Strava e quasi tutti mettono il battito in
+        // <gpxtpx:hr> dentro le estensioni del punto.
+        battito: int.tryParse(_contenuto(corpo, 'hr') ?? ''),
       ));
     }
     return out;
@@ -202,8 +206,12 @@ class GpxImport {
 
     final GpsFilter filtro = GpsFilter(maxAccuracyMeters: 1000);
     final List<RoutePoint> traccia = <RoutePoint>[];
+    // Il battito, se il file lo porta: annotato come durante una corsa
+    // registrata, un campione ogni due secondi.
+    final HeartRateRecorder battito = HeartRateRecorder();
     for (final ImportPoint p in conOrario) {
       final int secondi = p.quando!.difference(inizio).inSeconds;
+      battito.offer(second: secondi, bpm: p.battito);
       filtro.process(
         latitude: p.lat,
         longitude: p.lon,
@@ -237,6 +245,9 @@ class GpxImport {
       distanceMeters: metri,
       route: traccia,
       note: 'Importata da $origine',
+      heartRateSamples: battito.samples,
+      heartRateAverage: HeartRateStats.average(battito.samples),
+      heartRateMax: HeartRateStats.maximum(battito.samples),
     );
   }
 
@@ -267,11 +278,15 @@ class ImportPoint {
     required this.lon,
     this.quota,
     this.quando,
+    this.battito,
   });
   final double lat;
   final double lon;
   final double? quota;
   final DateTime? quando;
+
+  /// Il battito in quel punto, se il file lo porta (orologio o fascia).
+  final int? battito;
 }
 
 /// Esito della lettura di un file GPX.

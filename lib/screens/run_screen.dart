@@ -9,18 +9,22 @@ import '../models/running_shoe.dart';
 import '../models/workout.dart';
 import '../models/workout_step.dart';
 import '../providers/activity_provider.dart';
+import '../providers/heart_strap_provider.dart';
 import '../providers/plan_provider.dart';
 import '../providers/running_provider.dart';
 import '../providers/shoe_provider.dart';
+import '../services/heart_rate.dart';
 import '../services/permission_service.dart';
 import '../services/workout_engine.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/effort_sheet.dart';
+import '../widgets/heart_zones_view.dart';
 import '../widgets/lap_table.dart';
 import '../widgets/metric_display.dart';
 import '../widgets/pace_indicator.dart';
 import '../widgets/run_control_buttons.dart';
+import '../widgets/workout_blocks.dart';
 
 /// Schermata di registrazione della corsa (libera o con allenamento).
 ///
@@ -183,6 +187,15 @@ class _RunScreenState extends State<RunScreen> {
           ),
         ],
 
+        // LA FASCIA CARDIO
+        //
+        // Si vede solo se ne e' stata scelta una. Mentre si aspetta il GPS si
+        // aspetta anche lei: cosi' allo START si sa gia' se il battito c'e'.
+        if (run.usesHeartStrap) ...<Widget>[
+          const SizedBox(height: 12),
+          _StrapCard(),
+        ],
+
         if (workout != null) ...<Widget>[
           const SectionTitle('Allenamento'),
           AppCard(
@@ -333,13 +346,20 @@ class _RunScreenState extends State<RunScreen> {
                 const SizedBox(height: 22),
               ],
 
-              // Il numero principale: il passo attuale, colorato secondo il
-              // target quando l'allenamento ne ha uno.
+              // IL NUMERO GRANDE
+              //
+              // Nella corsa libera e' il passo attuale. In un allenamento e' il
+              // passo della fase in corso: quello attuale salta di dieci
+              // secondi a ogni curva, mentre quello della fase e' il numero su
+              // cui si chiude la ripetuta, ed e' su quello che ci si regola.
+              // Tutti e due si colorano rispetto al target.
               BigMetric(
-                label: 'Passo attuale',
-                value: formatPace(run.currentPaceSecPerKm),
+                label: hasWorkout ? 'Passo fase' : 'Passo attuale',
+                value: formatPace(hasWorkout
+                    ? engine?.stepAveragePaceSecPerKm
+                    : run.currentPaceSecPerKm),
                 unit: '/km',
-                size: 74,
+                size: hasWorkout ? 96 : 74,
                 color: _paceColor(run, p),
                 footnote: hasWorkout
                     ? PaceIndicator(
@@ -386,12 +406,12 @@ class _RunScreenState extends State<RunScreen> {
                   ),
                   // Durante un allenamento a fasi il passo medio di tutta la
                   // corsa mescola riscaldamento, recuperi e ripetute: non dice
-                  // niente. Quello che serve e' il passo della fase in corso.
+                  // niente. In basso va il passo di questo momento.
                   Expanded(
                     child: BigMetric(
-                      label: hasWorkout ? 'Passo fase' : 'Passo medio',
+                      label: hasWorkout ? 'Passo attuale' : 'Passo medio',
                       value: formatPace(hasWorkout
-                          ? engine?.stepAveragePaceSecPerKm
+                          ? run.currentPaceSecPerKm
                           : run.averagePaceSecPerKm),
                       unit: '/km',
                       size: 24,
@@ -399,6 +419,16 @@ class _RunScreenState extends State<RunScreen> {
                   ),
                 ],
               ),
+
+              // IL BATTITO
+              //
+              // Solo con una fascia scelta. Il numero prende il colore della
+              // zona, e accanto c'e' la zona per esteso: in corsa si guarda
+              // il colore, da fermi si legge il nome.
+              if (run.usesHeartStrap) ...<Widget>[
+                const SizedBox(height: 20),
+                _HeartRow(run: run),
+              ],
 
               // IL TELEFONO HA SOSPESO LA REGISTRAZIONE
               //
@@ -886,15 +916,43 @@ class _StepProgress extends StatelessWidget {
     final ResolvedStep? next = engine.nextStep;
 
     final String remaining = metersLeft != null
-        ? 'restano ${metersLeft.round()} m'
-        : 'restano ${formatDuration(Duration(seconds: secondsLeft ?? 0))}';
+        ? 'mancano ${metersLeft.round()} m'
+        : 'mancano ${formatDuration(Duration(seconds: secondsLeft ?? 0))}';
+    final String fatto = metersLeft != null && step.step.isDistanceBased
+        ? '${(step.step.goalDistanceMeters - metersLeft).clamp(0, step.step.goalDistanceMeters).round()} m '
+            'di ${step.step.goalLabel}'
+        : step.step.goalLabel;
+    final Color colore = WorkoutColors.forStep(step.step.type);
+    final List<Widget> righe = _righeRipetuta(engine, p);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // DOVE SEI NELL'ALLENAMENTO
+        //
+        // Il nome della fase in grande ("RIPETUTA 2/3"), e sotto tutta la
+        // seduta in blocchi: quelli fatti pieni, quello in corso che si
+        // riempie, quelli da fare spenti. Si capisce quanto manca senza
+        // contare.
+        Text(
+          step.label.toUpperCase(),
+          style: AppText.number(30, color: colore).copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.5,
+          ),
+        ),
+        const SizedBox(height: 8),
+        WorkoutBlocksBar(
+          workout: engine.workout,
+          height: 16,
+          flat: true,
+          currentIndex: engine.currentIndex,
+          currentProgress: engine.stepProgress,
+        ),
+        const SizedBox(height: 14),
         ThinProgressBar(
           value: engine.stepProgress,
-          color: p.accent,
+          color: colore == WorkoutColors.recovery ? p.inkSoft : colore,
           trackColor: p.surfaceElevated,
         ),
         const SizedBox(height: 9),
@@ -902,7 +960,7 @@ class _StepProgress extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                step.step.goalLabel,
+                fatto.toUpperCase(),
                 style: AppText.label.copyWith(color: p.inkFaint),
               ),
             ),
@@ -918,12 +976,19 @@ class _StepProgress extends StatelessWidget {
         // a cui si chiude. Qui c'e' quello che si dovrebbe fare (2000 m in
         // 8:00) e quello a cui si sta andando col passo tenuto finora, piu'
         // il passo dei primi 300 metri, che e' il riferimento da tenere.
-        if (_righeRipetuta(engine, p).isNotEmpty) ...<Widget>[
-          const SizedBox(height: 10),
-          ..._righeRipetuta(engine, p),
+        if (righe.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 9),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(children: righe),
+          ),
         ],
         if (next != null) ...<Widget>[
-          const SizedBox(height: 5),
+          const SizedBox(height: 8),
           Text(
             'poi ${next.label.toLowerCase()} · ${next.step.goalLabel}',
             maxLines: 1,
@@ -932,6 +997,103 @@ class _StepProgress extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+
+/// Il battito durante la corsa: il numero e la zona.
+class _HeartRow extends StatelessWidget {
+  const _HeartRow({required this.run});
+
+  final RunningProvider run;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.run;
+    final int? bpm = run.currentBpm;
+    final HeartZones? zone = context.watch<ActivityProvider>().heartZones;
+    final int? z = (bpm != null && zone != null) ? zone.zoneOf(bpm) : null;
+    final Color colore = z != null ? heartZoneColor(z, p) : p.ink;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(
+          child: BigMetric(
+            label: 'Battito',
+            value: bpm == null ? '--' : '$bpm',
+            unit: 'bpm',
+            size: 34,
+            color: bpm == null ? p.inkFaint : colore,
+          ),
+        ),
+        Expanded(
+          child: BigMetric(
+            label: 'Zona',
+            value: z == null ? '--' : 'Z$z',
+            size: 34,
+            color: z == null ? p.inkFaint : colore,
+            footnote: Text(
+              bpm == null
+                  ? 'la fascia non manda il battito'
+                  : (z == null
+                      ? 'zone: scrivi il massimo nella pagina della fascia'
+                      : HeartZones.nameOf(z)),
+              style: AppText.caption.copyWith(color: p.inkSoft),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Prima dello START: la fascia si sta collegando, e' collegata, o no.
+class _StrapCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final HeartStrapProvider strap = context.watch<HeartStrapProvider>();
+    final int? bpm = strap.liveBpm;
+
+    final String testo;
+    final Color colore;
+    if (bpm != null) {
+      testo = '${strap.strapName ?? 'Fascia'} collegata: $bpm bpm.';
+      colore = p.green;
+    } else if (strap.state == StrapState.connected) {
+      testo = strap.skinContact
+          ? 'Fascia collegata, aspetto il battito...'
+          : 'Fascia collegata ma non sente la pelle: inumidisci gli '
+              'elettrodi.';
+      colore = p.orange;
+    } else if (strap.state == StrapState.connecting ||
+        strap.state == StrapState.lost) {
+      testo = 'Cerco la fascia... Indossala: si accende a contatto con la '
+          'pelle. Se non arriva puoi partire lo stesso.';
+      colore = p.inkSoft;
+    } else {
+      testo = 'Fascia non collegata (Bluetooth spento o permesso mancante). '
+          'Puoi partire lo stesso, o sistemarla in Impostazioni > Fascia '
+          'cardio.';
+      colore = p.inkSoft;
+    }
+
+    return AppCard(
+      child: Row(
+        children: <Widget>[
+          Icon(
+            bpm != null ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            size: 24,
+            color: bpm != null ? p.red : p.inkFaint,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(testo, style: AppText.body.copyWith(color: colore)),
+          ),
+        ],
+      ),
     );
   }
 }
