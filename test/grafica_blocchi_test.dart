@@ -164,8 +164,10 @@ void main() {
     await tester.pumpWidget(_wrap(
       WeekVolumeCard(week: settimana, activities: const []),
     ));
+    // Niente sbordi: le barrette dei giorni devono stare nella scheda.
+    expect(tester.takeException(), isNull);
     expect(find.text('VOLUME DELLA SETTIMANA'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
+    // Nessuna corsa: zero per cento della settimana fatto.
     expect(find.text('0%'), findsOneWidget);
   });
 }

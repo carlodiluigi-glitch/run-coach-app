@@ -164,12 +164,12 @@ class WeekVolumeCard extends StatelessWidget {
         a.startTime.month,
         a.startTime.day,
       );
-      final int d = g.difference(inizio).inDays;
+      final int d = (g.difference(inizio).inHours / 24).round();
       if (d >= 0 && d < 7) fatti[d] += a.distanceMeters / 1000.0;
     }
     for (final PlannedSession s in week.sessions) {
       final DateTime g = DateTime(s.date.year, s.date.month, s.date.day);
-      final int d = g.difference(inizio).inDays;
+      final int d = (g.difference(inizio).inHours / 24).round();
       if (d < 0 || d >= 7) continue;
       final double? m = s.distanceMeters ?? s.workout?.estimatedMeters;
       if (m != null) previsti[d] += m / 1000.0;
@@ -187,9 +187,11 @@ class WeekVolumeCard extends StatelessWidget {
       <double>[...fatti, ...previsti].reduce(math.max),
     );
     final DateTime oggi = DateTime.now();
-    final int indiceOggi = DateTime(oggi.year, oggi.month, oggi.day)
-        .difference(inizio)
-        .inDays;
+    final int indiceOggi = (DateTime(oggi.year, oggi.month, oggi.day)
+                .difference(inizio)
+                .inHours /
+            24)
+        .round();
     final double quota =
         totPrevisti <= 0 ? 0 : (totFatti / totPrevisti).clamp(0.0, 1.0);
 
@@ -238,24 +240,21 @@ class WeekVolumeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          SizedBox(
-            height: 64,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                for (int d = 0; d < 7; d++) ...<Widget>[
-                  if (d > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: _Giorno(
-                      previsto: previsti[d] / massimo,
-                      fatto: fatti[d] / massimo,
-                      iniziale: _iniziali[d],
-                      oggi: d == indiceOggi,
-                    ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              for (int d = 0; d < 7; d++) ...<Widget>[
+                if (d > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: _Giorno(
+                    previsto: previsti[d] / massimo,
+                    fatto: fatti[d] / massimo,
+                    iniziale: _iniziali[d],
+                    oggi: d == indiceOggi,
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
         ],
       ),
@@ -280,7 +279,7 @@ class _Giorno extends StatelessWidget {
   Widget build(BuildContext context) {
     const double alto = 44;
     return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         SizedBox(
           height: alto,

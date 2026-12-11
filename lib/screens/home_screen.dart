@@ -1188,13 +1188,14 @@ class _WeekStrip extends StatelessWidget {
 
     final DateTime adesso = DateTime.now();
     final DateTime oggi = DateTime(adesso.year, adesso.month, adesso.day);
-    final DateTime lunedi = oggi.subtract(Duration(days: oggi.weekday - 1));
+    final DateTime lunedi =
+        DateTime(oggi.year, oggi.month, oggi.day - (oggi.weekday - 1));
 
     final Set<int> corsi = <int>{};
     for (final RunningActivity a in activities.activities) {
       final DateTime g =
           DateTime(a.startTime.year, a.startTime.month, a.startTime.day);
-      final int d = g.difference(lunedi).inDays;
+      final int d = (g.difference(lunedi).inHours / 24).round();
       if (d >= 0 && d < 7) corsi.add(d);
     }
 
@@ -1204,7 +1205,8 @@ class _WeekStrip extends StatelessWidget {
           if (d > 0) const SizedBox(width: 6),
           Expanded(
             child: Builder(builder: (BuildContext _) {
-              final DateTime giorno = lunedi.add(Duration(days: d));
+              final DateTime giorno =
+                  DateTime(lunedi.year, lunedi.month, lunedi.day + d);
               final List<PlannedSession> sedute = plans.sessionsOn(giorno);
               final PlannedSession? seduta =
                   sedute.isEmpty ? null : sedute.first;
