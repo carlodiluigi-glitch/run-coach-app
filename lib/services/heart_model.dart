@@ -156,29 +156,42 @@ class HeartModel {
 
     final DateTime reference = now ?? DateTime.now();
     final List<_Punto> punti = <_Punto>[];
+    // Gli stessi punti senza gli ultimi tre giorni: vedi sotto.
+    final List<_Punto> puntiPrima = <_Punto>[];
+    final DateTime recenti = reference.subtract(const Duration(days: 3));
     for (final RunningActivity a in activities) {
       if (a.heartRateSamples.isEmpty || a.route.length < 3) continue;
       if (reference.difference(a.startTime).inDays > learnDays) continue;
       if (before != null && !a.startTime.isBefore(before)) continue;
-      punti.addAll(_puntiRegolari(a));
+      final List<_Punto> questi = _puntiRegolari(a);
+      punti.addAll(questi);
+      if (a.startTime.isBefore(recenti)) puntiPrima.addAll(questi);
     }
 
     final _Retta? retta = _Retta.fit(punti);
     if (retta == null) return base;
 
-    int? soglia;
-    final double? passoSoglia =
-        zones?[TrainingZone.threshold].centre;
-    if (retta.solid && passoSoglia != null && passoSoglia > 0) {
-      final double vSoglia = 1000.0 / passoSoglia;
-      // Leggere la retta troppo oltre le velocita' corse sarebbe inventare.
-      if (vSoglia <= retta.maxSpeed + 0.6) {
-        final double stima = retta.a + retta.b * vSoglia;
-        soglia = stima
-            .clamp(base.max * 0.80, base.max * 0.95)
-            .round();
-      }
-    }
+    // LA SOGLIA NON SCENDE PER UNA SEDUTA STORTA
+    //
+    // Da stanchi il cuore nelle ripetute non sale come dovrebbe: battito
+    // basso a passo alto. Una retta che impara anche da quella seduta mette
+    // la soglia piu' bassa del vero, e il giorno dopo un lento a 128 sembra
+    // un medio. Successo davvero: tre ripetute da 1600 "molto affaticato" a
+    // 146-149, soglia imparata 143, lento del giorno dopo segnato impegnativo.
+    //
+    // Si calcola la soglia anche senza gli ultimi tre giorni e si tiene la
+    // piu' alta delle due: una seduta recente puo' alzarla (sei migliorato),
+    // non abbassarla. Se il battito resta basso per settimane, la retta
+    // "di prima" lo imparera' anche lei e la soglia scendera' davvero.
+    final int? sogliaTutte = _soglia(retta, zones, base);
+    final _Retta? rettaPrima = _Retta.fit(puntiPrima);
+    final int? sogliaPrima =
+        rettaPrima == null ? null : _soglia(rettaPrima, zones, base);
+    final int? soglia = sogliaTutte == null
+        ? sogliaPrima
+        : sogliaPrima == null
+            ? sogliaTutte
+            : math.max(sogliaTutte, sogliaPrima);
 
     return HeartModel(
       max: base.max,
@@ -193,19 +206,46 @@ class HeartModel {
     );
   }
 
+  /// La soglia cardiaca letta su una retta: il battito alla velocita' di
+  /// soglia, o `null` se la retta non basta per dirlo.
+  ///
+  /// Il limite basso e' l'85% del massimo quando il massimo e' solo stimato
+  /// dall'eta': la soglia di chi corre sta fra l'85 e il 92% del massimo, e
+  /// se la stima del massimo e' gia' bassa (capita spesso) non si deve
+  /// scendere ancora. Col massimo scritto da te il limite e' l'80%.
+  static int? _soglia(_Retta retta, TrainingZones? zones, HeartModel base) {
+    final double? passoSoglia = zones?[TrainingZone.threshold].centre;
+    if (!retta.solid || passoSoglia == null || passoSoglia <= 0) return null;
+    final double vSoglia = 1000.0 / passoSoglia;
+    // Leggere la retta troppo oltre le velocita' corse sarebbe inventare.
+    if (vSoglia > retta.maxSpeed + 0.6) return null;
+    final double stima = retta.a + retta.b * vSoglia;
+    final double minimo = base.max * (base.maxMeasured ? 0.80 : 0.85);
+    return stima.clamp(minimo, base.max * 0.95).round();
+  }
+
+  /// Il cuore ci mette un paio di minuti ad assestarsi su un nuovo ritmo.
+  static const int settleSeconds = 120;
+
   /// Le finestre di corsa regolare di un'attivita': velocita' e battito.
   ///
-  /// Regolare vuol dire: dopo il riscaldamento, a velocita' di corsa, senza
-  /// cambi di ritmo rispetto alla finestra prima (in un cambio di ritmo il
-  /// battito arriva in ritardo, e la coppia velocita'/battito sarebbe falsa).
+  /// Regolare vuol dire: dopo il riscaldamento, a velocita' di corsa, e allo
+  /// stesso ritmo da almeno DUE MINUTI. Dopo un cambio di ritmo il battito
+  /// arriva in ritardo: nel primo minuto di una ripetuta il cuore sta ancora
+  /// salendo, e la coppia velocita'/battito direbbe che a quel passo il tuo
+  /// cuore batte meno di quanto batte davvero. Prima bastava una finestra
+  /// (venti secondi) di ritmo uguale, e le ripetute insegnavano una soglia
+  /// troppo bassa.
   static List<_Punto> _puntiRegolari(RunningActivity a) {
     final List<_Punto> out = <_Punto>[];
     final List<HeartRateSample> fc = a.heartRateSamples;
     double? velocitaPrima;
+    double stabile = 0;
     for (final RouteWindow f in RouteWindows.of(a.route)) {
       final double? passo = f.paceSecondsPerKm;
       if (passo == null || f.seconds <= 0 || f.endIndex >= a.route.length) {
         velocitaPrima = null;
+        stabile = 0;
         continue;
       }
       final double v = 1000.0 / passo;
@@ -214,7 +254,11 @@ class HeartModel {
       final bool regolare = velocitaPrima != null &&
           (v - velocitaPrima).abs() / velocitaPrima <= 0.08;
       velocitaPrima = v;
+      // Da quanto si corre allo stesso ritmo, PRIMA di questa finestra.
+      final double daQuanto = stabile;
+      stabile = regolare ? stabile + f.seconds : 0;
       if (!regolare || inizio < warmupSeconds) continue;
+      if (daQuanto < settleSeconds) continue;
       if (v < 1.9 || v > 6.5) continue;
       final int? battito =
           HeartRateStats.average(fc, fromSeconds: inizio, toSeconds: fine);
@@ -223,6 +267,12 @@ class HeartModel {
     }
     return out;
   }
+
+  /// La soglia cardiaca e' abbastanza sicura da cambiare il giudizio su una
+  /// seduta? Si' col massimo scritto da te, oppure con una soglia imparata
+  /// da almeno un'ora di corsa regolare a ritmi diversi.
+  bool get thresholdReliable =>
+      maxMeasured || (learnedThreshold != null && fitSeconds >= 3600);
 
   /// Quanto il cuore di [activity] ha lavorato piu' (positivo) o meno
   /// (negativo) del solito a parita' di velocita', in battiti.

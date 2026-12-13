@@ -207,17 +207,54 @@ class SessionClassifier {
     SessionIntensity intensity = dalPasso;
     String? notaBattito;
 
+    // QUANDO IL BATTITO PUO' CAMBIARE IL GIUDIZIO
+    //
+    // Il battito vede quello che il passo non vede (caldo, salite,
+    // stanchezza), ma si legge contro una soglia cardiaca che e' una stima.
+    // Un lento a 5:44 con 128 battiti, fatica percepita 3, "parlo e canto",
+    // era finito "impegnativo" perche' la soglia imparata era troppo bassa.
+    // Da allora il battito alza il giudizio solo se:
+    //  - la soglia e' affidabile (massimo scritto da te, o almeno un'ora di
+    //    corsa regolare a ritmi diversi con la fascia);
+    //  - chi ha corso non ha detto "facile": con la fatica percepita fino a
+    //    4 e il passo da lento, conta quello che hai sentito tu;
+    //  - e di un livello solo: un lento non diventa "duro" per il cuore,
+    //    a meno che la fatica segnata (7 o piu') lo confermi.
+    // Negli altri casi resta una nota, che fa vedere il dato senza
+    // cambiare il conto della settimana.
     if (heart != null && activity.heartRateSamples.isNotEmpty) {
       final _DalBattito? b =
           _classifyByHeart(activity.heartRateSamples, heart.threshold);
       if (b != null && b.intensity.rank > dalPasso.rank) {
-        intensity = b.intensity;
-        notaBattito = b.minutiSoglia >= 1
-            ? ' Col battito: ${b.minutiSoglia.toStringAsFixed(0)} minuti '
-                'alla soglia cardiaca o sopra, piu\' di quanto dica il passo '
-                '(caldo, salite o stanchezza).'
-            : ' Col battito e\' stata piu\' dura di quanto dica il passo '
-                '(caldo, salite o stanchezza).';
+        final int? rpe = activity.rpe;
+        final bool sentitaFacile = rpe != null &&
+            rpe <= 4 &&
+            dalPasso.rank <= SessionIntensity.easy.rank;
+        if (heart.thresholdReliable && !sentitaFacile) {
+          // Di un livello solo, a meno che la fatica segnata (7 o piu')
+          // confermi che e' stata davvero dura: il lento al caldo esiste.
+          final bool confermata = rpe != null && rpe >= 7;
+          final SessionIntensity unoSopra =
+              SessionIntensity.values[dalPasso.rank + 1];
+          intensity = confermata || b.intensity.rank <= unoSopra.rank
+              ? b.intensity
+              : unoSopra;
+          notaBattito = b.minutiSoglia >= 1
+              ? ' Col battito: ${b.minutiSoglia.toStringAsFixed(0)} minuti '
+                  'alla soglia cardiaca o sopra, piu\' di quanto dica il '
+                  'passo (caldo, salite o stanchezza).'
+              : ' Col battito e\' stata piu\' dura di quanto dica il passo '
+                  '(caldo, salite o stanchezza).';
+        } else {
+          notaBattito = sentitaFacile
+              ? ' Il battito era un po\' piu\' alto di quanto dicano il '
+                  'passo e la fatica che hai segnato: conta quello che hai '
+                  'sentito. Se succede spesso, scrivi il tuo massimo in '
+                  'Impostazioni > Fascia cardio.'
+              : ' Il battito era un po\' piu\' alto di quanto dica il passo, '
+                  'ma la tua soglia cardiaca e\' ancora incerta: servono '
+                  'altre corse con la fascia prima di tenerne conto.';
+        }
       }
     }
 

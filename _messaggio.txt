@@ -1,42 +1,29 @@
-2.18.0 - Il controllo del cuore nel riscaldamento, e la nuova grafica dappertutto
-===============================================================================
+2.18.1 - Un lento e' un lento: il battito non lo fa piu' diventare "impegnativo"
+==============================================================================
 
-1) IL CONTROLLO NEL RISCALDAMENTO (con la fascia cardio)
---------------------------------------------------------
-Niente misure la mattina: il cuore si controlla mentre ti scaldi.
-Fra il terzo minuto e la fine del riscaldamento Falcata misura due cose,
-sempre confrontate con i TUOI riscaldamenti allo stesso passo:
-  - la variabilita' del battito (DFA alfa1, l'indice studiato apposta per
-    lo sforzo leggero: con la fatica scende);
-  - il battito a parita' di passo.
-A fine riscaldamento la voce:
-  - tutti e due fuori posto: "Oggi il cuore e' stanco... ti consiglio un
-    lento", e sullo schermo due pulsanti, FACCIO IL LENTO / FACCIO LA
-    SEDUTA. Col lento l'allenamento si chiude li' e si continua come corsa
-    libera; la corsa si salva come "Lento (al posto di ...)";
-  - uno solo: un avviso, la seduta resta;
-  - tutto normale: "cuore nella norma".
-Le prime 6 corse con la fascia a quel passo servono solo a imparare il tuo
-normale: niente avvisi. Nelle corse facili la misura si fa in silenzio al
-decimo minuto, per imparare piu' in fretta. Passo irregolare, salite o
-segnale sporco: la misura si scarta, niente falsi allarmi.
-Il risultato si vede nella corsa salvata (sezione Battito) e, se era
-"stanco", abbassa la prontezza del giorno dopo.
-In Impostazioni > Fascia cardio c'e' la riga "Manda l'HRV: si'/no", per
-sapere se la tua fascia manda gli intervalli fra un battito e l'altro.
+Il caso: lento a 5:44, 128 battiti, fatica percepita 3 ("parlo e canto"),
+segnato "impegnativo". Il giorno prima 3 x 1600 molto affaticato, battito
+146-149.
 
-2) LA NUOVA GRAFICA, SECONDA PARTE
-----------------------------------
-  - FORMA: indice di forma in grande su scheda scura, fatica / condizione /
-    freschezza con le barrette, i ritmi con il loro colore, le previsioni a
-    quadretti.
-  - STATISTICHE: si sceglie Settimana / Mese / Anno / Sempre; scheda scura
-    con i km del periodo e il grafico (barra di adesso in lime), poi corse,
-    tempo, passo medio, corsa piu' lunga.
-  - STORICO: corse raggruppate per mese con il totale del mese; ogni corsa
-    col tratto del colore di quello che e' stata davvero (facile, scorrevole,
-    impegnativa, dura).
-  - LA CORSA FATTA: etichetta colorata del tipo di seduta, parziali con il
-    tratto colorato della fase.
-  - Tutte le altre pagine: titoli in carattere da tabellone, schede piu'
-    arrotondate, intestazioni piu' leggibili.
+PERCHE' SUCCEDEVA
+  - Massimo solo stimato dall'eta' (174) e soglia cardiaca imparata 143.
+    128 e' il 90% di 143: per la regola, "ritmo medio".
+  - La soglia era bassa perche' (1) nelle ripetute i primi minuti, quando il
+    cuore sta ancora salendo, contavano come se fosse gia' arrivato; (2) da
+    stanchi il cuore nelle ripetute non sale, e la seduta del giorno prima
+    insegnava un battito "da soglia" troppo basso.
+
+COSA CAMBIA
+  - La soglia si impara solo dai tratti allo stesso ritmo da almeno 2 minuti.
+  - Una seduta recente puo' alzare la soglia, non abbassarla: si tiene la
+    piu' alta fra "con" e "senza" gli ultimi tre giorni.
+  - Col massimo solo stimato la soglia non scende sotto l'85% del massimo.
+  - Il battito alza il giudizio di una corsa solo se la soglia e' affidabile
+    (massimo scritto da te, o almeno un'ora di corsa regolare con la fascia),
+    di UN livello solo (salvo fatica segnata 7 o piu'), e mai se hai segnato
+    fatica fino a 4 su un passo da lento: conta quello che hai sentito.
+    Negli altri casi resta solo una nota.
+  - Battito piu' basso del solito nelle RIPETUTE = stanchezza (la prontezza
+    scende), non freschezza. Nei lenti resta un buon segno.
+  - Le corse gia' salvate si ricalcolano da sole: il lento di oggi torna
+    "facile".

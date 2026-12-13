@@ -117,6 +117,7 @@ class ReadinessEngine {
     DateTime? lastQualityAt,
     DateTime? now,
     double? heartDrift,
+    bool heartDriftAfterQuality = false,
     bool warmupTired = false,
   }) {
     final DateTime reference = now ?? DateTime.now();
@@ -235,6 +236,17 @@ class ReadinessEngine {
         punteggio -= 5;
         motivi.add('Nell\'ultima corsa il battito era un po\' piu\' alto del '
             'solito a parita\' di passo (+$battiti)');
+      } else if (deriva <= driftLowBpm && heartDriftAfterQuality) {
+        // NELLE RIPETUTE IL CUORE NON E' SALITO
+        //
+        // In un lento il battito basso a parita' di passo e' freschezza. In
+        // una seduta dura e' il contrario: da stanchi il cuore non riesce a
+        // salire, e si corre forte con un battito che sembra "da lento".
+        // Tre ripetute da 1600 "molto affaticato" a 146-149 erano proprio
+        // questo. Quindi qui si toglie, non si aggiunge.
+        punteggio -= 5;
+        motivi.add('Nelle ripetute dell\'ultima corsa il battito e\' rimasto '
+            'piu\' basso del solito: da stanchi il cuore non sale');
       } else if (deriva <= driftLowBpm) {
         punteggio += 3;
         motivi.add('Nell\'ultima corsa il battito era piu\' basso del solito '

@@ -532,6 +532,7 @@ class ActivityProvider extends ChangeNotifier {
         checkIn: todayCheckIn,
         lastQualityAt: _lastQualityAt(),
         heartDrift: _heartDrift(),
+        heartDriftAfterQuality: _lastHeartRunWasQuality(),
         warmupTired: _warmupTired(),
       );
     }
@@ -554,6 +555,7 @@ class ActivityProvider extends ChangeNotifier {
       lastQualityAt: _lastQualityAt(prima: inizioGiorno),
       now: corsaDiOggi.startTime.toLocal(),
       heartDrift: _heartDrift(prima: inizioGiorno),
+      heartDriftAfterQuality: _lastHeartRunWasQuality(prima: inizioGiorno),
       warmupTired: _warmupTired(prima: inizioGiorno),
     );
   }
@@ -563,7 +565,8 @@ class ActivityProvider extends ChangeNotifier {
   ///
   /// "Il solito" e' quello di PRIMA di quella corsa: confrontarla con un
   /// solito che la contiene la confronterebbe un po' con se stessa.
-  double? _heartDrift({DateTime? prima}) {
+  /// L'ultima corsa con la fascia degli ultimi tre giorni (prima di [prima]).
+  RunningActivity? _lastHeartRun({DateTime? prima}) {
     final DateTime limite = DateTime.now().subtract(const Duration(days: 3));
     RunningActivity? ultima;
     for (final RunningActivity a in _activities) {
@@ -572,6 +575,18 @@ class ActivityProvider extends ChangeNotifier {
       if (prima != null && !a.startTime.toLocal().isBefore(prima)) continue;
       if (ultima == null || a.startTime.isAfter(ultima.startTime)) ultima = a;
     }
+    return ultima;
+  }
+
+  /// L'ultima corsa con la fascia era di qualita' (ripetute, soglia...)?
+  bool _lastHeartRunWasQuality({DateTime? prima}) {
+    final RunningActivity? ultima = _lastHeartRun(prima: prima);
+    if (ultima == null) return false;
+    return analysisOf(ultima)?.intensity.countsAsQuality ?? false;
+  }
+
+  double? _heartDrift({DateTime? prima}) {
+    final RunningActivity? ultima = _lastHeartRun(prima: prima);
     if (ultima == null) return null;
     final HeartModel? solito = HeartModel.build(
       _activities,

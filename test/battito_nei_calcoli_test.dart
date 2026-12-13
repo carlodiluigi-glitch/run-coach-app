@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:run_coach_app/models/athlete_profile.dart';
+import 'package:run_coach_app/models/effort.dart';
 import 'package:run_coach_app/models/estimate.dart';
 import 'package:run_coach_app/models/health_data.dart';
 import 'package:run_coach_app/models/running_activity.dart';
@@ -136,48 +137,61 @@ void main() {
 
   group('il carico', () {
     const TrainingLoadEngine engine = TrainingLoadEngine();
-    const HeartModel cuore = HeartModel(max: 185, learnedThreshold: 160);
+    // Massimo scritto dall'atleta: soglia affidabile.
+    const HeartModel cuore =
+        HeartModel(max: 185, learnedThreshold: 160, maxMeasured: true);
+    // Solo stimato e poche corse: soglia incerta.
+    const HeartModel incerto = HeartModel(max: 174, learnedThreshold: 143);
 
-    test('un lento al caldo costa di piu\' col battito', () {
-      // 5:45 al km, ma a battito di soglia.
+    RunningActivity conFatica(RunningActivity a, int rpe) => RunningActivity(
+          id: a.id,
+          startTime: a.startTime,
+          name: a.name,
+          type: a.type,
+          durationSeconds: a.durationSeconds,
+          distanceMeters: a.distanceMeters,
+          route: a.route,
+          heartRateSamples: a.heartRateSamples,
+          heartRateAverage: a.heartRateAverage,
+          feedback: SessionFeedback(rpe: rpe),
+        );
+
+    test('un lento a battito di soglia: un livello sopra, duro se lo senti',
+        () {
       final RunningActivity caldo =
           corsa(id: 'h', giorniFa: 1, v: 2.9, fc: 160);
-      final double senza = engine.loadOf(caldo, zones)!;
-      final double con = engine.loadOf(caldo, zones, heart: cuore)!;
-      expect(con, greaterThan(senza * 1.5));
-      // Un'ora a soglia = 100: quaranta minuti a battito di soglia ~ 67.
-      expect(con, closeTo(66.7, 4));
-    });
+      final SessionIntensity dalPasso = c.analyse(caldo, zones).intensity;
+      expect(dalPasso, SessionIntensity.easy);
 
-    test('a battito basso il passo non perde niente', () {
-      final RunningActivity lento = corsa(id: 'l', giorniFa: 1, v: 2.9, fc: 110);
-      expect(
-        engine.loadOf(lento, zones, heart: cuore),
-        closeTo(engine.loadOf(lento, zones)!, 0.01),
-        reason: 'si tiene la piu\' alta delle due intensita\'',
-      );
-    });
-
-    test('senza battito tutto come prima', () {
-      final RunningActivity muta =
-          corsa(id: 'm', giorniFa: 1, v: 2.9, battito: false);
-      expect(engine.loadOf(muta, zones, heart: cuore),
-          engine.loadOf(muta, zones));
-    });
-  });
-
-  group('la classificazione', () {
-    const SessionClassifier c = SessionClassifier();
-    const HeartModel cuore = HeartModel(max: 185, learnedThreshold: 160);
-
-    test('un lento a battito di soglia e\' stato duro', () {
-      final RunningActivity caldo =
-          corsa(id: 'h', giorniFa: 1, v: 2.9, fc: 160);
-      expect(c.analyse(caldo, zones).intensity.rank,
-          lessThan(SessionIntensity.moderate.rank));
       final SessionAnalysis a = c.analyse(caldo, zones, heart: cuore);
-      expect(a.intensity, SessionIntensity.hard);
+      expect(a.intensity, SessionIntensity.steady);
       expect(a.explanation, contains('Col battito'));
+
+      final SessionAnalysis dura =
+          c.analyse(conFatica(caldo, 8), zones, heart: cuore);
+      expect(dura.intensity, SessionIntensity.hard);
+    });
+
+    test('lento sentito facile: conta quello che hai sentito', () {
+      // Il caso vero: 5:44, fatica 3, battito al 90% e passa della soglia
+      // (128 su 143). Qui con la soglia a 160: 150 battiti.
+      final RunningActivity lento =
+          corsa(id: 'l', giorniFa: 0, v: 1000 / 344, fc: 150);
+      expect(c.analyse(lento, zones, heart: cuore).intensity,
+          SessionIntensity.steady,
+          reason: 'senza la fatica segnata il battito alza di un livello');
+      final SessionAnalysis a =
+          c.analyse(conFatica(lento, 3), zones, heart: cuore);
+      expect(a.intensity, SessionIntensity.easy);
+      expect(a.explanation, contains('conta quello che hai sentito'));
+    });
+
+    test('soglia incerta: il battito non cambia il giudizio', () {
+      final RunningActivity lento =
+          corsa(id: 'l', giorniFa: 0, v: 1000 / 344, fc: 130);
+      final SessionAnalysis a = c.analyse(lento, zones, heart: incerto);
+      expect(a.intensity, SessionIntensity.easy);
+      expect(a.explanation, contains('ancora incerta'));
     });
 
     test('il battito non rende piu\' facile quello che il passo dice duro',

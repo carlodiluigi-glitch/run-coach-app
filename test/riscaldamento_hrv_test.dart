@@ -282,6 +282,23 @@ void main() {
     expect(stanco.reasons.first, contains('riscaldamento'));
   });
 
+  test('battito basso dopo le ripetute: fatica, non freschezza', () {
+    final DateTime adesso = DateTime(2026, 12, 13, 8);
+    const ReadinessEngine r = ReadinessEngine();
+    final TrainingLoadState vuoto = TrainingLoadState.empty(adesso);
+    final int base = r.compute(load: vuoto, now: adesso).score;
+    expect(r.compute(load: vuoto, now: adesso, heartDrift: -6).score, base + 3,
+        reason: 'dopo un lento e\' un buon segno');
+    final Readiness dopoRipetute = r.compute(
+      load: vuoto,
+      now: adesso,
+      heartDrift: -6,
+      heartDriftAfterQuality: true,
+    );
+    expect(dopoRipetute.score, base - 5);
+    expect(dopoRipetute.reasons.join(' '), contains('non sale'));
+  });
+
   group('statistiche per periodo', () {
     RunningActivity corsa(DateTime t, double km, {int minuti = 50}) =>
         RunningActivity(
