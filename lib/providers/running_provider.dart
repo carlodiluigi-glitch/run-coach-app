@@ -15,10 +15,12 @@ import '../services/cadence.dart';
 import '../services/conto_giri.dart';
 import '../services/gps_filter.dart';
 import '../services/gps_service.dart';
+import '../services/heart_model.dart';
 import '../services/heart_rate.dart';
 import '../services/permission_service.dart';
 import '../services/storage_service.dart';
 import '../services/native_bridge.dart';
+import '../services/warmup_check.dart';
 import '../services/workout_engine.dart';
 import '../utils/formatters.dart';
 import '../utils/speech_formatters.dart';
@@ -67,6 +69,22 @@ class RunningProvider extends ChangeNotifier {
   // secondo 600 del battito e' il secondo 600 del percorso.
   final HeartStrapProvider? _heart;
   final HeartRateRecorder _hr = HeartRateRecorder();
+
+  // ------------------------------------------- il controllo nel riscaldamento
+  //
+  // Vedi `warmup_check.dart`. Nei primi minuti si raccolgono gli intervalli
+  // fra un battito e l'altro e i metri; a fine riscaldamento (o al decimo
+  // minuto di una corsa facile) si confrontano col tuo solito.
+  final WarmupRecorder _warm = WarmupRecorder();
+  List<WarmupReading> _warmHistory = const <WarmupReading>[];
+  double? _warmHrPerMps;
+  bool _warmQuality = false;
+  bool _warmDone = false;
+  WarmupVerdict? _warmVerdict;
+  WarmupProblem? _warmProblem;
+  bool _warmChoicePending = false;
+  bool _switchedToEasy = false;
+  String? _switchedFrom;
 
   /// Da quando la fascia tace durante la corsa, se tace.
   DateTime? _heartSilentSince;
@@ -294,7 +312,63 @@ class RunningProvider extends ChangeNotifier {
   ActivityType get activityType =>
       hasWorkout ? ActivityType.workout : ActivityType.free;
 
-  String get activityName => _workout?.name ?? 'Corsa libera';
+  String get activityName {
+    if (_switchedToEasy) {
+      return 'Lento (al posto di ${_switchedFrom ?? 'una seduta'})';
+    }
+    return _workout?.name ?? 'Corsa libera';
+  }
+
+  // ------------------------------------------- il controllo nel riscaldamento
+  /// L'esito del controllo nel riscaldamento, se e' stato fatto.
+  WarmupVerdict? get warmupVerdict => _warmVerdict;
+
+  /// Perche' il controllo non si e' potuto fare, se ci si e' provato.
+  WarmupProblem? get warmupProblem => _warmProblem;
+
+  /// Il cuore ha detto "stanco" e si aspetta la scelta: lento o seduta.
+  bool get warmupChoicePending => _warmChoicePending;
+
+  /// La seduta e' stata trasformata in un lento dopo il controllo.
+  bool get switchedToEasy => _switchedToEasy;
+
+  /// Si fa il lento: l'allenamento a fasi si chiude qui e si continua come
+  /// corsa libera, con i giri automatici.
+  void chooseEasy() {
+    if (!_warmChoicePending) return;
+    _warmChoicePending = false;
+    final WorkoutEngine? engine = _engine;
+    if (engine != null && isActive) {
+      final ResolvedStep? attuale = engine.currentStep;
+      if (currentLapDistance >= 50 || currentLapSeconds >= 30) {
+        _closeLap(
+          manual: false,
+          announce: false,
+          stepLabel: attuale?.label,
+          stepKind: attuale?.step.type.storageKey,
+        );
+      }
+    }
+    _switchedFrom = _workout?.name;
+    _switchedToEasy = true;
+    _engine = null;
+    unawaited(_coach.speak(
+      'Va bene: da qui corsa facile, senza ripetute. Fermati quando vuoi.',
+      priority: SpeechPriority.high,
+    ));
+    notifyListeners();
+  }
+
+  /// Si fa la seduta lo stesso.
+  void keepWorkout() {
+    if (!_warmChoicePending) return;
+    _warmChoicePending = false;
+    unawaited(_coach.speak(
+      'Va bene, si fa la seduta. Ascolta le gambe: se non rispondono, '
+      'rallenta.',
+    ));
+    notifyListeners();
+  }
 
   // ----------------------------------------------------------- impostazioni
   /// Aggiorna le impostazioni usate durante la corsa.
@@ -354,7 +428,7 @@ class RunningProvider extends ChangeNotifier {
 
   // ------------------------------------------------------------------ start
   /// Avvia la registrazione. Restituisce `false` se il GPS non e' disponibile.
-  Future<bool> start({Workout? workout}) async {
+  Future<bool> start({Workout? workout, HeartModel? heart}) async {
     if (isActive) return true;
 
     final GpsAvailability availability = await _permissions.checkAndRequest();
@@ -372,6 +446,19 @@ class RunningProvider extends ChangeNotifier {
     } else {
       _engine = null;
     }
+
+    // Il controllo nel riscaldamento: si giudica a voce solo una seduta che
+    // comincia con un riscaldamento e ha del lavoro dentro.
+    final List<ResolvedStep> passi =
+        workout?.expand() ?? const <ResolvedStep>[];
+    _warmQuality = passi.isNotEmpty &&
+        passi.first.step.type == StepType.warmup &&
+        passi.any((ResolvedStep r) =>
+            r.step.type == StepType.interval || r.step.type == StepType.run);
+    _warmHrPerMps = heart?.slope;
+    unawaited(WarmupStore(_storage).load().then((List<WarmupReading> l) {
+      _warmHistory = l;
+    }));
 
     // Da Android 13 la notifica della registrazione richiede il consenso.
     // Si chiede PRIMA di avviare il servizio; se l'utente rifiuta la corsa
@@ -436,6 +523,8 @@ class RunningProvider extends ChangeNotifier {
     _stopwatch.start();
     _filter.dropReference();
     _resumePending = true;
+    // I battiti arrivati in pausa non sono riscaldamento.
+    _heart?.takeRr();
     await _coach.speak(_coach.phrases.resumed(), priority: SpeechPriority.high);
     notifyListeners();
   }
@@ -573,6 +662,15 @@ class RunningProvider extends ChangeNotifier {
     _hr.reset();
     _heartSilentSince = null;
     _heartWarned = false;
+    _warm.reset();
+    _warmQuality = false;
+    _warmDone = false;
+    _warmVerdict = null;
+    _warmProblem = null;
+    _warmChoicePending = false;
+    _switchedToEasy = false;
+    _switchedFrom = null;
+    _heart?.takeRr();
   }
 
   Future<void> _startGpsStream({bool background = false}) async {
@@ -710,6 +808,8 @@ class RunningProvider extends ChangeNotifier {
     _pushPaceSample();
     _readSteps();
     _recordHeart();
+    _feedWarmup();
+    _maybeCheckWarmup();
     _checkAutoLap();
     _updateWorkout();
     _checkStartReminder();
@@ -786,6 +886,100 @@ class RunningProvider extends ChangeNotifier {
         'La fascia cardio non manda il battito. Controlla che sia ben '
         'aderente.',
       ));
+    }
+  }
+
+  /// Passa al controllo nel riscaldamento i battiti e i metri di adesso.
+  void _feedWarmup() {
+    final HeartStrapProvider? heart = _heart;
+    if (heart == null || !heart.hasStrap) return;
+    // Si ritirano sempre, anche a controllo fatto: se no si accumulano.
+    final List<int> rr = heart.takeRr();
+    final int t = elapsedSeconds;
+    if (_warmDone || t > WarmupRecorder.keepUntilSecond) return;
+    _warm.addRr(t, rr);
+    _warm.addDistance(t, _distanceMeters);
+  }
+
+  /// `true` mentre si e' nel riscaldamento dell'allenamento.
+  bool get _inWarmupStep {
+    final WorkoutEngine? engine = _engine;
+    if (engine == null || !engine.isStarted || engine.isFinished) return false;
+    return engine.currentIndex == 0 &&
+        engine.currentStep?.step.type == StepType.warmup;
+  }
+
+  /// Decide quando chiudere la misura del riscaldamento.
+  ///
+  /// In una seduta di qualita' poco prima della fine del riscaldamento
+  /// (45 secondi o 150 metri), cosi' la risposta arriva prima di partire con
+  /// il lavoro. In una corsa facile al decimo minuto, in silenzio: serve
+  /// solo a imparare il tuo normale.
+  void _maybeCheckWarmup() {
+    if (_warmDone) return;
+    final HeartStrapProvider? heart = _heart;
+    if (heart == null || !heart.hasStrap) return;
+    final int t = elapsedSeconds;
+    final bool qualita = _warmQuality && !_switchedToEasy;
+    final bool nelRiscaldamento = _inWarmupStep;
+
+    if (t < WarmupRules.skipSeconds + WarmupRules.minWindowSeconds) {
+      // Riscaldamento troppo corto per misurarlo: si lascia stare.
+      if (qualita && _engine != null && !nelRiscaldamento) _warmDone = true;
+      return;
+    }
+
+    bool ora;
+    if (qualita && _engine != null) {
+      if (!nelRiscaldamento) {
+        ora = true;
+      } else {
+        final WorkoutEngine engine = _engine!;
+        final int? restano = engine.remainingSeconds;
+        final double? metri = engine.remainingMeters;
+        ora = (restano != null && restano <= 45) ||
+            (metri != null && metri <= 150) ||
+            t >= WarmupRules.maxEndSecond;
+      }
+    } else {
+      ora = t >= WarmupRules.quietCheckSecond;
+    }
+    if (!ora) return;
+    _warmDone = true;
+    _runWarmupCheck(
+      to: t < WarmupRules.maxEndSecond ? t : WarmupRules.maxEndSecond,
+      speak: qualita,
+    );
+  }
+
+  void _runWarmupCheck({required int to, required bool speak}) {
+    final WarmupReading? misura = _warm.evaluate(
+      runStart: _startTime ?? DateTime.now(),
+      to: to,
+    );
+    if (misura == null) {
+      _warmProblem = _warm.lastProblem;
+      return;
+    }
+    final WarmupVerdict esito =
+        WarmupJudge.judge(misura, _warmHistory, hrPerMps: _warmHrPerMps);
+    _warmVerdict = esito;
+    unawaited(WarmupStore(_storage).add(misura.withVerdict(esito)));
+    if (!speak) return;
+    switch (esito.kind) {
+      case WarmupVerdictKind.tired:
+        _warmChoicePending = true;
+        unawaited(_coach.speak(
+          '${esito.message} Scegli sullo schermo: lento o seduta.',
+          priority: SpeechPriority.high,
+        ));
+        break;
+      case WarmupVerdictKind.attention:
+      case WarmupVerdictKind.ok:
+        unawaited(_coach.speak(esito.message));
+        break;
+      case WarmupVerdictKind.learning:
+        break;
     }
   }
 

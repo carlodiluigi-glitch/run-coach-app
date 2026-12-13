@@ -68,6 +68,13 @@ class HeartStrapProvider extends ChangeNotifier {
   DateTime? _bpmAt;
   bool? _contact;
 
+  // Gli intervalli fra un battito e l'altro (per il controllo nel
+  // riscaldamento). Si accumulano qui finche' la corsa non li ritira.
+  final List<int> _rr = <int>[];
+  int _packets = 0;
+  int _packetsWithRr = 0;
+  static const int _maxRrBuffer = 1200;
+
   bool _scanning = false;
   final Map<String, FoundStrap> _found = <String, FoundStrap>{};
 
@@ -87,6 +94,25 @@ class HeartStrapProvider extends ChangeNotifier {
 
   /// `false` se la fascia dice di non sentire la pelle.
   bool get skinContact => _contact != false;
+
+  /// La fascia manda gli intervalli fra un battito e l'altro?
+  ///
+  /// `null` finche' non sono arrivate abbastanza misure per dirlo (una
+  /// decina di secondi di collegamento). Alcune fasce li mandano solo ogni
+  /// tanto: basta uno su venti per dire si'.
+  bool? get sendsRr {
+    if (_packetsWithRr > 0) return true;
+    if (_packets < 10) return null;
+    return false;
+  }
+
+  /// Ritira gli intervalli arrivati dall'ultima volta, in millisecondi.
+  List<int> takeRr() {
+    if (_rr.isEmpty) return const <int>[];
+    final List<int> out = List<int>.from(_rr);
+    _rr.clear();
+    return out;
+  }
 
   /// Il battito di adesso, o `null` se non c'e' una misura recente e buona.
   ///
@@ -142,6 +168,9 @@ class HeartStrapProvider extends ChangeNotifier {
         if (_state != StrapState.connected) {
           _bpm = null;
           _bpmAt = null;
+          _rr.clear();
+          _packets = 0;
+          _packetsWithRr = 0;
         }
         notifyListeners();
         break;
@@ -153,6 +182,15 @@ class HeartStrapProvider extends ChangeNotifier {
         _bpm = r.bpm;
         _contact = r.contact;
         _bpmAt = DateTime.now();
+        _packets++;
+        if (r.rrMillis.isNotEmpty) {
+          _packetsWithRr++;
+          // Con la fascia senza pelle gli intervalli sono rumore.
+          if (r.contact != false) _rr.addAll(r.rrMillis);
+          if (_rr.length > _maxRrBuffer) {
+            _rr.removeRange(0, _rr.length - _maxRrBuffer);
+          }
+        }
         if (_state != StrapState.connected) _state = StrapState.connected;
         notifyListeners();
         break;

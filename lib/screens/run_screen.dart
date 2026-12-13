@@ -339,6 +339,12 @@ class _RunScreenState extends State<RunScreen> {
               8,
             ),
             children: <Widget>[
+              // IL CUORE E' STANCO: lento o seduta? La scelta sta in cima,
+              // grande, perche' arriva mentre si corre.
+              if (run.warmupChoicePending) ...<Widget>[
+                _WarmupChoice(run: run),
+                const SizedBox(height: 18),
+              ],
               // La condizione va scritta per esteso qui dentro: e' cosi' che
               // Dart capisce che dentro il blocco `engine` non e' piu' nullo.
               if (engine != null && !engine.isEmpty) ...<Widget>[
@@ -527,7 +533,10 @@ class _RunScreenState extends State<RunScreen> {
 
   // ------------------------------------------------------------- azioni
   Future<void> _start(BuildContext context, RunningProvider run) async {
-    final bool ok = await run.start(workout: widget.workout);
+    final bool ok = await run.start(
+      workout: widget.workout,
+      heart: context.read<ActivityProvider>().heartModel,
+    );
     if (!mounted) return;
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -819,6 +828,92 @@ class _TopBar extends StatelessWidget {
 
 /// Avanzamento della fase corrente: barra sottile, obiettivo a sinistra,
 /// quanto manca a destra.
+/// La scelta dopo il controllo nel riscaldamento: il cuore e' stanco, si fa
+/// il lento o la seduta? L'ultima parola e' di chi corre.
+class _WarmupChoice extends StatelessWidget {
+  const _WarmupChoice({required this.run});
+
+  final RunningProvider run;
+
+  @override
+  Widget build(BuildContext context) {
+    final String testo = run.warmupVerdict?.message ??
+        'Oggi il cuore e\' stanco: ti consiglio un lento.';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2A1F0A),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: WorkoutColors.steady, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.favorite_rounded,
+                  color: WorkoutColors.steady, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'CONTROLLO DEL RISCALDAMENTO',
+                style: AppText.label.copyWith(color: WorkoutColors.steady),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            testo,
+            style: AppText.body.copyWith(
+              color: WorkoutColors.cardInk,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: SizedBox(
+                  height: 54,
+                  child: FilledButton(
+                    onPressed: run.chooseEasy,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: WorkoutColors.easy,
+                      foregroundColor: WorkoutColors.card,
+                      textStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    child: const Text('FACCIO IL LENTO'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 54,
+                  child: OutlinedButton(
+                    onPressed: run.keepWorkout,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: WorkoutColors.cardInk,
+                      side: const BorderSide(color: WorkoutColors.cardInkFaint),
+                      textStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    child: const Text('FACCIO LA SEDUTA'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _StepProgress extends StatelessWidget {
   const _StepProgress({required this.run, required this.engine});
 

@@ -208,6 +208,51 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
           ),
           const SizedBox(height: 8),
           Text(stato, style: AppText.body.copyWith(color: coloreStato)),
+          // MANDA L'HRV?
+          //
+          // Il controllo nel riscaldamento ha bisogno degli intervalli fra
+          // un battito e l'altro. Non tutte le fasce li mandano a tutte le
+          // app: qui si vede subito se la tua li manda a Falcata.
+          if (strap.state == StrapState.connected) ...<Widget>[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              decoration: BoxDecoration(
+                color: p.surfaceElevated,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    strap.sendsRr == true
+                        ? Icons.check_circle_rounded
+                        : strap.sendsRr == false
+                            ? Icons.cancel_rounded
+                            : Icons.hourglass_top_rounded,
+                    size: 20,
+                    color: strap.sendsRr == true
+                        ? p.green
+                        : strap.sendsRr == false
+                            ? p.orange
+                            : p.inkFaint,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      strap.sendsRr == true
+                          ? 'Manda l\'HRV: il controllo nel riscaldamento '
+                              'funziona.'
+                          : strap.sendsRr == false
+                              ? 'Non manda l\'HRV: il battito funziona, il '
+                                  'controllo nel riscaldamento no.'
+                              : 'Controllo se manda l\'HRV...',
+                      style: AppText.caption.copyWith(color: p.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           Row(
             children: <Widget>[

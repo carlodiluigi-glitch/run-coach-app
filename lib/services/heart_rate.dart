@@ -25,7 +25,7 @@ class HeartRateReading {
   final bool? contact;
 
   /// Gli intervalli fra un battito e l'altro, in millisecondi, se la fascia
-  /// li manda. Oggi non si usano; servono un domani alla variabilita'.
+  /// li manda. Servono al controllo nel riscaldamento (variabilita').
   final List<int> rrMillis;
 }
 

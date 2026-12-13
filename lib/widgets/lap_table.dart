@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../app/tokens.dart';
+import '../models/workout_step.dart';
 import '../models/lap.dart';
 import '../utils/formatters.dart';
+import 'workout_blocks.dart';
 
 /// Elenco dei parziali.
 ///
@@ -100,6 +102,14 @@ class _LapRow extends StatelessWidget {
     return label.toLowerCase().startsWith('recupero');
   }
 
+  static Color? _colore(String? kind) {
+    if (kind == null) return null;
+    for (final StepType t in StepType.values) {
+      if (t.storageKey == kind) return WorkoutColors.forStep(t);
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = palette;
@@ -111,11 +121,25 @@ class _LapRow extends StatelessWidget {
         : (muted ? p.inkFaint : p.accent);
     final Color timeColor = muted ? p.inkSoft : p.ink;
 
+    // Il tratto del colore della fase, lo stesso dei blocchi della seduta.
+    final Color? tratto = step == null ? null : _colore(lap.stepKind);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
+          if (tratto != null) ...<Widget>[
+            Container(
+              width: 6,
+              height: 34,
+              decoration: BoxDecoration(
+                color: tratto,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

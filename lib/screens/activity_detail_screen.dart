@@ -19,6 +19,7 @@ import '../services/run_profile.dart';
 import '../services/records_service.dart';
 import '../services/session_classifier.dart';
 import '../utils/formatters.dart';
+import '../services/warmup_check.dart';
 import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/faccine.dart';
@@ -28,6 +29,8 @@ import '../widgets/lap_table.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/run_profile_chart.dart';
 import '../widgets/route_shape.dart';
+import '../widgets/workout_blocks.dart';
+import 'activity_history_screen.dart' show intensityColor;
 
 /// Dettaglio di una attivita' salvata.
 class ActivityDetailScreen extends StatelessWidget {
@@ -106,11 +109,8 @@ class ActivityDetailScreen extends StatelessWidget {
       climbMeters: dislivello.isKnown ? dislivello.gainMeters : 0,
     );
 
-    final TrainingZones? zones = provider.trainingZones;
-    final SessionAnalysis? analysis = zones == null
-        ? null
-        : const SessionClassifier()
-            .analyse(activity, zones, heart: provider.heartModel);
+    final SessionAnalysis? analysis = provider.analysisOf(activity);
+    final WarmupReading? riscaldamento = provider.warmupFor(activity);
 
     return Scaffold(
       appBar: AppBar(
@@ -144,6 +144,31 @@ class ActivityDetailScreen extends StatelessWidget {
             32,
           ),
           children: <Widget>[
+            // Che seduta e' stata davvero, col suo colore: lo stesso tratto
+            // dello storico.
+            if (analysis != null) ...<Widget>[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: intensityColor(analysis.intensity),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    analysis.intensity.label.toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                      color: WorkoutColors.card,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             Text(
               activity.name,
               style: AppText.largeTitle.copyWith(color: p.ink),
@@ -341,6 +366,10 @@ class ActivityDetailScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              if (riscaldamento != null) ...<Widget>[
+                const SizedBox(height: 12),
+                _WarmupCard(reading: riscaldamento),
+              ],
               if (tempoNelleZone != null && zoneCardio != null) ...<Widget>[
                 const SizedBox(height: 12),
                 AppCard(
@@ -1031,6 +1060,136 @@ class _RecordsHeld extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Il controllo nel riscaldamento di questa corsa.
+class _WarmupCard extends StatelessWidget {
+  const _WarmupCard({required this.reading});
+
+  final WarmupReading reading;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final WarmupVerdictKind? esito = reading.verdict;
+    final Color colore;
+    final String titolo;
+    switch (esito) {
+      case WarmupVerdictKind.tired:
+        colore = WorkoutColors.race;
+        titolo = 'Cuore stanco';
+        break;
+      case WarmupVerdictKind.attention:
+        colore = WorkoutColors.steady;
+        titolo = 'Un segnale da tenere d\'occhio';
+        break;
+      case WarmupVerdictKind.ok:
+        colore = WorkoutColors.long;
+        titolo = 'Cuore nella norma';
+        break;
+      case WarmupVerdictKind.learning:
+      case null:
+        colore = WorkoutColors.easy;
+        titolo = 'Sto imparando il tuo riscaldamento';
+        break;
+    }
+    final List<String> confronto = <String>[
+      if (reading.hrRise != null)
+        'battito ${reading.hrRise! >= 0 ? '+' : ''}'
+            '${reading.hrRise!.round()} rispetto al solito',
+      if (reading.alphaDrop != null)
+        'variabilita\' ${reading.alphaDrop! > 0 ? 'piu\' bassa' : 'come o piu\' alta'} '
+            'del solito',
+    ];
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: colore, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'CONTROLLO DEL RISCALDAMENTO',
+                  style: AppText.label.copyWith(color: p.inkSoft),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            titolo,
+            style: AppText.body.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _Valore(
+                  label: 'ALFA1 (HRV)',
+                  value: reading.alpha1.toStringAsFixed(2).replaceAll('.', ','),
+                ),
+              ),
+              Expanded(
+                child: _Valore(
+                  label: 'BATTITO',
+                  value: '${reading.heartRate.round()}',
+                ),
+              ),
+              Expanded(
+                child: _Valore(
+                  label: 'PASSO',
+                  value: formatPace(1000 / reading.speed),
+                ),
+              ),
+            ],
+          ),
+          if (confronto.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              '${confronto.join(', ')}.',
+              style: AppText.caption.copyWith(color: p.inkSoft),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            'Misurato fra il terzo minuto e la fine del riscaldamento: quanto '
+            'il battito e\' "ordinato" (alfa1) e quanto e\' alto a quel '
+            'passo, confrontati con i tuoi riscaldamenti allo stesso passo.',
+            style: AppText.caption.copyWith(color: p.inkFaint),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Valore extends StatelessWidget {
+  const _Valore({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label, style: AppText.label.copyWith(color: p.inkFaint)),
+        Text(value, style: AppText.number(24, color: p.ink)),
+      ],
     );
   }
 }

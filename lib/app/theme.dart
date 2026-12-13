@@ -37,7 +37,7 @@ class AppTheme {
       outlineVariant: p.separator,
     );
 
-    return ThemeData(
+    final ThemeData base = ThemeData(
       colorScheme: scheme,
       fontFamily: AppText.fontFamily,
       scaffoldBackgroundColor: p.background,
@@ -84,6 +84,23 @@ class AppTheme {
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
+        ),
+      ),
+    );
+
+    // I TITOLI IN ALTO: carattere stretto da tabellone, come i numeri.
+    //
+    // La barra in alto usa `titleLarge`. Si cambia dopo aver costruito il
+    // tema, perche' `fontFamily` di ThemeData riscrive tutti i caratteri.
+    final TextStyle? titolo = base.textTheme.titleLarge;
+    return base.copyWith(
+      textTheme: base.textTheme.copyWith(
+        titleLarge: (titolo ?? const TextStyle()).copyWith(
+          fontFamily: AppText.numberFamily,
+          fontSize: 28,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
+          color: p.ink,
         ),
       ),
     );

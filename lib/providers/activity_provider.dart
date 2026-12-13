@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/athlete_profile.dart';
@@ -5,6 +7,7 @@ import '../models/daily_checkin.dart';
 import '../models/run_snapshot.dart';
 import '../models/running_activity.dart';
 import '../services/pace_zone_engine.dart';
+import '../services/warmup_check.dart';
 import '../services/readiness_engine.dart';
 import '../services/heart_model.dart';
 import '../services/heart_rate.dart';
@@ -120,12 +123,14 @@ class ActivityProvider extends ChangeNotifier {
     }
     _athleteProfile = await _storage.loadAthleteProfile();
     _checkIns = await _storage.loadCheckIns();
+    _warmups = await WarmupStore(_storage).load();
     _recordsCache = null;
     _runIndexCache = null;
     _loadCache = null;
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _analysisCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -142,8 +147,57 @@ class ActivityProvider extends ChangeNotifier {
     return null;
   }
 
+  // --------------------------------------------- che seduta e' stata
+  final Map<String, SessionAnalysis?> _analysisCache =
+      <String, SessionAnalysis?>{};
+
+  /// Che seduta e' stata davvero (facile, scorrevole, dura...), con la
+  /// fascia se c'era. Si ricorda: rileggere il percorso costa, e lo storico
+  /// lo chiede per ogni riga.
+  SessionAnalysis? analysisOf(RunningActivity a) {
+    if (_analysisCache.containsKey(a.id)) return _analysisCache[a.id];
+    final TrainingZones? zones = trainingZones;
+    final SessionAnalysis? r = zones == null
+        ? null
+        : _classifier.analyse(a, zones, heart: heartModel);
+    _analysisCache[a.id] = r;
+    return r;
+  }
+
+  // ------------------------------------------- il controllo nel riscaldamento
+  List<WarmupReading> _warmups = <WarmupReading>[];
+
+  /// Il controllo nel riscaldamento di questa corsa, se c'e'.
+  WarmupReading? warmupFor(RunningActivity a) {
+    for (final WarmupReading r in _warmups) {
+      if ((r.runStart.difference(a.startTime)).inSeconds.abs() <= 90) return r;
+    }
+    return null;
+  }
+
+  /// Rilegge i riscaldamenti (la corsa li scrive mentre si corre).
+  Future<void> reloadWarmups() async {
+    _warmups = await WarmupStore(_storage).load();
+    _readinessCache = null;
+    notifyListeners();
+  }
+
+  /// L'ultimo riscaldamento "stanco" delle ultime 36 ore, prima di [prima].
+  bool _warmupTired({DateTime? prima}) {
+    final DateTime limite =
+        DateTime.now().subtract(const Duration(hours: 36));
+    WarmupReading? ultima;
+    for (final WarmupReading r in _warmups) {
+      if (r.runStart.isBefore(limite)) continue;
+      if (prima != null && !r.runStart.isBefore(prima)) continue;
+      if (ultima == null || r.runStart.isAfter(ultima.runStart)) ultima = r;
+    }
+    return ultima?.verdict == WarmupVerdictKind.tired;
+  }
+
   /// Salva una nuova attivita' e aggiorna i km della scarpa selezionata.
   Future<bool> add(RunningActivity activity) async {
+    unawaited(reloadWarmups());
     _activities = <RunningActivity>[activity, ..._activities];
     _recordsCache = null;
     _runIndexCache = null;
@@ -151,6 +205,7 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _analysisCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -184,6 +239,7 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _analysisCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -217,6 +273,7 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _analysisCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -254,6 +311,7 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _analysisCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -299,6 +357,7 @@ class ActivityProvider extends ChangeNotifier {
     _loadSeriesCache = null;
     _readinessCache = null;
     _zonesCache = null;
+    _analysisCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -473,6 +532,7 @@ class ActivityProvider extends ChangeNotifier {
         checkIn: todayCheckIn,
         lastQualityAt: _lastQualityAt(),
         heartDrift: _heartDrift(),
+        warmupTired: _warmupTired(),
       );
     }
 
@@ -494,6 +554,7 @@ class ActivityProvider extends ChangeNotifier {
       lastQualityAt: _lastQualityAt(prima: inizioGiorno),
       now: corsaDiOggi.startTime.toLocal(),
       heartDrift: _heartDrift(prima: inizioGiorno),
+      warmupTired: _warmupTired(prima: inizioGiorno),
     );
   }
 

@@ -14,6 +14,7 @@ import '../widgets/app_card.dart';
 import '../widgets/fumetto.dart';
 import '../widgets/inset_list.dart';
 import '../widgets/load_chart.dart';
+import '../widgets/workout_blocks.dart';
 
 /// Forma attuale: indice, zone di allenamento, previsioni di gara.
 class FitnessScreen extends StatelessWidget {
@@ -78,33 +79,15 @@ class FitnessScreen extends StatelessWidget {
           ),
         ),
 
-        const SectionTitle('Zone di allenamento'),
-        InsetList(
-          children: <Widget>[
-            for (final ZonePace zone in zones.all)
-              AppListRow(
-                title: zone.label,
-                subtitle: zone.purpose,
-                showChevron: false,
-                trailing: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      '${formatPace(zone.range.low)} - '
-                      '${formatPace(zone.range.high)}',
-                      style: AppText.number(15, color: p.ink),
-                    ),
-                    Text(
-                      '/km',
-                      style:
-                          AppText.caption.copyWith(color: p.inkFaint),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+        const SectionTitle('I tuoi ritmi'),
+        // Una riga per zona, col tratto del suo colore: lo stesso codice
+        // dei blocchi delle sedute (azzurro facile, arancio medio, lime
+        // soglia, rosso e viola veloci).
+        for (final ZonePace zone in zones.all)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _ZoneRow(zone: zone),
+          ),
         Padding(
           padding: const EdgeInsets.only(left: 4, top: 8),
           child: Text(
@@ -118,26 +101,13 @@ class FitnessScreen extends StatelessWidget {
         ),
 
         const SectionTitle('Previsioni di gara'),
-        InsetList(
-          children: <Widget>[
-            for (final RacePrediction prediction in _fitness.predictions(
-              index.value,
-              result.samples.isEmpty
-                  ? 5000
-                  : result.samples.first.sample.meters,
-            ))
-              AppListRow(
-                title: prediction.distance.label,
-                subtitle:
-                    '${formatPaceWithUnit(prediction.paceSecPerKm)}  ·  '
-                    'fra ${formatDuration(Duration(seconds: prediction.bestCaseSeconds))} '
-                    'e ${formatDuration(Duration(seconds: prediction.worstCaseSeconds))}',
-                value: formatDuration(
-                  Duration(seconds: prediction.seconds),
-                ),
-                showChevron: false,
-              ),
-          ],
+        _PredictionGrid(
+          predictions: _fitness.predictions(
+            index.value,
+            result.samples.isEmpty
+                ? 5000
+                : result.samples.first.sample.meters,
+          ),
         ),
 
         if (!activities.trainingLoad.isEmpty) ...<Widget>[
@@ -192,11 +162,14 @@ class FitnessScreen extends StatelessWidget {
             onPressed: () =>
                 Navigator.of(context).pushNamed(AppRoutes.plan),
             style: FilledButton.styleFrom(
-              backgroundColor: p.accent,
-              foregroundColor: p.onAccent,
+              backgroundColor: WorkoutColors.card,
+              foregroundColor: WorkoutColors.work,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             icon: const Icon(Icons.calendar_month_rounded),
-            label: const Text('Costruisci un piano con questi ritmi'),
+            label: const Text('COSTRUISCI UN PIANO CON QUESTI RITMI'),
           ),
         ),
       ],
@@ -223,7 +196,12 @@ class FitnessScreen extends StatelessWidget {
             32,
           ),
           children: <Widget>[
-            Text('Forma', style: AppText.largeTitle.copyWith(color: p.ink)),
+            Text(
+              'FALCATA  ·  LA TUA FORMA',
+              style: AppText.label.copyWith(color: p.inkSoft),
+            ),
+            const SizedBox(height: 2),
+            Text('FORMA', style: AppText.largeTitle.copyWith(color: p.ink)),
             const SizedBox(height: 16),
             ...children,
 
@@ -257,63 +235,71 @@ class _IndexCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = AppPalette.of(context);
-
     Color confidenceColor() {
-      if (index.isStrong) return p.green;
-      if (index.isWeak) return p.orange;
-      return p.blue;
+      if (index.isStrong) return WorkoutColors.long;
+      if (index.isWeak) return WorkoutColors.steady;
+      return WorkoutColors.easy;
     }
 
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+    // LA SCHEDA SCURA: il numero che si viene a cercare qui, in grande.
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      decoration: BoxDecoration(
+        color: WorkoutColors.card,
+        borderRadius: BorderRadius.circular(26),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            'INDICE DI FORMA',
-            style: AppText.label.copyWith(color: p.inkFaint),
-          ),
-          const SizedBox(height: 8),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Text(
-                index.value.toStringAsFixed(1),
-                style: AppText.number(46, color: p.accent),
+              Expanded(
+                child: Text(
+                  'INDICE DI FORMA',
+                  style: AppText.label
+                      .copyWith(color: WorkoutColors.cardInkFaint),
+                ),
               ),
-              const SizedBox(width: 10),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: confidenceColor().withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text(
-                    'fiducia ${index.confidenceLabel}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: confidenceColor(),
-                    ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: confidenceColor(),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  'FIDUCIA ${index.confidenceLabel.toUpperCase()}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                    color: WorkoutColors.card,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
+          Text(
+            index.value.toStringAsFixed(1).replaceAll('.', ','),
+            style: AppText.number(88, color: WorkoutColors.work).copyWith(
+              fontWeight: FontWeight.w700,
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(height: 10),
           Text(
             result.explanation,
-            style: AppText.caption.copyWith(color: p.inkSoft),
+            style: AppText.caption.copyWith(
+              color: WorkoutColors.cardInkSoft,
+              height: 1.4,
+            ),
           ),
         ],
       ),
     );
   }
+
 }
 
 /// Quanto stai caricando e quanto sei fresco.
@@ -336,6 +322,12 @@ class _LoadCard extends StatelessWidget {
     final AppPalette p = AppPalette.of(context);
     final double? rapporto = load.loadRatio;
 
+    // La scala delle barrette: il piu' alto dei due numeri, con un po' di
+    // margine, cosi' nessuna barra e' mai piena per sbaglio.
+    final double scala = [load.fatigue, load.fitness, 1.0]
+            .reduce((double a, double b) => a > b ? a : b) *
+        1.25;
+
     Color tono() {
       if (!load.isReliable || rapporto == null) return p.inkFaint;
       if (rapporto >= 1.35) return p.red;
@@ -347,67 +339,48 @@ class _LoadCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text('FATICA',
-                            style: AppText.label.copyWith(color: p.inkFaint)),
-                        const SizedBox(height: 4),
-                        Text(load.fatigue.toStringAsFixed(0),
-                            style: AppText.number(30, color: p.ink)),
-                        Text('ultimi 7 giorni',
-                            style:
-                                AppText.caption.copyWith(color: p.inkFaint)),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text('CONDIZIONE',
-                            style: AppText.label.copyWith(color: p.inkFaint)),
-                        const SizedBox(height: 4),
-                        Text(load.fitness.toStringAsFixed(0),
-                            style: AppText.number(30, color: p.ink)),
-                        Text('ultimi 28 giorni',
-                            style:
-                                AppText.caption.copyWith(color: p.inkFaint)),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text('FRESCHEZZA',
-                            style: AppText.label.copyWith(color: p.inkFaint)),
-                        const SizedBox(height: 4),
-                        Text(
-                          load.freshness >= 0
-                              ? '+${load.freshness.toStringAsFixed(0)}'
-                              : load.freshness.toStringAsFixed(0),
-                          style: AppText.number(30, color: tono()),
-                        ),
-                        Text('la differenza',
-                            style:
-                                AppText.caption.copyWith(color: p.inkFaint)),
-                      ],
-                    ),
-                  ),
-                ],
+        // Tre riquadri come quelli della seduta, ognuno con la sua
+        // barretta: a colpo d'occhio si vede se la fatica sta sopra la
+        // condizione.
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: _LoadTile(
+                label: 'FATICA',
+                value: load.fatigue.toStringAsFixed(0),
+                note: 'ultimi 7 giorni',
+                fill: load.fatigue / scala,
+                color: WorkoutColors.steady,
               ),
-              const SizedBox(height: 14),
-              Text(load.headline, style: AppText.body.copyWith(color: p.ink)),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _LoadTile(
+                label: 'CONDIZIONE',
+                value: load.fitness.toStringAsFixed(0),
+                note: 'ultimi 28 giorni',
+                fill: load.fitness / scala,
+                color: WorkoutColors.easy,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _LoadTile(
+                label: 'FRESCHEZZA',
+                value: load.freshness >= 0
+                    ? '+${load.freshness.toStringAsFixed(0)}'
+                    : load.freshness.toStringAsFixed(0),
+                note: 'la differenza',
+                fill: (0.5 + load.freshness / (2 * scala)).clamp(0.0, 1.0),
+                color: tono(),
+                valueColor: tono(),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        AppCard(
+          child: Text(load.headline, style: AppText.body.copyWith(color: p.ink)),
         ),
         Padding(
           padding: const EdgeInsets.only(left: 4, top: 8),
@@ -665,6 +638,210 @@ class _MethodCard extends StatelessWidget {
               'se passano settimane senza prove.',
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// Un riquadro del carico: etichetta, numero, barretta colorata.
+class _LoadTile extends StatelessWidget {
+  const _LoadTile({
+    required this.label,
+    required this.value,
+    required this.note,
+    required this.fill,
+    required this.color,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final String note;
+  final double fill;
+  final Color color;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: AppText.label.copyWith(color: p.inkSoft)),
+          const SizedBox(height: 2),
+          Text(value, style: AppText.number(30, color: valueColor ?? p.ink)),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: fill.clamp(0.0, 1.0),
+              minHeight: 5,
+              backgroundColor: p.surfaceElevated,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            note,
+            style: AppText.caption.copyWith(color: p.inkFaint, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Il colore di una zona di passo: lo stesso codice dei blocchi.
+Color zoneColor(TrainingZone z) {
+  switch (z) {
+    case TrainingZone.recovery:
+      return WorkoutColors.recovery;
+    case TrainingZone.easy:
+      return WorkoutColors.easy;
+    case TrainingZone.steady:
+      return WorkoutColors.long;
+    case TrainingZone.marathon:
+      return WorkoutColors.steady;
+    case TrainingZone.threshold:
+      return WorkoutColors.work;
+    case TrainingZone.tenK:
+    case TrainingZone.fiveK:
+      return WorkoutColors.race;
+    case TrainingZone.interval:
+    case TrainingZone.repetition:
+      return const Color(0xFFB14BFF);
+  }
+}
+
+/// Una zona di passo: tratto colorato, nome, a cosa serve, il ritmo.
+class _ZoneRow extends StatelessWidget {
+  const _ZoneRow({required this.zone});
+
+  final ZonePace zone;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Container(
+              width: 8,
+              decoration: BoxDecoration(
+                color: zoneColor(zone.zone),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    zone.label,
+                    style: AppText.body.copyWith(
+                      color: p.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    zone.purpose,
+                    style: AppText.caption.copyWith(color: p.inkSoft),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Center(
+              child: Text(
+                '${formatPace(zone.range.low)}–${formatPace(zone.range.high)}',
+                style: AppText.number(20, color: p.ink),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Le previsioni di gara a quadretti, due per riga.
+class _PredictionGrid extends StatelessWidget {
+  const _PredictionGrid({required this.predictions});
+
+  final List<RacePrediction> predictions;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final List<Widget> righe = <Widget>[];
+    for (int i = 0; i < predictions.length; i += 2) {
+      righe.add(Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(child: _tile(p, predictions[i])),
+            const SizedBox(width: 8),
+            Expanded(
+              child: i + 1 < predictions.length
+                  ? _tile(p, predictions[i + 1])
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ));
+    }
+    return Column(children: righe);
+  }
+
+  Widget _tile(AppPalette p, RacePrediction r) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            r.distance.label.toUpperCase(),
+            style: AppText.label.copyWith(color: p.inkSoft),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              formatDuration(Duration(seconds: r.seconds)),
+              style: AppText.number(32, color: p.ink),
+            ),
+          ),
+          Text(
+            formatPaceWithUnit(r.paceSecPerKm),
+            style: AppText.caption.copyWith(color: p.inkSoft),
+          ),
+          Text(
+            'fra ${formatDuration(Duration(seconds: r.bestCaseSeconds))} '
+            'e ${formatDuration(Duration(seconds: r.worstCaseSeconds))}',
+            style: AppText.caption.copyWith(color: p.inkFaint, fontSize: 11),
           ),
         ],
       ),

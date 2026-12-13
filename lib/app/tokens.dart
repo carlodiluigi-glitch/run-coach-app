@@ -170,10 +170,11 @@ class AppText {
 
   /// Titolo grande in cima alla schermata.
   static const TextStyle largeTitle = TextStyle(
-    fontSize: 32,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.1,
-    height: 1.1,
+    fontFamily: numberFamily,
+    fontSize: 42,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.2,
+    height: 1.0,
   );
 
   /// Titolo di una scheda o di un elemento importante.
@@ -215,8 +216,8 @@ class AppText {
   /// Intestazione di un gruppo di righe.
   static const TextStyle groupHeader = TextStyle(
     fontSize: 12,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.6,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.0,
   );
 
   /// Stile per un numero, di qualunque dimensione.
@@ -247,8 +248,8 @@ class AppText {
 class AppRadius {
   AppRadius._();
 
-  /// Schede e gruppi di righe.
-  static const double card = 16;
+  /// Schede e gruppi di righe. Angoli larghi, come le schede della Home.
+  static const double card = 18;
 
   /// Pillole e piccoli riquadri.
   static const double pill = 999;

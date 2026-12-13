@@ -62,7 +62,7 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Text(
               text.toUpperCase(),
-              style: AppText.groupHeader.copyWith(color: p.inkFaint),
+              style: AppText.groupHeader.copyWith(color: p.inkSoft),
             ),
           ),
           if (trailing != null) trailing!,

@@ -117,6 +117,7 @@ class ReadinessEngine {
     DateTime? lastQualityAt,
     DateTime? now,
     double? heartDrift,
+    bool warmupTired = false,
   }) {
     final DateTime reference = now ?? DateTime.now();
     final List<String> motivi = <String>[];
@@ -240,6 +241,19 @@ class ReadinessEngine {
             'a parita\' di passo: buon segno');
       }
       punteggio = punteggio.clamp(0, 100);
+    }
+
+    // ------------------------------- 6. il cuore nel riscaldamento di ieri
+    // Il controllo del riscaldamento (variabilita' e battito a parita' di
+    // passo) ha detto "stanco" nell'ultima corsa: la fatica non passa in una
+    // notte.
+    if (warmupTired) {
+      punteggio = (punteggio - 8).clamp(0, 100);
+      motivi.insert(
+        0,
+        'Nel riscaldamento dell\'ultima corsa il cuore era stanco: '
+        'variabilita\' bassa e battito alto a parita\' di passo',
+      );
     }
 
     // ----------------------------------------------------------- 4. dolore
