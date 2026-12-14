@@ -137,6 +137,38 @@ void main() {
 
   group('il carico', () {
     const TrainingLoadEngine engine = TrainingLoadEngine();
+    const HeartModel cuore = HeartModel(max: 185, learnedThreshold: 160);
+
+    test('un lento al caldo costa di piu\' col battito', () {
+      // 5:45 al km, ma a battito di soglia.
+      final RunningActivity caldo =
+          corsa(id: 'h', giorniFa: 1, v: 2.9, fc: 160);
+      final double senza = engine.loadOf(caldo, zones)!;
+      final double con = engine.loadOf(caldo, zones, heart: cuore)!;
+      expect(con, greaterThan(senza * 1.5));
+      // Un'ora a soglia = 100: quaranta minuti a battito di soglia ~ 67.
+      expect(con, closeTo(66.7, 4));
+    });
+
+    test('a battito basso il passo non perde niente', () {
+      final RunningActivity lento = corsa(id: 'l', giorniFa: 1, v: 2.9, fc: 110);
+      expect(
+        engine.loadOf(lento, zones, heart: cuore),
+        closeTo(engine.loadOf(lento, zones)!, 0.01),
+        reason: 'si tiene la piu\' alta delle due intensita\'',
+      );
+    });
+
+    test('senza battito tutto come prima', () {
+      final RunningActivity muta =
+          corsa(id: 'm', giorniFa: 1, v: 2.9, battito: false);
+      expect(engine.loadOf(muta, zones, heart: cuore),
+          engine.loadOf(muta, zones));
+    });
+  });
+
+  group('la classificazione', () {
+    const SessionClassifier c = SessionClassifier();
     // Massimo scritto dall'atleta: soglia affidabile.
     const HeartModel cuore =
         HeartModel(max: 185, learnedThreshold: 160, maxMeasured: true);
