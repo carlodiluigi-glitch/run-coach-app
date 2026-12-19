@@ -116,11 +116,14 @@ class _SplashScreenState extends State<SplashScreen> {
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     RunCoachApp.appName.toUpperCase(),
+                                    // Come le prime versioni (Inter, 42,
+                                    // spaziato), un filo piu' grande e
+                                    // molto piu' sottile: il segno sopra fa
+                                    // gia' la parte forte.
                                     style: TextStyle(
-                                      fontFamily: AppText.numberFamily,
-                                      fontSize: segno * 0.25,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: segno * 0.035,
+                                      fontSize: 46,
+                                      fontWeight: FontWeight.w400,
+                                      letterSpacing: 12,
                                       height: 1,
                                       color: p.ink,
                                     ),

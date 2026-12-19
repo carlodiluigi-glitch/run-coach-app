@@ -686,3 +686,56 @@ class WarmupStore {
     );
   }
 }
+
+/// COSA DICE LA VOCE ALLA FINE DEL RISCALDAMENTO
+/// =============================================
+///
+/// Prima il perche' (il messaggio del giudice), poi la risposta secca: puoi
+/// fare la seduta, oppure no e si sceglie sullo schermo. Chi corre non deve
+/// interpretare niente: deve sentire "via libera" o "oggi la qualita' no".
+class WarmupSpeech {
+  const WarmupSpeech._();
+
+  static const String go = 'Via libera: oggi puoi fare la seduta.';
+  static const String careful =
+      'Puoi fare la seduta, ma ascolta le gambe: se la prima ripetuta e\' '
+      'dura, rallenta.';
+  static const String stop =
+      'Oggi la qualita\' no. Scegli sullo schermo: lento, oppure seduta lo '
+      'stesso.';
+  static const String learning =
+      'Misura fatta, sto ancora imparando il tuo normale: vai con la seduta '
+      'prevista.';
+
+  /// La frase completa per un giudizio.
+  static String forVerdict(WarmupVerdict v) {
+    switch (v.kind) {
+      case WarmupVerdictKind.ok:
+        return 'Riscaldamento fatto, cuore nella norma. $go';
+      case WarmupVerdictKind.attention:
+        return '${_senzaVaiPure(v.message)} $careful';
+      case WarmupVerdictKind.tired:
+        return '${v.message} $stop';
+      case WarmupVerdictKind.learning:
+        return learning;
+    }
+  }
+
+  /// La frase quando la misura non e' riuscita: si dice, e si va avanti con
+  /// la seduta, perche' una misura mancata non e' un segnale di stanchezza.
+  static String forProblem(WarmupProblem? problem) {
+    final String perche = switch (problem) {
+      WarmupProblem.noisy || WarmupProblem.noRr =>
+        'la fascia ha mandato battiti disturbati: inumidiscila e '
+            'stringila un po\'',
+      WarmupProblem.unsteady => 'il passo era troppo vario',
+      WarmupProblem.walking => 'eri troppo piano, quasi al passo',
+      WarmupProblem.tooShort || null => 'il riscaldamento era troppo corto',
+    };
+    return 'Oggi non riesco a misurare il cuore: $perche. Vai con la seduta '
+        'prevista, ascoltando le gambe.';
+  }
+
+  static String _senzaVaiPure(String m) =>
+      m.replaceAll(' Se le gambe rispondono, vai pure.', '').trim();
+}

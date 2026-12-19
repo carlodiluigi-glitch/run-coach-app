@@ -11,7 +11,9 @@ import '../providers/activity_provider.dart';
 import '../services/elevation_service.dart';
 import '../services/native_bridge.dart';
 import '../widgets/app_card.dart';
+import '../services/session_classifier.dart';
 import '../widgets/share_card.dart';
+import '../widgets/share_posters.dart';
 
 /// Guarda l'immagine della corsa, poi mandala.
 ///
@@ -38,10 +40,19 @@ class ShareScreen extends StatefulWidget {
 }
 
 class _ShareScreenState extends State<ShareScreen> {
-  final GlobalKey _cardKey = GlobalKey();
+  /// Una chiave per locandina: si cattura quella che si sta guardando.
+  final List<GlobalKey> _keys = <GlobalKey>[GlobalKey(), GlobalKey()];
   final NativeBridge _native = NativeBridge();
+  final PageController _pages = PageController(viewportFraction: 0.86);
 
   bool _working = false;
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
 
   /// Quanto piu' grande dello schermo viene generata l'immagine.
   ///
@@ -64,6 +75,21 @@ class _ShareScreenState extends State<ShareScreen> {
 
     final ElevationSummary dislivello =
         const ElevationService().of(activity.route);
+    final SessionIntensity? intensita =
+        provider.analysisOf(activity)?.intensity;
+    final bool seduta = canShowSession(activity);
+    final List<Widget> locandine = <Widget>[
+      if (seduta) PosterSeduta(activity: activity, intensity: intensita),
+      PosterTabellone(
+        activity: activity,
+        elevation: dislivello,
+        intensity: intensita,
+      ),
+    ];
+    final List<String> nomi = <String>[
+      if (seduta) 'La seduta · scorri per il tabellone',
+      seduta ? 'Il tabellone · scorri per la seduta' : 'Il tabellone',
+    ];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Condividi la corsa')),
@@ -76,22 +102,64 @@ class _ShareScreenState extends State<ShareScreen> {
             32,
           ),
           children: <Widget>[
-            Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                  border: Border.all(color: p.separator),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: RepaintBoundary(
-                  key: _cardKey,
-                  child: ShareCard(
-                    activity: activity,
-                    elevation: dislivello,
+            // LE LOCANDINE, UNA DOPO L'ALTRA
+            // ------------------------------
+            // Prima "La seduta" (se ci sono ripetute), poi il "Tabellone".
+            // Si scorre col dito; parte quella che si sta guardando.
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final double largo = c.maxWidth * 0.86 - 12;
+                final double alto =
+                    largo * PosterSize.height / PosterSize.width;
+                return SizedBox(
+                  height: alto,
+                  child: PageView.builder(
+                    controller: _pages,
+                    itemCount: locandine.length,
+                    onPageChanged: (int i) => setState(() => _page = i),
+                    itemBuilder: (BuildContext context, int i) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: RepaintBoundary(
+                            key: _keys[i],
+                            child: locandine[i],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
+                );
+              },
+            ),
+            if (locandine.length > 1) ...<Widget>[
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  for (int i = 0; i < locandine.length; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: i == _page ? 22 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: i == _page ? p.ink : p.separator,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Center(
+                child: Text(
+                  nomi[_page.clamp(0, nomi.length - 1)],
+                  style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
-            ),
+            ],
 
             const SizedBox(height: 20),
             SizedBox(
@@ -110,8 +178,9 @@ class _ShareScreenState extends State<ShareScreen> {
             const SizedBox(height: 16),
             AppCard(
               child: Text(
-                'L\'immagine viene salvata nella galleria, cartella Falcata, '
-                'e poi Android ti chiede dove mandarla.\n\n'
+                'L\'immagine e\' in formato storia (9:16): va bene per Instagram, '
+                'WhatsApp e Facebook. Viene salvata nella galleria, cartella '
+                'Falcata, e poi Android ti chiede dove mandarla.\n\n'
                 'Il disegno del percorso e\' in scala relativa: si vede la '
                 'forma del giro, non il posto in cui l\'hai fatto. Nessuna '
                 'coordinata e nessuna mappa escono da qui.',
@@ -150,7 +219,7 @@ class _ShareScreenState extends State<ShareScreen> {
   Future<Uint8List?> _capture() async {
     try {
       final RenderObject? object =
-          _cardKey.currentContext?.findRenderObject();
+          _keys[_page.clamp(0, _keys.length - 1)].currentContext?.findRenderObject();
       if (object is! RenderRepaintBoundary) return null;
       final ui.Image image = await object.toImage(pixelRatio: pixelRatio);
       final ByteData? data =

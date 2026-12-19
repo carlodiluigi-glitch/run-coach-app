@@ -959,6 +959,11 @@ class RunningProvider extends ChangeNotifier {
     );
     if (misura == null) {
       _warmProblem = _warm.lastProblem;
+      // Nelle sedute di qualita' lo si dice: chi aspetta il verdetto deve
+      // sapere che non arrivera', e che si puo' partire lo stesso.
+      if (speak) {
+        unawaited(_coach.speak(WarmupSpeech.forProblem(_warmProblem)));
+      }
       return;
     }
     final WarmupVerdict esito =
@@ -966,21 +971,13 @@ class RunningProvider extends ChangeNotifier {
     _warmVerdict = esito;
     unawaited(WarmupStore(_storage).add(misura.withVerdict(esito)));
     if (!speak) return;
-    switch (esito.kind) {
-      case WarmupVerdictKind.tired:
-        _warmChoicePending = true;
-        unawaited(_coach.speak(
-          '${esito.message} Scegli sullo schermo: lento o seduta.',
-          priority: SpeechPriority.high,
-        ));
-        break;
-      case WarmupVerdictKind.attention:
-      case WarmupVerdictKind.ok:
-        unawaited(_coach.speak(esito.message));
-        break;
-      case WarmupVerdictKind.learning:
-        break;
-    }
+    if (esito.kind == WarmupVerdictKind.tired) _warmChoicePending = true;
+    unawaited(_coach.speak(
+      WarmupSpeech.forVerdict(esito),
+      priority: esito.kind == WarmupVerdictKind.tired
+          ? SpeechPriority.high
+          : SpeechPriority.normal,
+    ));
   }
 
   /// Si accorge quando il telefono smette di mandare punti.

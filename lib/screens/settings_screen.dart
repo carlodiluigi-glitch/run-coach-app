@@ -10,38 +10,266 @@ import '../providers/settings_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
 
-/// Voce di scelta singola.
+/// IMPOSTAZIONI A COLPO D'OCCHIO
+/// ==============================
 ///
-/// Sostituisce `RadioListTile` con un semplice `ListTile`: stesso
-/// comportamento, ma senza dipendere da API di Flutter soggette a
-/// deprecazione.
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({
-    required this.selected,
+/// Ogni voce ha il suo riquadro colorato con l'icona, come le impostazioni
+/// del telefono: si trova l'occhio prima di leggere. Le scelte a piu' voci
+/// (tema, unita', carattere del coach) sono pillole su una riga, non elenchi
+/// di cerchietti. In cima un riassunto scuro dice subito com'e' messa l'app:
+/// voce, fascia, registrazione a schermo spento.
+
+/// Una scelta fra poche voci, come pillole.
+class _Pillole<T> extends StatelessWidget {
+  const _Pillole({
+    required this.icon,
+    required this.color,
     required this.title,
-    required this.onTap,
-    this.subtitle,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onSelected,
+    this.descriptionOf,
     this.enabled = true,
   });
 
-  final bool selected;
+  final IconData icon;
+  final Color color;
   final String title;
-  final String? subtitle;
-  final VoidCallback onTap;
+  final List<T> values;
+  final T selected;
+  final String Function(T) labelOf;
+  final String Function(T)? descriptionOf;
+  final ValueChanged<T> onSelected;
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      enabled: enabled,
-      onTap: enabled ? onTap : null,
-      leading: Icon(
-        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-        color: enabled && selected ? scheme.primary : scheme.onSurfaceVariant,
+    final AppPalette p = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              IconSquare(icon: icon, color: color),
+              const SizedBox(width: 12),
+              Text(title, style: AppText.row.copyWith(color: p.ink)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              for (final T v in values)
+                _Pillola(
+                  label: labelOf(v),
+                  selected: v == selected,
+                  onTap: enabled ? () => onSelected(v) : null,
+                ),
+            ],
+          ),
+          if (descriptionOf != null) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              descriptionOf!(selected),
+              style: AppText.caption.copyWith(color: p.inkFaint),
+            ),
+          ],
+        ],
       ),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle!),
+    );
+  }
+}
+
+class _Pillola extends StatelessWidget {
+  const _Pillola({required this.label, required this.selected, this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final bool spento = onTap == null;
+    return Opacity(
+      opacity: spento ? 0.45 : 1,
+      child: Material(
+        color: selected ? p.accent : p.background,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: selected ? p.accent : p.separator,
+              ),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? p.onAccent : p.ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Un interruttore con il suo riquadro colorato.
+class _Interruttore extends StatelessWidget {
+  const _Interruttore({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppListRow(
+      leading: IconSquare(icon: icon, color: color),
+      title: title,
+      subtitle: subtitle,
+      showChevron: false,
+      onTap: () => onChanged(!value),
+      trailing: Switch(value: value, onChanged: onChanged),
+    );
+  }
+}
+
+/// Un cursore: il nome a sinistra, il valore scritto grande a destra.
+class _Cursore extends StatelessWidget {
+  const _Cursore({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.valueText,
+    required this.slider,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String valueText;
+  final Widget slider;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 14, 4),
+      child: Column(
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              IconSquare(icon: icon, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(title, style: AppText.row.copyWith(color: p.ink)),
+              ),
+              Text(valueText, style: AppText.number(19, color: p.ink)),
+            ],
+          ),
+          slider,
+        ],
+      ),
+    );
+  }
+}
+
+/// Il riassunto in cima: tre caselle, verde se e' a posto.
+class _Riassunto extends StatelessWidget {
+  const _Riassunto({required this.items});
+
+  final List<(IconData, String, String, bool)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E0F11),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (int i = 0; i < items.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1A1C20),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(items[i].$1,
+                            size: 18,
+                            color: items[i].$4 ? p.green : p.orange),
+                        const Spacer(),
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: items[i].$4 ? p.green : p.orange,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      items[i].$2.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: Color(0xFF8B9096),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      items[i].$3,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFF2F3F5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -71,306 +299,309 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  Future<void> _editName(SettingsProvider provider) async {
+    _nameController.text = provider.settings.userName;
+    final String? nome = await showDialog<String>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: const Text('Il tuo nome'),
+        content: TextField(
+          controller: _nameController,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            helperText: 'Compare nella schermata iniziale',
+          ),
+          onSubmitted: (String v) => Navigator.of(ctx).pop(v),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Annulla'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(_nameController.text),
+            child: const Text('Salva'),
+          ),
+        ],
+      ),
+    );
+    if (nome == null) return;
+    await provider.setUserName(nome.trim());
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Nome salvato.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final SettingsProvider provider = context.watch<SettingsProvider>();
     final UserSettings settings = provider.settings;
+    final HeartStrapProvider fascia = context.watch<HeartStrapProvider>();
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppPalette p = AppPalette.of(context);
+    final bool voce = settings.audioCoachEnabled;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Impostazioni')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: <Widget>[
-            // ------------------------------------------------------ utente
-            const SectionTitle('Utente'),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  TextField(
-                    controller: _nameController,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Il tuo nome',
-                      helperText: 'Verra mostrato nella schermata iniziale',
-                      border: OutlineInputBorder(),
-                    ),
-                    onSubmitted: (String value) =>
-                        provider.setUserName(value.trim()),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton.tonal(
-                    onPressed: () async {
-                      await provider.setUserName(_nameController.text.trim());
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Nome salvato.')),
-                      );
-                    },
-                    child: const Text('SALVA NOME'),
-                  ),
-                ],
-              ),
+            // ----------------------------------------------------- riassunto
+            _Riassunto(
+              items: <(IconData, String, String, bool)>[
+                (
+                  Icons.record_voice_over_rounded,
+                  'Voce',
+                  voce ? 'Attiva' : 'Spenta',
+                  voce,
+                ),
+                (
+                  Icons.favorite_rounded,
+                  'Fascia',
+                  fascia.hasStrap ? 'Scelta' : 'Nessuna',
+                  fascia.hasStrap,
+                ),
+                (
+                  Icons.screen_lock_portrait_rounded,
+                  'In tasca',
+                  settings.backgroundTrackingEnabled ? 'Registra' : 'Si ferma',
+                  settings.backgroundTrackingEnabled,
+                ),
+              ],
             ),
 
-            const SizedBox(height: 20),
-            const SectionTitle('Aspetto'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Column(
-                children: <Widget>[
-                  for (final ThemeChoice scelta in ThemeChoice.values)
-                    _OptionTile(
-                      selected: settings.theme == scelta,
-                      title: scelta.label,
-                      subtitle: scelta.description,
-                      onTap: () => provider.setTheme(scelta),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 4, top: 8),
-              child: Text(
-                'La schermata di corsa resta nera in ogni caso: il bianco su '
-                'nero e\' quello che si legge meglio al sole, e sugli schermi '
-                'OLED il nero pieno non consuma batteria.',
-                style: AppText.caption.copyWith(color: p.inkFaint),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-            const SectionTitle('Unita di misura'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Column(
-                children: <Widget>[
-                  _OptionTile(
-                    selected: settings.units == UnitSystem.metric,
-                    title: 'Chilometri',
-                    subtitle: 'Distanze in km, passo in min/km.',
-                    onTap: () => provider.setUnits(UnitSystem.metric),
-                  ),
-                  _OptionTile(
-                    selected: settings.units == UnitSystem.imperial,
-                    title: 'Miglia',
-                    subtitle: 'Distanze in mi, passo in min/mi. Le ripetute '
-                        'restano in metri: in pista sono metriche ovunque.',
-                    onTap: () => provider.setUnits(UnitSystem.imperial),
-                  ),
-                ],
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
-              child: Text(
-                'Le corse gia\' salvate non vengono toccate: dentro l\'app '
-                'resta tutto in metri, cambia solo come viene scritto.',
-                style: TextStyle(fontSize: 12),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-            const SectionTitle('Coach vocale'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Column(
-                children: <Widget>[
-                  SwitchListTile(
-                    value: settings.audioCoachEnabled,
-                    onChanged: provider.setAudioCoachEnabled,
-                    title: const Text('Audio coach'),
-                    subtitle: const Text('Annunci vocali durante la corsa'),
-                  ),
-                  ListTile(
-                    title: const Text('Volume'),
-                    subtitle: Slider(
-                      value: settings.coachVolume,
-                      min: 0.1,
-                      max: 1.0,
-                      divisions: 9,
-                      label: '${(settings.coachVolume * 100).round()}%',
-                      onChanged: settings.audioCoachEnabled
-                          ? provider.setCoachVolume
-                          : null,
-                    ),
-                  ),
-                  ListTile(
-                    title: const Text('Velocita della voce'),
-                    subtitle: Slider(
-                      value: settings.speechRate,
-                      min: 0.2,
-                      max: 1.0,
-                      divisions: 8,
-                      label: settings.speechRate.toStringAsFixed(1),
-                      onChanged: settings.audioCoachEnabled
-                          ? provider.setSpeechRate
-                          : null,
-                    ),
-                  ),
-                  const Divider(),
-                  for (final CoachPersonality personality
-                      in CoachPersonality.values)
-                    _OptionTile(
-                      selected: settings.coachPersonality == personality,
-                      enabled: settings.audioCoachEnabled,
-                      title: personality.label,
-                      subtitle: personality.description,
-                      onTap: () => provider.setCoachPersonality(personality),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: OutlinedButton.icon(
-                      onPressed: settings.audioCoachEnabled
-                          ? provider.testVoice
-                          : null,
-                      icon: const Icon(Icons.volume_up),
-                      label: const Text('Prova la voce'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
+            // ---------------------------------------------------------- tu
+            const SectionTitle('Tu e l\'aspetto'),
             InsetList(
               children: <Widget>[
                 AppListRow(
+                  leading: IconSquare(icon: Icons.person_rounded, color: p.blue),
+                  title: 'Il tuo nome',
+                  subtitle: settings.hasUserName
+                      ? null
+                      : 'Per salutarti quando apri l\'app',
+                  value: settings.hasUserName ? settings.userName : null,
+                  onTap: () => _editName(provider),
+                ),
+                _Pillole<ThemeChoice>(
+                  icon: Icons.contrast_rounded,
+                  color: const Color(0xFF6E5BD8),
+                  title: 'Tema',
+                  values: ThemeChoice.values,
+                  selected: settings.theme,
+                  labelOf: (ThemeChoice t) => t.label,
+                  descriptionOf: (ThemeChoice t) =>
+                      '${t.description} La schermata di corsa resta nera '
+                      'sempre: al sole si legge meglio.',
+                  onSelected: provider.setTheme,
+                ),
+                _Pillole<UnitSystem>(
+                  icon: Icons.straighten_rounded,
+                  color: const Color(0xFF2BB3A3),
+                  title: 'Unita\' di misura',
+                  values: UnitSystem.values,
+                  selected: settings.units,
+                  labelOf: (UnitSystem u) =>
+                      u == UnitSystem.metric ? 'Chilometri' : 'Miglia',
+                  descriptionOf: (UnitSystem u) => u == UnitSystem.metric
+                      ? 'Distanze in km, passo in min/km.'
+                      : 'Distanze in mi, passo in min/mi. Le ripetute '
+                          'restano in metri.',
+                  onSelected: provider.setUnits,
+                ),
+              ],
+            ),
+
+            // ------------------------------------------------- coach vocale
+            const SectionTitle('Coach vocale'),
+            InsetList(
+              children: <Widget>[
+                _Interruttore(
+                  icon: Icons.record_voice_over_rounded,
+                  color: p.orange,
+                  title: 'Voce in corsa',
+                  subtitle: 'Ti parla a ogni chilometro e nelle ripetute',
+                  value: voce,
+                  onChanged: provider.setAudioCoachEnabled,
+                ),
+                _Cursore(
+                  icon: Icons.volume_up_rounded,
+                  color: p.orange,
+                  title: 'Volume',
+                  valueText: '${(settings.coachVolume * 100).round()}%',
+                  slider: Slider(
+                    value: settings.coachVolume,
+                    min: 0.1,
+                    max: 1.0,
+                    divisions: 9,
+                    onChanged: voce ? provider.setCoachVolume : null,
+                  ),
+                ),
+                _Cursore(
+                  icon: Icons.speed_rounded,
+                  color: p.orange,
+                  title: 'Velocita\' della voce',
+                  valueText: settings.speechRate.toStringAsFixed(1),
+                  slider: Slider(
+                    value: settings.speechRate,
+                    min: 0.2,
+                    max: 1.0,
+                    divisions: 8,
+                    onChanged: voce ? provider.setSpeechRate : null,
+                  ),
+                ),
+                _Pillole<CoachPersonality>(
+                  icon: Icons.emoji_people_rounded,
+                  color: p.orange,
+                  title: 'Carattere',
+                  values: CoachPersonality.values,
+                  selected: settings.coachPersonality,
+                  labelOf: (CoachPersonality c) => c.label,
+                  descriptionOf: (CoachPersonality c) => c.description,
+                  enabled: voce,
+                  onSelected: provider.setCoachPersonality,
+                ),
+                AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.play_arrow_rounded,
+                    color: p.green,
+                  ),
+                  title: 'Prova la voce',
+                  showChevron: false,
+                  onTap: voce ? provider.testVoice : null,
+                ),
+                AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.tune_rounded,
+                    color: p.orange,
+                  ),
                   title: 'La voce',
-                  subtitle: 'Quale voce usa fra quelle del telefono, quanto '
-                      'deve dire a ogni chilometro, e come averne una meno '
-                      'robotica.',
+                  subtitle: 'Quale voce, quanto dice a ogni km',
                   onTap: () => Navigator.of(context).pushNamed(AppRoutes.voce),
                 ),
               ],
             ),
 
-            const SizedBox(height: 20),
-            const SectionTitle('Lap'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Column(
-                children: <Widget>[
-                  SwitchListTile(
-                    value: settings.autoLapEnabled,
-                    onChanged: provider.setAutoLapEnabled,
-                    title: const Text('Lap automatico'),
-                    subtitle: const Text(
-                        'Chiude un giro automaticamente alla distanza scelta'),
+            // ------------------------------------------------ in corsa
+            const SectionTitle('In corsa'),
+            InsetList(
+              children: <Widget>[
+                _Interruttore(
+                  icon: Icons.flag_rounded,
+                  color: p.blue,
+                  title: 'Lap automatico',
+                  subtitle: 'Chiude un giro alla distanza scelta',
+                  value: settings.autoLapEnabled,
+                  onChanged: provider.setAutoLapEnabled,
+                ),
+                _Pillole<double>(
+                  icon: Icons.linear_scale_rounded,
+                  color: p.blue,
+                  title: 'Distanza del lap',
+                  values: const <double>[500, 1000, 2000],
+                  selected: settings.autoLapDistanceMeters,
+                  labelOf: (double m) => m >= 1000
+                      ? '${(m / 1000).toStringAsFixed(0)} km'
+                      : '${m.round()} m',
+                  enabled: settings.autoLapEnabled,
+                  onSelected: provider.setAutoLapDistance,
+                ),
+                _Interruttore(
+                  icon: Icons.notifications_active_rounded,
+                  color: p.red,
+                  title: 'Avvisi di ritmo',
+                  subtitle: 'Se sei fuori dal passo della fase',
+                  value: settings.paceAlertsEnabled,
+                  onChanged: provider.setPaceAlertsEnabled,
+                ),
+                _Cursore(
+                  icon: Icons.timer_rounded,
+                  color: p.red,
+                  title: 'Pausa fra due avvisi',
+                  valueText: '${settings.paceAlertCooldownSeconds} s',
+                  slider: Slider(
+                    value: settings.paceAlertCooldownSeconds.toDouble(),
+                    min: 15,
+                    max: 60,
+                    divisions: 9,
+                    onChanged: settings.paceAlertsEnabled
+                        ? (double value) =>
+                            provider.setPaceAlertCooldown(value.round())
+                        : null,
                   ),
-                  ListTile(
-                    title: const Text('Distanza lap'),
-                    subtitle: Text(
-                        '${(settings.autoLapDistanceMeters / 1000).toStringAsFixed(1)} km'),
-                    trailing: Wrap(
-                      spacing: 6,
-                      children: <Widget>[
-                        for (final double meters in <double>[500, 1000, 2000])
-                          ChoiceChip(
-                            label: Text(meters >= 1000
-                                ? '${(meters / 1000).toStringAsFixed(0)} km'
-                                : '${meters.round()} m'),
-                            selected:
-                                settings.autoLapDistanceMeters == meters,
-                            onSelected: settings.autoLapEnabled
-                                ? (_) => provider.setAutoLapDistance(meters)
-                                : null,
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
 
-            const SizedBox(height: 20),
-            const SectionTitle('Avvisi di ritmo'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Column(
-                children: <Widget>[
-                  SwitchListTile(
-                    value: settings.paceAlertsEnabled,
-                    onChanged: provider.setPaceAlertsEnabled,
-                    title: const Text('Avvisi di ritmo'),
-                    subtitle: const Text(
-                        'Avvisa quando sei fuori dal passo target della fase'),
-                  ),
-                  ListTile(
-                    title: const Text('Intervallo minimo fra due avvisi'),
-                    subtitle: Slider(
-                      value: settings.paceAlertCooldownSeconds.toDouble(),
-                      min: 15,
-                      max: 60,
-                      divisions: 9,
-                      label: '${settings.paceAlertCooldownSeconds} s',
-                      onChanged: settings.paceAlertsEnabled
-                          ? (double value) =>
-                              provider.setPaceAlertCooldown(value.round())
-                          : null,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
+            // ---------------------------------------------------- sensori
             const SectionTitle('Sensori'),
             InsetList(
               children: <Widget>[
                 AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.favorite_rounded,
+                    color: p.red,
+                  ),
                   title: 'Fascia cardio',
-                  subtitle: context.watch<HeartStrapProvider>().hasStrap
-                      ? 'Scelta: '
-                          '${context.watch<HeartStrapProvider>().strapName}. '
-                          'Si collega da sola quando apri la corsa.'
-                      : 'Collega la fascia al petto (Polar, Garmin, Decathlon '
-                          '...) per vedere e sentire il battito in corsa.',
+                  subtitle: fascia.hasStrap
+                      ? '${fascia.strapName} · si collega da sola'
+                      : 'Polar, Garmin, Coospo, Decathlon...',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.fascia),
                 ),
               ],
             ),
 
-            const SizedBox(height: 20),
+            // ------------------------------------------------- i tuoi dati
             const SectionTitle('I tuoi dati'),
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Importa ed esporta le corse',
-                  subtitle: 'Porta dentro lo storico da Garmin, Strava e '
-                      'altri (GPX, TCX, FIT, anche tanti file o uno zip '
-                      'insieme), oppure porta fuori tutte le corse in GPX.',
+                  leading: IconSquare(
+                    icon: Icons.swap_vert_rounded,
+                    color: p.blue,
+                  ),
+                  title: 'Importa ed esporta',
+                  subtitle: 'Da Garmin, Strava e altri · GPX, TCX, FIT, zip',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.importa),
                 ),
                 AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.save_rounded,
+                    color: p.green,
+                  ),
+                  title: 'Copia di sicurezza',
+                  subtitle: 'Le corse stanno solo in questo telefono',
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.backup),
+                ),
+                AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.forum_rounded,
+                    color: const Color(0xFF6E5BD8),
+                  ),
                   title: 'Parla col coach',
-                  subtitle: 'Copia le ultime due settimane in un testo da '
-                      'incollare in una chat con un\'AI, per discutere la '
-                      'settimana dopo.',
+                  subtitle: 'Le ultime due settimane, da incollare in una chat',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.coach),
                 ),
                 AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.menu_book_rounded,
+                    color: p.orange,
+                  ),
                   title: 'Rivedi la guida',
-                  subtitle: 'Le vignette del primo avvio. Anche i fumetti '
-                      'sulle schermate tornano a comparire, una volta.',
+                  subtitle: 'Le vignette del primo avvio',
                   onTap: () async {
                     await context.read<SettingsProvider>().resetTips();
                     if (!context.mounted) return;
                     Navigator.of(context)
                         .pushNamed(AppRoutes.guide, arguments: true);
                   },
-                ),
-                AppListRow(
-                  title: 'Copia di sicurezza',
-                  subtitle: 'Le corse stanno solo in questo telefono. Se lo '
-                      'cambi o lo perdi, senza una copia spariscono.',
-                  onTap: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.backup),
                 ),
               ],
             ),
@@ -379,86 +610,77 @@ class _SettingsScreenState extends State<SettingsScreen> {
             //
             // Il codice c'e' ancora (map_tile_service.dart, route_map.dart) ma
             // non lo raggiunge piu' nessuno, e il permesso internet non e' piu'
-            // dichiarato. Il motivo non e' tecnico: i server di OpenStreetMap
-            // vietano l'uso da parte di un'app distribuita, e qualunque altro
-            // fornitore e' un costo che torna ogni mese contro un'app che si
-            // paga una volta sola.
-            //
-            // Toglierla cambia anche una cosa che si vede: Falcata adesso non
-            // parla con nessuno, e nel modulo di Google sui dati la risposta e'
-            // "niente", senza spiegazioni. Si riaccende il giorno in cui ci
-            // sara' un fornitore deciso.
+            // dichiarato. Il motivo: i server di OpenStreetMap vietano l'uso da
+            // parte di un'app distribuita. Si riaccende con un fornitore che
+            // lo permette.
 
-            const SizedBox(height: 20),
-            const SectionTitle('Falcata completa'),
-            InsetList(
-              children: <Widget>[
-                AppListRow(
-                  title: 'Cosa e\' gratis e cosa si paga',
-                  subtitle: 'Registrare, allenamenti, record e percorso sono '
-                      'gratis per sempre. Il piano, i passi e il carico si '
-                      'pagano una volta sola.',
-                  onTap: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.unlock),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
+            // ------------------------------------------------ registrazione
             const SectionTitle('Registrazione'),
             InsetList(
               children: <Widget>[
+                _Interruttore(
+                  icon: Icons.screen_lock_portrait_rounded,
+                  color: p.green,
+                  title: 'Registra a schermo spento',
+                  subtitle: 'Con il telefono in tasca. C\'e\' una notifica.',
+                  value: settings.backgroundTrackingEnabled,
+                  onChanged: provider.setBackgroundTracking,
+                ),
+                _Interruttore(
+                  icon: Icons.light_mode_rounded,
+                  color: p.blue,
+                  title: 'Schermo sempre acceso',
+                  subtitle: 'Solo mentre registri',
+                  value: settings.keepScreenOn,
+                  onChanged: provider.setKeepScreenOn,
+                ),
                 AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.battery_alert_rounded,
+                    color: p.orange,
+                  ),
                   title: 'Corse che si interrompono',
-                  subtitle: 'Se una corsa si ferma a meta\', quasi mai e\' il '
-                      'GPS: e\' il telefono che chiude l\'app per '
-                      'risparmiare batteria. Qui c\'e\' come impedirlo.',
+                  subtitle: 'Come impedire al telefono di chiudere l\'app',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.battery),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Column(
-                children: <Widget>[
-                  SwitchListTile(
-                    value: settings.backgroundTrackingEnabled,
-                    onChanged: provider.setBackgroundTracking,
-                    title: const Text('Registra in background'),
-                    subtitle: const Text(
-                        'La corsa continua con lo schermo spento e il telefono in tasca. '
-                        'Durante la registrazione compare una notifica permanente.'),
-                  ),
-                  SwitchListTile(
-                    value: settings.keepScreenOn,
-                    onChanged: provider.setKeepScreenOn,
-                    title: const Text('Mantieni lo schermo acceso'),
-                    subtitle: const Text(
-                        'Attivo solo durante la registrazione della corsa'),
-                  ),
-                  if (!settings.backgroundTrackingEnabled)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Icon(Icons.warning_amber_outlined,
-                              size: 18, color: scheme.error),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Con la registrazione in background disattivata, uscendo '
-                              'dall\'app o spegnendo lo schermo la corsa si interrompe.',
-                              style: TextStyle(fontSize: 13, color: scheme.error),
-                            ),
-                          ),
-                        ],
+            if (!settings.backgroundTrackingEnabled)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(Icons.warning_amber_rounded,
+                        size: 18, color: p.red),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Spenta: se esci dall\'app o spegni lo schermo, la '
+                        'corsa si interrompe.',
+                        style: AppText.caption.copyWith(color: p.red),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
+
+            // ---------------------------------------------- falcata completa
+            const SectionTitle('Falcata completa'),
+            InsetList(
+              children: <Widget>[
+                AppListRow(
+                  leading: IconSquare(
+                    icon: Icons.workspace_premium_rounded,
+                    color: p.accent,
+                  ),
+                  title: 'Cosa e\' gratis e cosa si paga',
+                  subtitle: 'Il piano, i passi e il carico: una volta sola',
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.unlock),
+                ),
+              ],
             ),
 
             if (provider.errorMessage != null) ...<Widget>[
@@ -472,20 +694,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
             Center(
               child: Column(
                 children: <Widget>[
                   Text(
-                    '${RunCoachApp.appName} - versione ${RunCoachApp.version}',
-                    style:
-                        TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+                    '${RunCoachApp.appName} · versione ${RunCoachApp.version}',
+                    style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     RunCoachApp.credit,
-                    style:
-                        TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+                    style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                 ],
               ),

@@ -120,6 +120,21 @@
         android:name="android.hardware.bluetooth_le"
         android:required="false" />
 
+    <!-- I permessi BLUETOOTH fanno pensare a Google Play che il Bluetooth
+         "classico" sia obbligatorio, e lo stesso fanno i permessi di
+         posizione col GPS: qualche telefono e tablet sparivano dalla lista
+         dei compatibili (Play ne segnalava 9). Detto chiaro: non servono
+         per installare. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.network"
+        android:required="false" />
+
     <application
         android:label="Falcata"
         android:name="${applicationName}"

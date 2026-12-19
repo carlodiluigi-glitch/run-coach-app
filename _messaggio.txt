@@ -1,29 +1,11 @@
-2.18.1 - Un lento e' un lento: il battito non lo fa piu' diventare "impegnativo"
-==============================================================================
+2.19.0 - Locandine per i social, voce chiara dopo il riscaldamento, nuove Impostazioni
 
-Il caso: lento a 5:44, 128 battiti, fatica percepita 3 ("parlo e canto"),
-segnato "impegnativo". Il giorno prima 3 x 1600 molto affaticato, battito
-146-149.
-
-PERCHE' SUCCEDEVA
-  - Massimo solo stimato dall'eta' (174) e soglia cardiaca imparata 143.
-    128 e' il 90% di 143: per la regola, "ritmo medio".
-  - La soglia era bassa perche' (1) nelle ripetute i primi minuti, quando il
-    cuore sta ancora salendo, contavano come se fosse gia' arrivato; (2) da
-    stanchi il cuore nelle ripetute non sale, e la seduta del giorno prima
-    insegnava un battito "da soglia" troppo basso.
-
-COSA CAMBIA
-  - La soglia si impara solo dai tratti allo stesso ritmo da almeno 2 minuti.
-  - Una seduta recente puo' alzare la soglia, non abbassarla: si tiene la
-    piu' alta fra "con" e "senza" gli ultimi tre giorni.
-  - Col massimo solo stimato la soglia non scende sotto l'85% del massimo.
-  - Il battito alza il giudizio di una corsa solo se la soglia e' affidabile
-    (massimo scritto da te, o almeno un'ora di corsa regolare con la fascia),
-    di UN livello solo (salvo fatica segnata 7 o piu'), e mai se hai segnato
-    fatica fino a 4 su un passo da lento: conta quello che hai sentito.
-    Negli altri casi resta solo una nota.
-  - Battito piu' basso del solito nelle RIPETUTE = stanchezza (la prontezza
-    scende), non freschezza. Nei lenti resta un buon segno.
-  - Le corse gia' salvate si ricalcolano da sole: il lento di oggi torna
-    "facile".
+- Condividi: due locandine in formato storia 9:16, si scorrono col dito.
+  "La seduta" (blocchi, tempo di ogni ripetuta, commento) e "Il tabellone"
+  (percorso in lime, km giganti, passo, tempo, battito).
+- Riscaldamento: la voce dice chiaro "via libera", "puoi, ma ascolta le
+  gambe" o "oggi la qualita' no: lento o seduta". Lo dice anche quando sta
+  ancora imparando e quando la misura non riesce.
+- Impostazioni rifatte: riassunto in cima, icone colorate, scelte a pillole.
+- Apertura: scritta FALCATA piu' sottile, come nelle prime versioni.
+- Manifest: Bluetooth e posizione non obbligatori per installare.
