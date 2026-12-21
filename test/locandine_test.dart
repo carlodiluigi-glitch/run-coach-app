@@ -124,5 +124,21 @@ void main() {
       expect(s, contains('seduta prevista'));
       expect(WarmupSpeech.forProblem(null), contains('troppo corto'));
     });
+
+    test('nel lento dice come stai, senza parlare di seduta', () {
+      for (final WarmupVerdictKind k in WarmupVerdictKind.values) {
+        final String s = WarmupSpeech.forVerdictEasy(WarmupVerdict(
+          kind: k,
+          message: 'Battito un po\' più alto del solito. Se le gambe '
+              'rispondono, vai pure.',
+        ));
+        expect(s, startsWith('Controllo della forma'));
+        expect(s, isNot(contains('seduta')));
+        expect(s, isNot(contains('vai pure')));
+      }
+      expect(WarmupSpeech.forProblemEasy(WarmupProblem.noisy),
+          contains('fascia'));
+      expect(WarmupSpeech.forProblemEasy(null), isNot(contains('seduta')));
+    });
   });
 }

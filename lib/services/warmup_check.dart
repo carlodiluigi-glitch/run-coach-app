@@ -60,8 +60,9 @@ class WarmupRules {
   /// Oltre questo la misura si chiude comunque.
   static const int maxEndSecond = 660;
 
-  /// Nelle corse senza qualita' la misura si fa a questo secondo, in
-  /// silenzio: serve a imparare il tuo normale.
+  /// Nelle corse senza qualita' la misura si fa a questo secondo. Dalla
+  /// 2.22.2 la voce dice com'e' andata anche nel lento: sapere come stai
+  /// serve anche quando oggi non c'e' niente da decidere.
   static const int quietCheckSecond = 600;
 
   /// Battiti minimi nella finestra.
@@ -734,6 +735,38 @@ class WarmupSpeech {
     };
     return 'Oggi non riesco a misurare il cuore: $perche. Vai con la seduta '
         'prevista, ascoltando le gambe.';
+  }
+
+  /// La frase per una corsa facile: niente seduta da fare o da saltare,
+  /// solo come stai oggi, e cosa vuol dire per il lento.
+  static String forVerdictEasy(WarmupVerdict v) {
+    switch (v.kind) {
+      case WarmupVerdictKind.ok:
+        return 'Controllo della forma: cuore nella norma. Oggi stai bene.';
+      case WarmupVerdictKind.attention:
+        return 'Controllo della forma: ${_senzaVaiPure(v.message)} '
+            'Tieni il lento davvero facile.';
+      case WarmupVerdictKind.tired:
+        // Il consiglio "per la qualita' non e' giornata" qui non serve: e'
+        // gia' un lento.
+        return 'Controllo della forma: ${v.message.split(' Per la ').first} '
+            'Oggi resta tranquillo: se ti senti pesante, accorcia.';
+      case WarmupVerdictKind.learning:
+        return 'Controllo della forma fatto: sto ancora imparando il tuo '
+            'normale.';
+    }
+  }
+
+  /// La misura non riuscita, in una corsa facile.
+  static String forProblemEasy(WarmupProblem? problem) {
+    final String perche = switch (problem) {
+      WarmupProblem.noisy || WarmupProblem.noRr =>
+        'la fascia ha mandato battiti disturbati',
+      WarmupProblem.unsteady => 'il passo era troppo vario',
+      WarmupProblem.walking => 'eri troppo piano, quasi al passo',
+      WarmupProblem.tooShort || null => 'i primi minuti erano troppo corti',
+    };
+    return 'Oggi non riesco a controllare la forma: $perche.';
   }
 
   static String _senzaVaiPure(String m) =>

@@ -978,11 +978,17 @@ class RunningProvider extends ChangeNotifier {
     _warmDone = true;
     _runWarmupCheck(
       to: t < WarmupRules.maxEndSecond ? t : WarmupRules.maxEndSecond,
-      speak: qualita,
+      // Anche nel lento la voce dice come stai: lo ha chiesto chi corre.
+      speak: true,
+      facile: !qualita,
     );
   }
 
-  void _runWarmupCheck({required int to, required bool speak}) {
+  void _runWarmupCheck({
+    required int to,
+    required bool speak,
+    bool facile = false,
+  }) {
     final WarmupReading? misura = _warm.evaluate(
       runStart: _startTime ?? DateTime.now(),
       to: to,
@@ -992,7 +998,9 @@ class RunningProvider extends ChangeNotifier {
       // Nelle sedute di qualita' lo si dice: chi aspetta il verdetto deve
       // sapere che non arrivera', e che si puo' partire lo stesso.
       if (speak) {
-        unawaited(_coach.speak(WarmupSpeech.forProblem(_warmProblem)));
+        unawaited(_coach.speak(facile
+            ? WarmupSpeech.forProblemEasy(_warmProblem)
+            : WarmupSpeech.forProblem(_warmProblem)));
       }
       return;
     }
@@ -1001,9 +1009,12 @@ class RunningProvider extends ChangeNotifier {
     _warmVerdict = esito;
     unawaited(WarmupStore(_storage).add(misura.withVerdict(esito)));
     if (!speak) return;
-    if (esito.kind == WarmupVerdictKind.tired) _warmChoicePending = true;
+    // La scelta "lento o seduta" ha senso solo se oggi c'e' una seduta.
+    if (esito.kind == WarmupVerdictKind.tired && !facile) {
+      _warmChoicePending = true;
+    }
     unawaited(_coach.speak(
-      WarmupSpeech.forVerdict(esito),
+      facile ? WarmupSpeech.forVerdictEasy(esito) : WarmupSpeech.forVerdict(esito),
       priority: esito.kind == WarmupVerdictKind.tired
           ? SpeechPriority.high
           : SpeechPriority.normal,

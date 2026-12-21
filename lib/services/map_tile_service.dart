@@ -45,8 +45,25 @@ import '../models/running_activity.dart';
 class MapTileService {
   const MapTileService();
 
-  /// La chiave TomTom, messa dalla compilazione. Vuota = niente mappa.
-  static const String apiKey = String.fromEnvironment('TOMTOM_KEY');
+  /// La chiave TomTom cosi' come arriva dalla compilazione.
+  static const String _chiaveGrezza = String.fromEnvironment('TOMTOM_KEY');
+
+  /// La chiave TomTom, senza spazi, "a capo" o virgolette finite per sbaglio
+  /// nel segreto di GitHub: a occhio non si vedono, e TomTom rifiuta la
+  /// chiave intera. Vuota = niente mappa.
+  static final String apiKey = pulisciChiave(_chiaveGrezza);
+
+  /// Toglie dalla chiave tutto quello che non e' lettera o cifra.
+  static String pulisciChiave(String grezza) =>
+      grezza.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+
+  /// La chiave mostrata a meta': inizio, fine e lunghezza. Basta per
+  /// confrontarla con quella giusta senza scriverla intera sullo schermo.
+  static String chiaveInBreve(String chiave) {
+    if (chiave.length < 9) return '${chiave.length} caratteri';
+    return '${chiave.substring(0, 4)}…${chiave.substring(chiave.length - 4)} '
+        '(${chiave.length} caratteri)';
+  }
 
   /// `true` se questa build sa scaricare la mappa.
   static bool get disponibile => apiKey.isNotEmpty;
@@ -80,7 +97,8 @@ class MapTileService {
       return 'Funziona: TomTom ha mandato la mappa '
           '(${(dati.length / 1024).toStringAsFixed(0)} KB).';
     }
-    return 'Non funziona: ${ultimoProblema ?? 'motivo sconosciuto'}.';
+    return 'Non funziona: ${ultimoProblema ?? 'motivo sconosciuto'}. '
+        'Chiave nell\'app: ${chiaveInBreve(apiKey)}.';
   }
 
   static const String userAgent = 'Falcata (app di corsa)';

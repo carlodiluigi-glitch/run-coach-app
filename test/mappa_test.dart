@@ -275,6 +275,13 @@ void main() {
       expect(await service.prova(), contains('non ha la chiave'));
     });
 
+    test('la chiave si ripulisce da spazi, a capo e virgolette', () {
+      expect(MapTileService.pulisciChiave(' ab12CD\n'), 'ab12CD');
+      expect(MapTileService.pulisciChiave('"ab12"\r\n'), 'ab12');
+      expect(MapTileService.chiaveInBreve('82Elxxxxxxxxa3X3'),
+          '82El…a3X3 (16 caratteri)');
+    });
+
     test('c\'è un\'attribuzione, e non è vuota', () {
       // Non e' una decorazione: e' una condizione d'uso dei dati.
       expect(MapTileService.attribution.trim().isNotEmpty, isTrue);
