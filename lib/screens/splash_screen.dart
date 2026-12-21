@@ -57,13 +57,18 @@ class _SplashScreenState extends State<SplashScreen> {
     _leaving = true;
     _timer?.cancel();
     final SettingsProvider settings = context.read<SettingsProvider>();
-    Navigator.of(context).pushReplacementNamed(
-      // Chi aggiorna da una versione senza guida la vede una volta sola, con
-      // i suoi dati gia' scritti dentro.
-      settings.settings.welcomeDone && settings.settings.guideDone
-          ? AppRoutes.home
-          : AppRoutes.guide,
-    );
+    // Chi apre Falcata per la prima volta fa il primo avvio: sei tocchi dal
+    // nome al piano. Chi aggiorna da una versione senza guida la vede una
+    // volta sola, con i suoi dati gia' scritti dentro.
+    final String dove;
+    if (!settings.settings.welcomeDone) {
+      dove = AppRoutes.primoAvvio;
+    } else if (!settings.settings.guideDone) {
+      dove = AppRoutes.guide;
+    } else {
+      dove = AppRoutes.home;
+    }
+    Navigator.of(context).pushReplacementNamed(dove);
   }
 
   @override

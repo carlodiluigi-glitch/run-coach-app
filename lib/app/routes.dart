@@ -13,6 +13,7 @@ import '../screens/activity_history_screen.dart';
 import '../screens/manual_run_screen.dart';
 import '../screens/fitness_screen.dart';
 import '../screens/main_shell.dart';
+import '../screens/primo_avvio_screen.dart';
 import '../screens/import_screen.dart';
 import '../screens/plan_screen.dart';
 import '../screens/plan_setup_screen.dart';
@@ -96,6 +97,9 @@ class AppRoutes {
   /// fuori tutte in GPX.
   static const String importa = '/importa';
 
+  /// Il primo avvio: in sei tocchi dal nome al piano.
+  static const String primoAvvio = '/primo-avvio';
+
   /// La fascia cardio: sceglierla, vederla funzionare, le zone.
   static const String fascia = '/fascia';
 
@@ -123,6 +127,14 @@ class AppRoutes {
       // Il vecchio benvenuto e' diventato l'ultima vignetta della guida: la
       // rotta resta, per chi la chiama ancora, e porta alla guida.
       case welcome:
+      case primoAvvio:
+        return MaterialPageRoute<void>(
+          builder: (_) => PrimoAvvioScreen(
+            fromSettings: routeSettings.arguments == true,
+          ),
+          settings: routeSettings,
+        );
+
       case guide:
         return MaterialPageRoute<void>(
           builder: (_) => GuideScreen(

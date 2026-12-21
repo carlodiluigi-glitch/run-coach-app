@@ -1,11 +1,10 @@
-2.20.1 - Falcata a schede (seconda parte): Piano e Corse, piani fino a 35 settimane
+2.20.2 - Il primo avvio: in sei tocchi dal nome al piano
 
-- Piano: la settimana in sette righe corte, una per giorno (anche il
-  riposo), con il colore della seduta, la spunta verde e i km fatti.
-  Solo la seduta di oggi resta grande, con il pulsante per partire.
-- Piano: riquadri "Allenamenti" e "Una gara"; l'elenco di tutte le
-  settimane è chiuso e si apre con un tocco.
-- Corse: in cima settimana / mese / anno / sempre con i chilometri e le
-  barre, sotto Statistiche e Record e poi lo storico.
-- Un piano con gara può durare fino a 35 settimane (prima 24): una
-  preparazione da dicembre a giugno ci sta tutta.
+- Chi apre Falcata la prima volta: nome e unità, per cosa corri (con la
+  data della gara), da dove parti (importa le corse oppure km a settimana
+  e un tempo recente), quando puoi correre (giorni, lungo, tempo),
+  permessi spiegati, e alla fine "Ecco il tuo piano" con fasi e prima
+  settimana.
+- Ogni schermata si può saltare; "Salta" in alto porta subito all'app.
+- Impostazioni > Rivedi il primo avvio: per provarlo anche con l'app già
+  configurata (se il piano c'è già, non lo rifà).

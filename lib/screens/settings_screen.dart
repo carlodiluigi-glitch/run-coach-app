@@ -594,13 +594,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.menu_book_rounded,
                     color: p.orange,
                   ),
-                  title: 'Rivedi la guida',
-                  subtitle: 'Le vignette del primo avvio',
+                  title: 'Rivedi il primo avvio',
+                  subtitle: 'Obiettivo, giorni, permessi; tornano anche i fumetti',
                   onTap: () async {
                     await context.read<SettingsProvider>().resetTips();
                     if (!context.mounted) return;
                     Navigator.of(context)
-                        .pushNamed(AppRoutes.guide, arguments: true);
+                        .pushNamed(AppRoutes.primoAvvio, arguments: true);
                   },
                 ),
               ],
