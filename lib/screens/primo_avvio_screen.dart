@@ -539,6 +539,8 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
           return '42 km';
         case RaceGoal.fitness:
           return 'più forma, meno infortuni, senza una data';
+        case RaceGoal.maintenance:
+          return 'tenere la forma fra una gara e l\'altra';
       }
     }
 

@@ -4,7 +4,9 @@ import '../utils/id_generator.dart';
 import '../utils/giorni.dart';
 
 /// Obiettivo del piano.
-enum RaceGoal { fitness, fiveK, tenK, half, marathon }
+/// `maintenance` e' il piano d'estate: si gareggia spesso, si tiene la forma
+/// con meno chilometri e la stessa intensita'.
+enum RaceGoal { fitness, fiveK, tenK, half, marathon, maintenance }
 
 extension RaceGoalInfo on RaceGoal {
   String get label {
@@ -19,6 +21,8 @@ extension RaceGoalInfo on RaceGoal {
         return 'Mezza maratona';
       case RaceGoal.marathon:
         return 'Maratona';
+      case RaceGoal.maintenance:
+        return 'Mantenimento';
     }
   }
 
@@ -35,6 +39,8 @@ extension RaceGoalInfo on RaceGoal {
         return 21097.5;
       case RaceGoal.marathon:
         return 42195;
+      case RaceGoal.maintenance:
+        return null;
     }
   }
 
@@ -55,6 +61,9 @@ extension RaceGoalInfo on RaceGoal {
         return 14;
       case RaceGoal.marathon:
         return 18;
+      // Il mantenimento copre l'estate delle gare: due mesi.
+      case RaceGoal.maintenance:
+        return 8;
     }
   }
 
@@ -65,7 +74,13 @@ extension RaceGoalInfo on RaceGoal {
   /// Senza gara non c'e' una data che chiuda il piano: si arriva a un anno.
   /// Con una gara si arriva a 35 settimane: una preparazione da dicembre a
   /// giugno ci sta tutta, con una base lunga.
-  int get maxWeeks => this == RaceGoal.fitness ? 52 : 35;
+  int get maxWeeks {
+    if (this == RaceGoal.fitness) return 52;
+    // Oltre tre mesi a carico ridotto la forma comincia a calare anche
+    // tenendo l'intensita': il mantenimento non e' per sempre.
+    if (this == RaceGoal.maintenance) return 12;
+    return 35;
+  }
 
   /// Lunghezza massima del lungo, in metri. Oltre, si accumula fatica senza
   /// aggiungere adattamento.
@@ -84,6 +99,8 @@ extension RaceGoalInfo on RaceGoal {
         return 26000;
       case RaceGoal.marathon:
         return 32000;
+      case RaceGoal.maintenance:
+        return 14000;
     }
   }
 
@@ -103,6 +120,8 @@ extension RaceGoalInfo on RaceGoal {
         return 90;
       case RaceGoal.marathon:
         return 110;
+      case RaceGoal.maintenance:
+        return 70;
     }
   }
 
@@ -133,6 +152,15 @@ extension PlanPhaseInfo on PlanPhase {
       case PlanPhase.recovery:
         return 'Recupero';
     }
+  }
+
+  /// L'etichetta da mostrare in un piano con quell'obiettivo: nel
+  /// mantenimento le settimane di lavoro si chiamano per quello che sono.
+  String labelFor(RaceGoal goal) {
+    if (goal == RaceGoal.maintenance && this == PlanPhase.build) {
+      return 'Mantenimento';
+    }
+    return label;
   }
 
   /// Chiave stabile per il salvataggio: le etichette sono traducibili, le

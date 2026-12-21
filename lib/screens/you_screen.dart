@@ -5,11 +5,13 @@ import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../models/estimate.dart';
 import '../providers/activity_provider.dart';
+import '../providers/forza_provider.dart';
 import '../providers/heart_strap_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/shoe_provider.dart';
 import '../services/run_index_engine.dart';
 import '../services/stats_service.dart';
+import '../widgets/corridore.dart';
 import '../widgets/workout_blocks.dart';
 
 /// LA SCHEDA "TU"
@@ -30,6 +32,7 @@ class YouScreen extends StatelessWidget {
     final ActivityProvider activities = context.watch<ActivityProvider>();
     final HeartStrapProvider fascia = context.watch<HeartStrapProvider>();
     final ShoeProvider shoes = context.watch<ShoeProvider>();
+    final ForzaProvider forza = context.watch<ForzaProvider>();
 
     final String nome = settings.settings.hasUserName
         ? settings.settings.userName.trim()
@@ -104,6 +107,15 @@ class YouScreen extends StatelessWidget {
             // --------------------------------------------- le voci a riquadri
             _Griglia(
               children: <Widget>[
+                _Riquadro(
+                  icon: Icons.fitness_center_rounded,
+                  color: forzaViola,
+                  title: 'Potenziamento',
+                  subtitle: forza.attiva
+                      ? 'Nel piano · ${forza.fatteNegliUltimi(28)} in 4 settimane'
+                      : 'Fuori dal piano',
+                  onTap: () => apri(AppRoutes.forza),
+                ),
                 _Riquadro(
                   icon: Icons.person_rounded,
                   color: p.green,
@@ -335,7 +347,7 @@ class _Riquadro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette p = AppPalette.of(context);
-    final bool chiaro = color == WorkoutColors.work;
+    final bool chiaro = color == WorkoutColors.work || color == forzaViola;
     return Material(
       color: p.surface,
       borderRadius: BorderRadius.circular(AppRadius.card),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/forza.dart';
 import '../models/training_plan.dart';
 import '../models/workout.dart';
 import '../screens/backup_screen.dart';
@@ -12,6 +13,9 @@ import '../screens/activity_detail_screen.dart';
 import '../screens/activity_history_screen.dart';
 import '../screens/manual_run_screen.dart';
 import '../screens/fitness_screen.dart';
+import '../screens/forza_guidata_screen.dart';
+import '../screens/forza_libreria_screen.dart';
+import '../screens/forza_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/primo_avvio_screen.dart';
 import '../screens/import_screen.dart';
@@ -109,6 +113,16 @@ class AppRoutes {
   /// Quale voce usa il coach, e quanto deve dire.
   static const String voce = '/voce';
 
+  /// Il potenziamento: la seduta di oggi, o quella scelta. Argomento
+  /// facoltativo: la [SedutaForza].
+  static const String forza = '/forza';
+
+  /// Tutti gli esercizi di forza, per famiglia.
+  static const String forzaLibreria = '/forza/esercizi';
+
+  /// La seduta guidata. Argomento: la [SedutaForza].
+  static const String forzaGuidata = '/forza/guidata';
+
   /// Il testo per discutere la settimana con un'AI.
   static const String coach = '/coach';
 
@@ -149,6 +163,28 @@ class AppRoutes {
         final Object? scheda = routeSettings.arguments;
         return MaterialPageRoute<void>(
           builder: (_) => MainShell(initialTab: scheda is int ? scheda : 0),
+          settings: routeSettings,
+        );
+
+      case forza:
+        final Object? sf = routeSettings.arguments;
+        return MaterialPageRoute<void>(
+          builder: (_) => ForzaScreen(seduta: sf is SedutaForza ? sf : null),
+          settings: routeSettings,
+        );
+
+      case forzaLibreria:
+        return MaterialPageRoute<void>(
+          builder: (_) => const ForzaLibreriaScreen(),
+          settings: routeSettings,
+        );
+
+      case forzaGuidata:
+        final Object? sg = routeSettings.arguments;
+        return MaterialPageRoute<bool>(
+          builder: (_) => sg is SedutaForza
+              ? ForzaGuidataScreen(seduta: sg)
+              : const ForzaScreen(),
           settings: routeSettings,
         );
 
@@ -278,9 +314,14 @@ class AppRoutes {
           settings: routeSettings,
         );
 
+      // Argomento facoltativo: l'obiettivo gia' scelto (dal "Passi al
+      // mantenimento?" a fine piano).
       case planSetup:
+        final Object? obiettivo = routeSettings.arguments;
         return MaterialPageRoute<void>(
-          builder: (_) => const PlanSetupScreen(),
+          builder: (_) => PlanSetupScreen(
+            goal: obiettivo is RaceGoal ? obiettivo : null,
+          ),
           settings: routeSettings,
         );
 

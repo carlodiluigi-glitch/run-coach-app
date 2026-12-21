@@ -18,7 +18,10 @@ import '../widgets/inset_list.dart';
 /// Impostazione di un nuovo piano: obiettivo, durata, giorni, punto di
 /// partenza.
 class PlanSetupScreen extends StatefulWidget {
-  const PlanSetupScreen({super.key});
+  const PlanSetupScreen({super.key, this.goal});
+
+  /// L'obiettivo da proporre; `null` = 10 km.
+  final RaceGoal? goal;
 
   @override
   State<PlanSetupScreen> createState() => _PlanSetupScreenState();
@@ -27,8 +30,8 @@ class PlanSetupScreen extends StatefulWidget {
 class _PlanSetupScreenState extends State<PlanSetupScreen> {
   static const PlanService _planService = PlanService();
 
-  RaceGoal _goal = RaceGoal.tenK;
-  int _weeks = RaceGoal.tenK.defaultWeeks;
+  late RaceGoal _goal = widget.goal ?? RaceGoal.tenK;
+  late int _weeks = _goal.defaultWeeks;
   double _startKm = 25;
   bool _startKmTouched = false;
 
@@ -97,7 +100,12 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
     // _propostaKmSettimanali.
     final double? propostaKm = stats.suggestedWeeklyKm;
     if (!_startKmTouched && propostaKm != null) {
-      _startKm = double.parse(propostaKm.toStringAsFixed(0));
+      // Nel mantenimento si parte da circa due terzi del volume abituale:
+      // e' la riduzione che la ricerca dice reggere la forma per mesi.
+      _startKm = double.parse(
+        (_goal == RaceGoal.maintenance ? propostaKm * 0.7 : propostaKm)
+            .toStringAsFixed(0),
+      );
     }
     final bool archivioCorto = propostaKm == null;
 
@@ -157,7 +165,10 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     subtitle: goal == RaceGoal.fitness
                         ? 'Senza gara: niente fasi, cicli di quattro '
                             'settimane che crescono'
-                        : 'Consigliate ${goal.defaultWeeks} settimane',
+                        : goal == RaceGoal.maintenance
+                            ? 'Tra una gara e l\'altra: meno km, stessa '
+                                'intensità, da 4 a 12 settimane'
+                            : 'Consigliate ${goal.defaultWeeks} settimane',
                     showChevron: false,
                     trailing: Icon(
                       _goal == goal
@@ -236,7 +247,8 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
               ),
             ),
 
-            if (_goal != RaceGoal.fitness) ...<Widget>[
+            if (_goal != RaceGoal.fitness &&
+                _goal != RaceGoal.maintenance) ...<Widget>[
               const SectionTitle('Da dove parti'),
               InsetList(
                 children: <Widget>[
@@ -262,6 +274,31 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                 child: Text(
                   _startPhaseNote(suggerita, startPhase),
                   style: AppText.caption.copyWith(color: p.inkFaint),
+                ),
+              ),
+            ],
+
+            if (_goal == RaceGoal.maintenance) ...<Widget>[
+              const SizedBox(height: 18),
+              AppCard(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(Icons.wb_sunny_outlined, size: 18, color: p.orange),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Il mantenimento è il piano delle gare: meno '
+                        'chilometri, ma una seduta di qualità ogni '
+                        'settimana. La forma si tiene per mesi anche '
+                        'tagliando il volume di un terzo, purché '
+                        'l\'intensità resti. Il volume è piatto, ogni '
+                        'quarta settimana più leggera. Aggiungi le gare dal '
+                        'piano: prima di ognuna lo scarico si mette da solo.',
+                        style: AppText.caption.copyWith(color: p.inkFaint),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -320,7 +357,12 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                             'nascono il volume del piano e quanto lavoro '
                             'forte ci sta dentro, quindi vale la pena '
                             'pensarci un secondo.'
-                        : 'Proposto dalle tue settimane registrate. Il piano '
+                        : _goal == RaceGoal.maintenance
+                            ? 'Proposto: circa due terzi delle tue settimane '
+                                'registrate. Nel mantenimento il volume '
+                                'resta questo, non cresce. Il carico lo '
+                                'decidi tu.'
+                            : 'Proposto dalle tue settimane registrate. Il piano '
                             'cresce da qui, al massimo del 55% fino al picco. '
                             'Metti quello che fai davvero adesso, non quello '
                             'che vorresti fare.',

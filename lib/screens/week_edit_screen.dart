@@ -78,6 +78,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
       phase: week.phase,
       dayCount: availability.dayCount,
       isDownWeek: _service.isDownWeek(widget.weekNumber - 1, week.phase),
+      goal: config.goal,
     );
     final WeekSchedule schedule = _service.scheduleFor(
       availability,
@@ -106,7 +107,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${week.phase.label}  ·  '
+                    '${week.phase.labelFor(config.goal)}  ·  '
                     '${week.targetKm.toStringAsFixed(0)} km previsti',
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),

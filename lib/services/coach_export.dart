@@ -404,7 +404,7 @@ class CoachExport {
     }
 
     b.writeln('Settimana ${settimana.number} di ${plan.weeks.length}, fase '
-        '${settimana.phase.label}'
+        '${settimana.phase.labelFor(plan.config.goal)}'
         '${_pieno(settimana.note) ? ' (${settimana.note})' : ''}. '
         'Previsti ${_km(settimana.plannedKm * 1000)} km.');
 

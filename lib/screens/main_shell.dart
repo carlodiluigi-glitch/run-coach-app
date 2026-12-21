@@ -5,6 +5,7 @@ import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../models/training_plan.dart';
 import '../providers/plan_provider.dart';
+import '../widgets/corridore.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart';
 import 'home_screen.dart';
@@ -289,7 +290,7 @@ Future<void> showCorriSheet(BuildContext context) {
                       ),
                       child: Icon(
                         icon,
-                        color: color == WorkoutColors.work
+                        color: color == WorkoutColors.work || color == forzaViola
                             ? WorkoutColors.card
                             : Colors.white,
                       ),
@@ -369,6 +370,13 @@ Future<void> showCorriSheet(BuildContext context) {
                 title: 'Un allenamento salvato',
                 subtitle: 'Ripetute, progressivi, i tuoi allenamenti',
                 onTap: () => nav.pushNamed(AppRoutes.workoutLibrary),
+              ),
+              voce(
+                icon: Icons.fitness_center_rounded,
+                color: forzaViola,
+                title: 'Forza per correre',
+                subtitle: 'A casa, a corpo libero, guidata dalla voce',
+                onTap: () => nav.pushNamed(AppRoutes.forza),
               ),
               voce(
                 icon: Icons.edit_note_rounded,

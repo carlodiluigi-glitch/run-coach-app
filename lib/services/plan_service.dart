@@ -215,7 +215,10 @@ class PlanService {
     //
     // Quindi tutte le settimane sono uguali, ed e' onesto dirlo invece di
     // fingere una periodizzazione che non porta da nessuna parte.
-    if (goal == RaceGoal.fitness) {
+    //
+    // Lo stesso per il mantenimento: due mesi di gare, nessuna data unica
+    // verso cui costruire. Lo scarico prima di ogni gara lo mettono le gare.
+    if (goal == RaceGoal.fitness || goal == RaceGoal.maintenance) {
       return List<PlanPhase>.filled(weeks, PlanPhase.build);
     }
 
@@ -314,6 +317,23 @@ class PlanService {
     // esattamente il punto - il volume che cresce in fretta e' quello che
     // porta agli infortuni, e qui non c'e' nessuna data che costringa a fare
     // in fretta.
+    // MANTENIMENTO: VOLUME PIATTO.
+    //
+    // La forma si tiene fino a quindici settimane anche tagliando il volume
+    // di un terzo o di due terzi, purche' l'intensita' resti (Spiering 2021).
+    // Quindi niente progressione: lo stesso volume tutte le settimane, con
+    // la quarta un po' piu' leggera, e la seduta di qualita' che non manca
+    // mai. Il volume di partenza lo sceglie l'atleta.
+    if (goal == RaceGoal.maintenance) {
+      return <double>[
+        for (int i = 0; i < weeks; i++)
+          double.parse(
+            (isDownWeek(i, phases[i]) ? start * 0.8 : start)
+                .toStringAsFixed(1),
+          ),
+      ];
+    }
+
     if (goal == RaceGoal.fitness) {
       const double perCycle = 1.05;
       final List<double> continuo = <double>[];
@@ -397,6 +417,7 @@ class PlanService {
     required PlanPhase phase,
     required int dayCount,
     required bool isDownWeek,
+    RaceGoal? goal,
   }) {
     int wanted;
     switch (phase) {
@@ -416,6 +437,8 @@ class PlanService {
     }
     if (dayCount <= 3) wanted = math.min(wanted, 1);
     if (isDownWeek) wanted = math.min(wanted, 1);
+    // Nel mantenimento la qualita' e' una sola: le gare sono l'altra.
+    if (goal == RaceGoal.maintenance) wanted = math.min(wanted, 1);
     return wanted;
   }
 
@@ -440,6 +463,7 @@ class PlanService {
       phase: phase,
       dayCount: availability.dayCount,
       isDownWeek: isDownWeek,
+      goal: config.goal,
     );
 
     final WeekSchedule schedule =
@@ -982,6 +1006,11 @@ class PlanService {
       case RaceGoal.fitness:
         reps = 4;
         fraction = 1500;
+        recoverySeconds = 120;
+        break;
+      case RaceGoal.maintenance:
+        reps = 5;
+        fraction = 1000;
         recoverySeconds = 120;
         break;
     }

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'app/app.dart';
 import 'providers/activity_provider.dart';
 import 'providers/daily_steps_provider.dart';
+import 'providers/forza_provider.dart';
 import 'providers/heart_strap_provider.dart';
 import 'providers/plan_provider.dart';
 import 'providers/running_provider.dart';
@@ -44,6 +45,7 @@ Future<void> main() async {
   final ActivityProvider activityProvider =
       ActivityProvider(storage: storage, shoeProvider: shoeProvider);
   final PlanProvider planProvider = PlanProvider(storage: storage);
+  final ForzaProvider forzaProvider = ForzaProvider(storage: storage);
   final DailyStepsProvider dailyStepsProvider =
       DailyStepsProvider(storage: storage, nativeBridge: nativeBridge);
   final HeartStrapProvider heartStrapProvider =
@@ -63,6 +65,7 @@ Future<void> main() async {
   await workoutProvider.load();
   await activityProvider.load();
   await planProvider.load();
+  await forzaProvider.load();
   // Solo quale fascia e' stata scelta: collegarsi si fa aprendo la corsa.
   await heartStrapProvider.load();
   // Senza await: la prima lettura del contapassi puo' tardare qualche
@@ -83,6 +86,7 @@ Future<void> main() async {
         ChangeNotifierProvider<WorkoutProvider>.value(value: workoutProvider),
         ChangeNotifierProvider<ActivityProvider>.value(value: activityProvider),
         ChangeNotifierProvider<PlanProvider>.value(value: planProvider),
+        ChangeNotifierProvider<ForzaProvider>.value(value: forzaProvider),
         ChangeNotifierProvider<DailyStepsProvider>.value(
             value: dailyStepsProvider),
         ChangeNotifierProvider<RunningProvider>.value(value: runningProvider),

@@ -4,12 +4,16 @@ import 'package:provider/provider.dart';
 import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../models/estimate.dart';
+import '../models/forza.dart';
 import '../models/running_activity.dart';
 import '../models/training_plan.dart';
 import '../providers/activity_provider.dart';
+import '../providers/forza_provider.dart';
 import '../providers/plan_provider.dart';
+import '../services/forza_service.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
+import '../widgets/corridore.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/fumetto.dart';
 import '../widgets/inset_list.dart';
@@ -119,7 +123,7 @@ class _PlanScreenState extends State<PlanScreen> {
             Text(
               'di ${plan.weeks.length}  ·  '
               '${plan.config.daysPerWeek} giorni a settimana  ·  '
-              '${plan.weeks[(currentNumber - 1).clamp(0, plan.weeks.length - 1)].phase.label}',
+              '${plan.weeks[(currentNumber - 1).clamp(0, plan.weeks.length - 1)].phase.labelFor(plan.config.goal)}',
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 12),
@@ -134,6 +138,7 @@ class _PlanScreenState extends State<PlanScreen> {
             _PaceUpdateCard(plan: plan),
 
             _WeekHeader(
+              goal: plan.config.goal,
               week: week,
               isCurrent: week.number == currentNumber,
               total: plan.weeks.length,
@@ -166,6 +171,13 @@ class _PlanScreenState extends State<PlanScreen> {
               week: week,
               activities: context.watch<ActivityProvider>().activities,
               today: today,
+              forza: context.watch<ForzaProvider>().slotsFor(plan, week),
+              forzaFatta: (DateTime d) =>
+                  context.read<ForzaProvider>().fattaIl(d) != null,
+              onForza: (SlotForza s) => Navigator.of(context).pushNamed(
+                AppRoutes.forza,
+                arguments: context.read<ForzaProvider>().sedutaPer(s),
+              ),
               onOpen: (PlannedSession s) => Navigator.of(context).pushNamed(
                 AppRoutes.seduta,
                 arguments: s,
@@ -277,7 +289,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 children: <Widget>[
                   for (final PlanWeek w in plan.weeks)
                     AppListRow(
-                      title: 'Settimana ${w.number}  ·  ${w.phase.label}',
+                      title: 'Settimana ${w.number}  ·  ${w.phase.labelFor(plan.config.goal)}',
                       subtitle: w.note ??
                           '${w.sessions.length} sedute, '
                               '${w.qualityCount} di qualità',
@@ -518,9 +530,11 @@ class _WeekHeader extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onEditDays,
+    this.goal = RaceGoal.fitness,
   });
 
   final PlanWeek week;
+  final RaceGoal goal;
   final bool isCurrent;
   final int total;
 
@@ -558,7 +572,7 @@ class _WeekHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${week.phase.label}  ·  '
+                      '${week.phase.labelFor(goal)}  ·  '
                       '${week.plannedKm.toStringAsFixed(0)} km',
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),
@@ -994,6 +1008,9 @@ class _GiorniSettimana extends StatelessWidget {
     required this.today,
     required this.onOpen,
     required this.onStart,
+    this.forza = const <SlotForza>[],
+    this.forzaFatta,
+    this.onForza,
   });
 
   final PlanWeek week;
@@ -1001,6 +1018,11 @@ class _GiorniSettimana extends StatelessWidget {
   final DateTime today;
   final ValueChanged<PlannedSession> onOpen;
   final ValueChanged<PlannedSession> onStart;
+
+  /// I giorni della forza in questa settimana.
+  final List<SlotForza> forza;
+  final bool Function(DateTime)? forzaFatta;
+  final ValueChanged<SlotForza>? onForza;
 
   static int _giorno(DateTime inizio, DateTime t) {
     final DateTime g = DateTime(t.year, t.month, t.day);
@@ -1025,10 +1047,18 @@ class _GiorniSettimana extends StatelessWidget {
       if (d >= 0 && d < 7 && sedute[d] == null) sedute[d] = s;
     }
     final int oggi = _giorno(inizio, today);
+    final List<SlotForza?> forzaDi = List<SlotForza?>.filled(7, null);
+    for (final SlotForza f in forza) {
+      final int d = _giorno(inizio, f.data);
+      if (d >= 0 && d < 7) forzaDi[d] = f;
+    }
 
     final List<Widget> righe = <Widget>[];
     for (int d = 0; d < 7; d++) {
       final PlannedSession? s = sedute[d];
+      final SlotForza? f = forzaDi[d];
+      final DateTime data = DateTime(inizio.year, inizio.month, inizio.day + d);
+      final bool fattaF = f != null && (forzaFatta?.call(data) ?? false);
       final bool eOggi = d == oggi;
       if (righe.isNotEmpty) righe.add(const SizedBox(height: 6));
       if (s != null && eOggi && fatti[d] <= 0) {
@@ -1040,16 +1070,39 @@ class _GiorniSettimana extends StatelessWidget {
             onStart: () => onStart(s),
           ),
         );
+        if (f != null) {
+          righe.add(const SizedBox(height: 6));
+          righe.add(_RigaForza(
+            slot: f,
+            fatta: fattaF,
+            dopoLaCorsa: true,
+            onTap: onForza == null ? null : () => onForza!(f),
+          ));
+        }
+        continue;
+      }
+      // Un giorno di riposo con la forza diventa il giorno della forza.
+      if (s == null && f != null && fatti[d] <= 0.05) {
+        righe.add(_RigaForza(
+          slot: f,
+          fatta: fattaF,
+          giorno: data,
+          oggi: eOggi,
+          onTap: onForza == null ? null : () => onForza!(f),
+        ));
         continue;
       }
       righe.add(
         _RigaGiorno(
-          data: DateTime(inizio.year, inizio.month, inizio.day + d),
+          data: data,
           session: s,
           fattiKm: fatti[d],
           oggi: eOggi,
           passato: d < oggi,
           onTap: s == null ? null : () => onOpen(s),
+          forza: f,
+          forzaFatta: fattaF,
+          onForza: f == null || onForza == null ? null : () => onForza!(f),
         ),
       );
     }
@@ -1065,6 +1118,9 @@ class _RigaGiorno extends StatelessWidget {
     required this.oggi,
     required this.passato,
     required this.onTap,
+    this.forza,
+    this.forzaFatta = false,
+    this.onForza,
   });
 
   final DateTime data;
@@ -1073,6 +1129,11 @@ class _RigaGiorno extends StatelessWidget {
   final bool oggi;
   final bool passato;
   final VoidCallback? onTap;
+
+  /// La forza dopo la corsa di questo giorno: una pillola "+ FORZA".
+  final SlotForza? forza;
+  final bool forzaFatta;
+  final VoidCallback? onForza;
 
   static const List<String> _nomi = <String>[
     'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom',
@@ -1159,6 +1220,32 @@ class _RigaGiorno extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (forza != null)
+                    GestureDetector(
+                      onTap: onForza,
+                      child: Container(
+                        margin: const EdgeInsets.only(left: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: forzaFatta
+                              ? forzaViola
+                              : forzaViola.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Text(
+                          forzaFatta ? '✓ FORZA' : '+ FORZA',
+                          style: AppText.label.copyWith(
+                            color: forzaFatta
+                                ? WorkoutColors.card
+                                : (oggi ? forzaViola : p.ink),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ),
                   if (oggi && !corso)
                     Container(
                       margin: const EdgeInsets.only(left: 6),
@@ -1203,6 +1290,112 @@ class _RigaGiorno extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Il giorno (o il dopo corsa) della forza: una riga viola.
+class _RigaForza extends StatelessWidget {
+  const _RigaForza({
+    required this.slot,
+    required this.fatta,
+    required this.onTap,
+    this.giorno,
+    this.oggi = false,
+    this.dopoLaCorsa = false,
+  });
+
+  final SlotForza slot;
+  final bool fatta;
+  final VoidCallback? onTap;
+
+  /// Il giorno, quando la riga sta al posto di un riposo.
+  final DateTime? giorno;
+  final bool oggi;
+  final bool dopoLaCorsa;
+
+  static const List<String> _nomi = <String>[
+    'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final DateTime? g = giorno;
+    final Color testo = oggi ? WorkoutColors.cardInk : p.ink;
+    return Material(
+      color: oggi ? WorkoutColors.card : p.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+            child: Row(
+              children: <Widget>[
+                SizedBox(
+                  width: 34,
+                  child: g == null
+                      ? const Icon(Icons.add, size: 18, color: forzaViola)
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              _nomi[(g.weekday - 1).clamp(0, 6)],
+                              style: AppText.caption.copyWith(
+                                fontSize: 11,
+                                color: oggi
+                                    ? WorkoutColors.cardInkFaint
+                                    : p.inkFaint,
+                              ),
+                            ),
+                            Text(
+                              '${g.day}',
+                              style: AppText.number(18, color: testo),
+                            ),
+                          ],
+                        ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  width: 7,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: forzaViola,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    '${dopoLaCorsa ? 'Dopo la corsa: ' : ''}'
+                    'Forza per correre · ${slot.tipo.nome}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.row.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: testo,
+                    ),
+                  ),
+                ),
+                if (fatta)
+                  const Icon(Icons.check_circle_rounded,
+                      size: 20, color: forzaViola)
+                else
+                  Text(
+                    '${const ForzaService().seduta(slot.tipo, slot.livello, corta: slot.corta).minuti} min',
+                    style: AppText.number(
+                      18,
+                      color: oggi ? WorkoutColors.cardInk : p.inkSoft,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),

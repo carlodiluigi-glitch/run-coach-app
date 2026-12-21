@@ -18,6 +18,7 @@ import '../services/session_classifier.dart';
 import '../services/stats_service.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
+import '../widgets/forza_oggi.dart';
 import '../widgets/metric_display.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart';
@@ -90,7 +91,7 @@ class HomeScreen extends StatelessWidget {
                         Text(
                           'SETTIMANA ${plans.weekFor(DateTime.now())!.number}'
                           ' DI ${plans.plan!.weeks.length}  ·  '
-                          '${plans.weekFor(DateTime.now())!.phase.label.toUpperCase()}',
+                          '${plans.weekFor(DateTime.now())!.phase.labelFor(plans.plan!.config.goal).toUpperCase()}',
                           style: AppText.label.copyWith(color: p.inkFaint),
                         ),
                     ],
@@ -141,6 +142,8 @@ class HomeScreen extends StatelessWidget {
 
             // ------------------------------------------------------- OGGI
             _OggiCard(session: today),
+            const ForzaOggiCard(),
+            const MantenimentoCard(),
             const SizedBox(height: 14),
 
             // ------------------------------------------- quattro riquadri

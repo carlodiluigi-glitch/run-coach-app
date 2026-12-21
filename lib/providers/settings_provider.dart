@@ -173,4 +173,12 @@ class SettingsProvider extends ChangeNotifier {
     await _coach.applySettings(_settings);
     await _coach.speak(_coach.phrases.start());
   }
+
+  /// Dice una frase subito, davanti alle altre: per la seduta di forza
+  /// guidata, dove il conto delle ripetizioni non puo' arrivare in ritardo.
+  Future<void> say(String text) =>
+      _coach.speak(text, priority: SpeechPriority.high);
+
+  /// Zittisce la voce e svuota la coda.
+  Future<void> stopVoice() => _coach.stop();
 }
