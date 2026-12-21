@@ -1,0 +1,5 @@
+Falcata 2.22.1: la mappa dice perché non arriva
+
+- Impostazioni, Mappa: nuovo pulsante "Prova la mappa" che scarica un pezzo di mappa e dice com'è andata
+- Sotto il percorso, se la mappa non arriva, compare il motivo (niente rete, chiave rifiutata, server lento)
+- Se la mappa notturna non arriva si prova quella chiara
