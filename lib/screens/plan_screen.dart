@@ -840,7 +840,23 @@ class _AddRaceDialog extends StatefulWidget {
 
 class _AddRaceDialogState extends State<_AddRaceDialog> {
   final TextEditingController _name = TextEditingController();
+  final TextEditingController _altra = TextEditingController();
   double _meters = 10000;
+
+  /// Le gare vere non sono sempre 5 o 10 km: la corsa del paese e' di 8, la
+  /// stracittadina di 12. "Altra" apre il campo per scrivere i km.
+  bool _altraDistanza = false;
+
+  /// I km scritti a mano, in metri. Null finche' non sono un numero sensato
+  /// (fra 1 e 100 km).
+  double? get _metriAltra {
+    final double? km =
+        double.tryParse(_altra.text.trim().replaceAll(',', '.'));
+    if (km == null || km < 1 || km > 100) return null;
+    return km * 1000;
+  }
+
+  double? get _metriScelti => _altraDistanza ? _metriAltra : _meters;
   DateTime _date = DateTime.now().add(const Duration(days: 14));
 
   static const List<double> _distances = <double>[
@@ -853,12 +869,14 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _altra.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette p = AppPalette.of(context);
+    final double? metri = _metriScelti;
 
     return AlertDialog(
       title: const Text('Aggiungi una gara'),
@@ -885,11 +903,37 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
                 for (final double meters in _distances)
                   ChoiceChip(
                     label: Text(formatDistanceAuto(meters)),
-                    selected: _meters == meters,
-                    onSelected: (_) => setState(() => _meters = meters),
+                    selected: !_altraDistanza && _meters == meters,
+                    onSelected: (_) => setState(() {
+                      _altraDistanza = false;
+                      _meters = meters;
+                    }),
                   ),
+                ChoiceChip(
+                  label: const Text('Altra'),
+                  selected: _altraDistanza,
+                  onSelected: (_) => setState(() => _altraDistanza = true),
+                ),
               ],
             ),
+            if (_altraDistanza) ...<Widget>[
+              const SizedBox(height: 10),
+              TextField(
+                controller: _altra,
+                autofocus: true,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Chilometri',
+                  hintText: 'es. 8 oppure 12,5',
+                  suffixText: 'km',
+                  errorText: _altra.text.trim().isNotEmpty && _metriAltra == null
+                      ? 'Fra 1 e 100 km'
+                      : null,
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
             const SizedBox(height: 18),
             Text('Data', style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 6),
@@ -907,15 +951,17 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
           child: const Text('Annulla'),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(
-            RaceEvent(
-              name: _name.text.trim().isEmpty
-                  ? 'Gara ${formatDistanceAuto(_meters)}'
-                  : _name.text.trim(),
-              date: _date,
-              meters: _meters,
-            ),
-          ),
+          onPressed: metri == null
+              ? null
+              : () => Navigator.of(context).pop(
+                    RaceEvent(
+                      name: _name.text.trim().isEmpty
+                          ? 'Gara ${formatDistanceAuto(metri)}'
+                          : _name.text.trim(),
+                      date: _date,
+                      meters: metri,
+                    ),
+                  ),
           child: const Text('Aggiungi'),
         ),
       ],

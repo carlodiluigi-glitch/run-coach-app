@@ -1,10 +1,1 @@
-2.20.2 - Il primo avvio: in sei tocchi dal nome al piano
-
-- Chi apre Falcata la prima volta: nome e unità, per cosa corri (con la
-  data della gara), da dove parti (importa le corse oppure km a settimana
-  e un tempo recente), quando puoi correre (giorni, lungo, tempo),
-  permessi spiegati, e alla fine "Ecco il tuo piano" con fasi e prima
-  settimana.
-- Ogni schermata si può saltare; "Salta" in alto porta subito all'app.
-- Impostazioni > Rivedi il primo avvio: per provarlo anche con l'app già
-  configurata (se il piano c'è già, non lo rifà).
+Correzione 2.20.2: nome doppio nel primo avvio, e gare di qualsiasi distanza (Altra)

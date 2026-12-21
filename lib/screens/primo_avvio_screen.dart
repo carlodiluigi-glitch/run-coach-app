@@ -322,7 +322,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
 
   /// L'impaginazione comune: occhiello, titolo grande, sottotitolo, il
   /// contenuto, e in fondo AVANTI e "Lo faccio dopo".
-  Widget _pagina(
+  Widget _impagina(
     AppPalette p, {
     required String occhiello,
     required String titolo,
@@ -490,7 +490,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
   // ---------------------------------------------------------- 1 · nome
 
   Widget _paginaNome(AppPalette p) {
-    return _pagina(
+    return _impagina(
       p,
       occhiello: 'BENVENUTO IN FALCATA',
       titolo: 'COME TI CHIAMI?',
@@ -550,7 +550,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
       RaceGoal.fitness,
     ];
     final DateTime? gara = _dataGara;
-    return _pagina(
+    return _impagina(
       p,
       occhiello: 'IL TUO OBIETTIVO',
       titolo: 'PER COSA CORRI?',
@@ -649,7 +649,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
       ('10 km', 10000),
       ('Mezza', 21097.5),
     ];
-    return _pagina(
+    return _impagina(
       p,
       occhiello: 'DA DOVE PARTI',
       titolo: 'COME CORRI ADESSO?',
@@ -800,7 +800,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     if (giorni.isNotEmpty && !_giorni.contains(_giornoLungo)) {
       _giornoLungo = giorni.last;
     }
-    return _pagina(
+    return _impagina(
       p,
       occhiello: 'LA TUA SETTIMANA',
       titolo: 'QUANDO PUOI CORRERE?',
@@ -989,7 +989,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
           child: Text(t),
         );
 
-    return _pagina(
+    return _impagina(
       p,
       occhiello: 'QUASI FATTO',
       titolo: 'COSA SERVE IN CORSA',
@@ -1141,7 +1141,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     }
 
     final bool conPiano = _creato && plan != null && !plan.isEmpty;
-    return _pagina(
+    return _impagina(
       p,
       occhiello: conPiano ? 'PRONTO' : 'CI SIAMO',
       titolo: conPiano ? 'ECCO IL TUO PIANO' : 'SI PARTE',
