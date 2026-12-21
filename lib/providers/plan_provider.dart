@@ -6,6 +6,7 @@ import '../models/coach_week.dart';
 import '../models/training_plan.dart';
 import '../models/weekly_availability.dart';
 import '../services/plan_service.dart';
+import '../services/rientro_service.dart';
 import '../services/storage_service.dart';
 import '../utils/giorni.dart';
 
@@ -48,6 +49,7 @@ class PlanProvider extends ChangeNotifier {
   Future<void> load() async {
     _config = await _storage.loadPlanConfig();
     await _loadCoachWeeks();
+    await _loadPausa();
     _recompute();
     _loaded = true;
     notifyListeners();
@@ -66,7 +68,7 @@ class PlanProvider extends ChangeNotifier {
 
     _config = config;
     _basePlan = generated;
-    _plan = _conCoach(generated);
+    _plan = _conPausa(_conCoach(generated));
     _errorMessage = null;
     notifyListeners();
 
@@ -176,7 +178,7 @@ class PlanProvider extends ChangeNotifier {
   void _recompute() {
     final PlanConfig? current = _config;
     _basePlan = current == null ? null : _service.generate(current);
-    _plan = _conCoach(_basePlan);
+    _plan = _conPausa(_conCoach(_basePlan));
   }
 
   // ------------------------------------------------- settimane del coach
@@ -277,6 +279,98 @@ class PlanProvider extends ChangeNotifier {
         StorageService.coachWeeksFileName,
         jsonEncode(_coachWeeks.map((CoachWeek w) => w.toJson()).toList()),
       );
+
+  // ------------------------------------------------------------- la pausa
+  //
+  // Malattia o infortunio: il piano si ferma, e alla ripresa gli si appoggia
+  // sopra un rientro graduale (vedi RientroService). Come per le settimane
+  // del coach, il piano sotto non cambia: togliere la pausa lo riporta
+  // com'era.
+
+  static const RientroService _rientro = RientroService();
+
+  PausaPiano? _pausa;
+
+  /// La pausa in corso, o l'ultima finita da poco (con il suo rientro).
+  PausaPiano? get pausa => _pausa;
+
+  /// `true` se sei fermo adesso.
+  bool get inPausa => _pausa?.inCorso ?? false;
+
+  /// La settimana di rientro di [giorno] (da 0), o `null`.
+  int? settimanaDiRientro(DateTime giorno) {
+    final PausaPiano? p = _pausa;
+    return p == null ? null : _rientro.settimanaDiRientro(p, giorno);
+  }
+
+  /// Quante settimane dura il rientro della pausa finita.
+  int settimaneDiRientro() {
+    final PausaPiano? p = _pausa;
+    final DateTime? al = p?.al;
+    if (p == null || al == null) return 0;
+    return _rientro.schema(p.giorniDiStop(al), p.motivo).length;
+  }
+
+  /// Ferma il piano da [dal].
+  Future<bool> mettiInPausa(DateTime dal, MotivoPausa motivo) async {
+    _pausa = PausaPiano(dal: soloGiorno(dal), motivo: motivo);
+    _recompute();
+    notifyListeners();
+    return _salvaPausa();
+  }
+
+  /// Si riparte [giorno]: comincia il rientro.
+  Future<bool> riprendi(DateTime giorno) async {
+    final PausaPiano? p = _pausa;
+    if (p == null) return false;
+    DateTime g = soloGiorno(giorno);
+    if (giorniFra(p.dal, g) < 0) g = p.dal;
+    _pausa = p.riprendi(g);
+    _recompute();
+    notifyListeners();
+    return _salvaPausa();
+  }
+
+  /// Toglie la pausa (e il rientro): il piano torna com'era.
+  Future<bool> annullaPausa() async {
+    _pausa = null;
+    _recompute();
+    notifyListeners();
+    return _storage.writeExtra(StorageService.pausaFileName, '');
+  }
+
+  TrainingPlan? _conPausa(TrainingPlan? piano) =>
+      piano == null ? null : _rientro.applica(piano, _pausa);
+
+  Future<void> _loadPausa() async {
+    try {
+      final String? raw =
+          await _storage.readExtra(StorageService.pausaFileName);
+      if (raw == null || raw.trim().isEmpty) return;
+      final Object? j = jsonDecode(raw);
+      if (j is! Map) return;
+      final PausaPiano? p = PausaPiano.fromJson(j.cast<String, dynamic>());
+      if (p == null) return;
+      // Un rientro finito da piu' di un mese non serve piu'.
+      final DateTime? fine = _rientro.fineRientro(p);
+      final DateTime? al = p.al;
+      if (al != null &&
+          giorniFra(fine ?? al, DateTime.now()) > 30) {
+        return;
+      }
+      _pausa = p;
+    } catch (_) {
+      _pausa = null;
+    }
+  }
+
+  Future<bool> _salvaPausa() {
+    final PausaPiano? p = _pausa;
+    return _storage.writeExtra(
+      StorageService.pausaFileName,
+      p == null ? '' : jsonEncode(p.toJson()),
+    );
+  }
 
   // ---------------------------------------------------------------- comodita'
   /// Settimana in corso.

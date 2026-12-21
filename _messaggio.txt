@@ -1,1 +1,6 @@
-Correzione 2.20.2: nome doppio nel primo avvio, e gare di qualsiasi distanza (Altra)
+Falcata 2.22.0: pausa del piano, mappa TomTom, voce che non copre la radio
+
+- Mi sono fermato: malattia o infortunio, il piano aspetta e poi rientri piano (da 1 a 5 settimane)
+- La voce abbassa la radio mentre parla e tace durante le telefonate
+- Avvisi di batteria al 15% e al 5%, con salvataggio immediato della corsa
+- Mappa vera TomTom sotto il percorso, spenta finché non la accendi

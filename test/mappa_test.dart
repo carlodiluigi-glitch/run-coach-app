@@ -252,11 +252,25 @@ void main() {
   });
 
   group('il fornitore sta in un posto solo', () {
-    test('l\'indirizzo ha i tre segnaposto', () {
-      // Se ne manca uno, si scaricherebbe sempre lo stesso riquadro.
-      expect(MapTileService.tileUrlTemplate.contains('{z}'), isTrue);
-      expect(MapTileService.tileUrlTemplate.contains('{x}'), isTrue);
-      expect(MapTileService.tileUrlTemplate.contains('{y}'), isTrue);
+    test('l\'indirizzo cambia con zoom, x e y, e lo stile si sceglie', () {
+      // Se uno dei tre non entrasse nell'indirizzo, si scaricherebbe sempre
+      // lo stesso riquadro - e lo si pagherebbe ogni volta.
+      const MapTile t = MapTile(
+          zoom: 15, x: 17421, y: 11883, offsetX: 0, offsetY: 0);
+      final String url = MapTileService.tileUrl(t);
+      expect(url, contains('/15/17421/11883.png'));
+      expect(url, startsWith('https://api.tomtom.com/map/1/tile/basic/main/'));
+      expect(MapTileService.tileUrl(t, stile: 'night'),
+          contains('/basic/night/15/'));
+    });
+
+    test('senza chiave la mappa non c\'è, e non si scarica niente', () async {
+      // Nei test la chiave non viene passata: e' il caso del progetto
+      // compilato senza il segreto. Deve restare il disegno del giro.
+      expect(MapTileService.disponibile, isFalse);
+      const MapTile t =
+          MapTile(zoom: 15, x: 1, y: 1, offsetX: 0, offsetY: 0);
+      expect(await service.tileFile(t), isNull);
     });
 
     test('c\'è un\'attribuzione, e non è vuota', () {

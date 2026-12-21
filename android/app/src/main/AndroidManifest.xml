@@ -52,20 +52,17 @@
          notifica visibile. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- ========== NIENTE INTERNET ==========
-         Falcata non dichiara il permesso INTERNET, e non e' una dimenticanza:
-         e' una promessa che si puo' verificare. Senza quel permesso Android
-         **impedisce** all'app di aprire una connessione, quindi non e' una
-         questione di fiducia - non puo' proprio, nemmeno per sbaglio e nemmeno
-         con un aggiornamento sbagliato.
+    <!-- ========== INTERNET, SOLO PER LA MAPPA ==========
+         Fino alla 2.21 Falcata non dichiarava questo permesso: niente poteva
+         uscire dal telefono. Dalla 2.22 serve per una cosa sola, la mappa
+         vera sotto al percorso (riquadri TomTom), che e' SPENTA finche'
+         l'utente non la accende nelle impostazioni.
 
-         Vuol dire che niente di quello che registri esce da questo telefono:
-         non le corse, non le posizioni, non il nome. Non ci sono account, non
-         c'e' un server, non c'e' niente da violare.
-
-         L'unica funzione che l'avrebbe voluto era la mappa vera sotto al
-         percorso, ed e' parcheggiata: il disegno del giro si fa senza rete.
+         Con la mappa spenta l'app non apre nessuna connessione. Con la mappa
+         accesa scarica solo i riquadri della zona della corsa, una volta: le
+         corse, il nome e tutto il resto restano nel telefono come prima.
     -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
 
     <!-- ========== LA CADENZA ==========

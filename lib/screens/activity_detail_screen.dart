@@ -28,6 +28,9 @@ import '../widgets/inset_list.dart';
 import '../widgets/lap_table.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/run_profile_chart.dart';
+import '../providers/settings_provider.dart';
+import '../services/map_tile_service.dart';
+import '../widgets/route_map.dart';
 import '../widgets/route_shape.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart' show intensityColor;
@@ -414,10 +417,15 @@ class ActivityDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
                 child: Column(
                   children: <Widget>[
-                    // Il disegno del giro, non una mappa vera: nessuna
-                    // rete, nessun costo, e si riconosce il percorso lo
-                    // stesso. Vedi la nota nelle impostazioni.
-                    RouteShape(route: activity.route),
+                    // Il disegno del giro, oppure la mappa vera se l'hai
+                    // accesa (e se questa build ha la chiave TomTom). Il
+                    // disegno non usa rete e c'e' sempre; la mappa parte
+                    // da li' e ci aggiunge i riquadri quando arrivano.
+                    if (context.watch<SettingsProvider>().settings.mapEnabled &&
+                        MapTileService.disponibile)
+                      RouteMap(route: activity.route)
+                    else
+                      RouteShape(route: activity.route),
                     const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

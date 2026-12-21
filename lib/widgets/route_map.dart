@@ -77,6 +77,10 @@ class _RouteMapState extends State<RouteMap> {
     }
     if (mounted) setState(() => _view = vista);
 
+    // Con il tema scuro la mappa notturna di TomTom: una mappa chiara su una
+    // schermata nera abbaglia.
+    final String stile = AppPalette.of(context).isDark ? 'night' : 'main';
+
     // Un riquadro alla volta: in parallelo si aprirebbero sedici connessioni
     // insieme, e i server di mappe le contano come abuso.
     for (final MapTile t in vista.tiles) {
@@ -84,7 +88,7 @@ class _RouteMapState extends State<RouteMap> {
       final String k = _chiave(t);
       if (_immagini.containsKey(k)) continue;
 
-      final File? file = await _service.tileFile(t);
+      final File? file = await _service.tileFile(t, stile: stile);
       if (file == null || !mounted) continue;
 
       final ui.Image? img = await _decodifica(file);

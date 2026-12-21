@@ -90,8 +90,14 @@ jobs:
         run: flutter test test/ora_legale_test.dart test/calorie_cadenza_soglia_test.dart test/stats_service_test.dart test/coach_export_test.dart test/coach_import_test.dart
 
       # 7) APK release (firmata con la chiave di debug: nessun secret richiesto)
+      # La chiave TomTom della mappa arriva dal segreto TOMTOM_KEY: il
+      # progetto e' pubblico e una chiave scritta nel codice la copierebbe
+      # chiunque. Se il segreto non c'e', la build riesce lo stesso e la
+      # mappa semplicemente non compare.
       - name: Build APK release
-        run: flutter build apk --release
+        env:
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+        run: flutter build apk --release --dart-define=TOMTOM_KEY="$TOMTOM_KEY"
 
       # 8) APK debug (utile come alternativa se la release dovesse fallire)
       - name: Build APK debug
@@ -137,6 +143,7 @@ jobs:
           FALCATA_UPLOAD_KEYSTORE: ${{ runner.temp }}/falcata-upload.jks
           FALCATA_UPLOAD_PASSWORD: ${{ secrets.FALCATA_UPLOAD_PASSWORD }}
           FALCATA_UPLOAD_ALIAS: falcata-upload
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
         # --dart-define=FALCATA_NEGOZIO=true NON SI TOGLIE.
         #
         # E' quello che spegne LicenseState.developerUnlocked. Senza, il
@@ -160,7 +167,7 @@ jobs:
         run: |
           set -e
           VERSIONE=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | cut -d'+' -f1)
-          flutter build appbundle --release --dart-define=FALCATA_NEGOZIO=true
+          flutter build appbundle --release --dart-define=FALCATA_NEGOZIO=true --dart-define=TOMTOM_KEY="$TOMTOM_KEY"
           mkdir -p pacchetti
           cp build/app/outputs/bundle/release/app-release.aab \
              "pacchetti/Falcata-$VERSIONE-PRODUZIONE-bloccata.aab"
@@ -187,10 +194,11 @@ jobs:
           FALCATA_UPLOAD_KEYSTORE: ${{ runner.temp }}/falcata-upload.jks
           FALCATA_UPLOAD_PASSWORD: ${{ secrets.FALCATA_UPLOAD_PASSWORD }}
           FALCATA_UPLOAD_ALIAS: falcata-upload
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
         run: |
           set -e
           VERSIONE=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | cut -d'+' -f1)
-          flutter build appbundle --release
+          flutter build appbundle --release --dart-define=TOMTOM_KEY="$TOMTOM_KEY"
           mkdir -p pacchetti
           cp build/app/outputs/bundle/release/app-release.aab \
              "pacchetti/Falcata-$VERSIONE-TESTCHIUSO-aperta.aab"

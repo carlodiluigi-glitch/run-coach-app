@@ -10,6 +10,7 @@ import '../models/running_activity.dart';
 import '../models/user_settings.dart';
 import '../models/workout.dart';
 import '../models/workout_step.dart';
+import '../services/batteria_corsa.dart';
 import '../services/audio_coach_service.dart';
 import '../services/cadence.dart';
 import '../services/conto_giri.dart';
@@ -654,6 +655,8 @@ class RunningProvider extends ChangeNotifier {
     _gpsError = null;
     _rawGpsSpeed = null;
     _lastSnapshotSecond = -999;
+    _batteriaDetta = 101;
+    _lastBatterySecond = -999;
     _stalledSince = null;
     _lostSeconds = 0;
     _warnedAboutStall = false;
@@ -815,9 +818,36 @@ class RunningProvider extends ChangeNotifier {
     _checkStartReminder();
     _checkPaceAlerts();
     _checkGpsStall();
+    _checkBattery();
     _maybeSaveSnapshot();
 
     notifyListeners();
+  }
+
+  // ------------------------------------------------------- la batteria
+  int _batteriaDetta = 101;
+  int _lastBatterySecond = -999;
+  bool _readingBattery = false;
+
+  /// Una lettura al minuto: la batteria non scende piu' in fretta di cosi', e
+  /// il canale nativo non va chiamato a ogni mezzo secondo.
+  void _checkBattery() {
+    if (_readingBattery) return;
+    final int secondi = elapsedSeconds;
+    if (secondi - _lastBatterySecond < 60) return;
+    _lastBatterySecond = secondi;
+    _readingBattery = true;
+    unawaited(_native.batteryLevel().then((int? livello) {
+      _readingBattery = false;
+      final AvvisoBatteria? a = avvisoBatteria(livello, _batteriaDetta);
+      if (a == null || _state != RunState.running) return;
+      _batteriaDetta = a.soglia;
+      // Il prossimo giro del cronometro scrive subito la corsa su disco.
+      if (a.salvaSubito) _lastSnapshotSecond = -999;
+      unawaited(_coach.speak(a.frase, priority: SpeechPriority.high));
+    }, onError: (Object _) {
+      _readingBattery = false;
+    }));
   }
 
   // ------------------------------------------- la corsa non si perde

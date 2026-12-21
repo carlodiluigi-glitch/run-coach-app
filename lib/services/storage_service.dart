@@ -38,6 +38,7 @@ class StorageService {
   static const String runInProgressFileName = 'corsa_in_corso.json';
   static const String stepsFileName = 'passi_giornata.json';
   static const String coachWeeksFileName = 'settimane_coach.json';
+  static const String pausaFileName = 'pausa_piano.json';
 
   final Directory? _overrideDirectory;
   Directory? _directory;

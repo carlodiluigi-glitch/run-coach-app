@@ -22,18 +22,21 @@ import '../models/running_activity.dart';
 /// tutte le volte dopo. E' l'unico modo in cui una mappa sta dentro un'app che
 /// si compra una volta sola.
 ///
-/// IL FORNITORE STA IN UN POSTO SOLO
-/// ---------------------------------
-/// [tileUrlTemplate] e' l'unica riga da cambiare per passare a un fornitore a
-/// pagamento, o per spegnere la mappa del tutto. Non va copiata altrove.
+/// IL FORNITORE: TOMTOM (dalla 2.22)
+/// ----------------------------------
+/// I riquadri di OpenStreetMap non si possono usare da un'app distribuita su
+/// un negozio: e' una fondazione che paga la banda con le donazioni. TomTom
+/// invece lo permette anche per uso commerciale, e il piano gratuito copre
+/// 50.000 riquadri al giorno, senza carta di credito.
 ///
-/// **PRIMA DI PUBBLICARE SUL PLAY STORE QUESTA RIGA VA CAMBIATA.** I riquadri
-/// di OpenStreetMap sono gratuiti e vanno benissimo per un'app usata da chi la
-/// scrive, ma la loro politica d'uso non permette di distribuirla su un
-/// negozio appoggiandosi ai loro server: e' una fondazione che paga quella
-/// banda con le donazioni. Per pubblicare serve un fornitore con un contratto
-/// (Thunderforest, MapTiler e simili): cambia l'indirizzo e si aggiunge la
-/// chiave, il resto del codice non si tocca.
+/// LA CHIAVE NON STA NEL CODICE
+/// ----------------------------
+/// Il progetto su GitHub e' pubblico: una chiave scritta qui la potrebbe
+/// copiare chiunque e consumare i riquadri gratuiti. Arriva al momento della
+/// compilazione, dal segreto TOMTOM_KEY di GitHub
+/// (`--dart-define=TOMTOM_KEY=...` nel workflow). Senza chiave [disponibile]
+/// e' falso, l'interruttore della mappa non compare e resta il disegno del
+/// giro: niente si rompe.
 ///
 /// L'attribuzione invece non e' facoltativa in nessun caso, ed e' per questo
 /// che [attribution] sta qui accanto all'indirizzo e non in una schermata
@@ -41,19 +44,22 @@ import '../models/running_activity.dart';
 class MapTileService {
   const MapTileService();
 
-  /// L'unico posto dove e' scritto da dove arrivano i riquadri.
-  static const String tileUrlTemplate =
-      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  /// La chiave TomTom, messa dalla compilazione. Vuota = niente mappa.
+  static const String apiKey = String.fromEnvironment('TOMTOM_KEY');
+
+  /// `true` se questa build sa scaricare la mappa.
+  static bool get disponibile => apiKey.isNotEmpty;
+
+  /// L'unico posto dove e' scritto da dove arrivano i riquadri. [stile] e'
+  /// `main` (chiara) o `night` (scura, per il tema Notte).
+  static String tileUrl(MapTile tile, {String stile = 'main'}) =>
+      'https://api.tomtom.com/map/1/tile/basic/$stile/'
+      '${tile.zoom}/${tile.x}/${tile.y}.png?tileSize=256&key=$apiKey';
 
   /// Da mostrare sotto la mappa. Obbligatoria.
-  static const String attribution = '© OpenStreetMap';
+  static const String attribution = '© TomTom';
 
-  /// Chi siamo, per il server che ci serve i riquadri.
-  ///
-  /// Non e' un vezzo: OpenStreetMap blocca le richieste senza un nome
-  /// riconoscibile, perche' e' l'unico modo che ha per distinguere un'app da
-  /// uno che gli sta svuotando il database.
-  static const String userAgent = 'Falcata/1.9 (app di corsa, uso personale)';
+  static const String userAgent = 'Falcata (app di corsa)';
 
   /// Quanti riquadri al massimo per una corsa.
   ///
@@ -206,11 +212,12 @@ class MapTileService {
   /// disco pieno. In quel caso la mappa mostra quello che ha e il percorso si
   /// vede lo stesso - una mappa a pezzi e' meglio di una schermata di errore,
   /// e il disegno del giro non dipende da internet.
-  Future<File?> tileFile(MapTile tile) async {
+  Future<File?> tileFile(MapTile tile, {String stile = 'main'}) async {
+    if (!disponibile) return null;
     try {
       final Directory cartella = await _cacheDir();
       final File file = File(
-        '${cartella.path}/${tile.zoom}_${tile.x}_${tile.y}.png',
+        '${cartella.path}/tt_${stile}_${tile.zoom}_${tile.x}_${tile.y}.png',
       );
 
       if (await file.exists()) {
@@ -218,7 +225,7 @@ class MapTileService {
         if (DateTime.now().difference(quando) < cacheLife) return file;
       }
 
-      final Uint8List? dati = await _download(tile);
+      final Uint8List? dati = await _download(tile, stile);
       if (dati == null || dati.isEmpty) {
         // Scaduto ma non riscaricabile: meglio il vecchio che niente.
         return await file.exists() ? file : null;
@@ -232,11 +239,8 @@ class MapTileService {
     }
   }
 
-  Future<Uint8List?> _download(MapTile tile) async {
-    final String url = tileUrlTemplate
-        .replaceAll('{z}', '${tile.zoom}')
-        .replaceAll('{x}', '${tile.x}')
-        .replaceAll('{y}', '${tile.y}');
+  Future<Uint8List?> _download(MapTile tile, String stile) async {
+    final String url = tileUrl(tile, stile: stile);
 
     final HttpClient client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 8)

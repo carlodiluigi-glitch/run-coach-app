@@ -18,6 +18,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/fumetto.dart';
 import '../widgets/inset_list.dart';
 import '../widgets/metric_display.dart';
+import '../widgets/pausa_piano.dart';
 import '../widgets/plan_week_view.dart';
 import '../widgets/workout_blocks.dart';
 
@@ -171,7 +172,9 @@ class _PlanScreenState extends State<PlanScreen> {
               week: week,
               activities: context.watch<ActivityProvider>().activities,
               today: today,
-              forza: context.watch<ForzaProvider>().slotsFor(plan, week),
+              forza: context
+                  .watch<ForzaProvider>()
+                  .slotsFor(plan, week, pausa: plans.pausa),
               forzaFatta: (DateTime d) =>
                   context.read<ForzaProvider>().fattaIl(d) != null,
               onForza: (SlotForza s) => Navigator.of(context).pushNamed(
@@ -220,6 +223,17 @@ class _PlanScreenState extends State<PlanScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 10),
+            if (!plans.inPausa)
+              _Scorciatoia(
+                icon: Icons.healing_rounded,
+                color: p.red,
+                title: 'Mi sono fermato',
+                subtitle: 'Malattia o infortunio: il piano aspetta, poi rientri '
+                    'piano',
+                onTap: () => apriPausa(context),
+              ),
+            const PausaCard(),
             const SizedBox(height: 4),
 
             if (plan.config.races.isNotEmpty) ...<Widget>[

@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../models/user_settings.dart';
 import '../models/workout_step.dart';
 import 'coach_phrases.dart';
+import 'native_bridge.dart';
 
 /// Priorita' dei messaggi vocali.
 ///
@@ -21,9 +22,16 @@ enum SpeechPriority { high, normal, low }
 ///  - un cooldown sugli avvisi di ritmo, per non ripeterli di continuo;
 ///  - le impostazioni utente (audio on/off, volume, personalita').
 class AudioCoachService {
-  AudioCoachService({FlutterTts? tts}) : _tts = tts ?? FlutterTts();
+  AudioCoachService({FlutterTts? tts, NativeBridge? nativeBridge})
+      : _tts = tts ?? FlutterTts(),
+        // L'audio si chiede al telefono solo con il motore vero: nei test, con
+        // un motore finto, non c'e' nessun telefono a cui chiederlo.
+        _native = tts == null ? (nativeBridge ?? NativeBridge()) : nativeBridge;
 
   final FlutterTts _tts;
+
+  /// Per chiedere l'audio in prestito (vedi [_drain]). `null` = non si chiede.
+  final NativeBridge? _native;
   final Queue<String> _queue = Queue<String>();
 
   bool _initialized = false;
@@ -321,10 +329,28 @@ class AudioCoachService {
     unawaited(_drain());
   }
 
+  // LA RADIO, LA MUSICA E LE TELEFONATE
+  // ------------------------------------
+  // Prima la voce parlava sopra a tutto: con la radio accesa si sentivano
+  // due voci insieme, e durante una telefonata il coach parlava nell'orecchio
+  // di chi chiamava. Adesso, prima di parlare, chiede l'audio "in prestito"
+  // (come fa il navigatore): la radio si abbassa, la voce dice la sua, la
+  // radio torna su. Se c'e' una telefonata il telefono dice di no, e la coda
+  // si butta: un annuncio di due minuti fa non serve a nessuno.
   Future<void> _drain() async {
     if (_speaking) return;
     _speaking = true;
+    final NativeBridge? native = _native;
+    bool conFuoco = false;
     try {
+      if (native != null) {
+        final bool ok = await native.audioFocus(true);
+        if (!ok) {
+          _queue.clear();
+          return;
+        }
+        conFuoco = true;
+      }
       while (_queue.isNotEmpty && !_disposed && _enabled) {
         final String next = _queue.removeFirst();
         try {
@@ -334,8 +360,12 @@ class AudioCoachService {
         }
       }
     } finally {
+      if (conFuoco) await native?.audioFocus(false);
       _speaking = false;
     }
+    // Una frase arrivata mentre si rendeva l'audio non deve restare in coda
+    // fino alla prossima.
+    if (_queue.isNotEmpty && !_disposed && _enabled) unawaited(_drain());
   }
 
   /// Interrompe la riproduzione e svuota la coda.

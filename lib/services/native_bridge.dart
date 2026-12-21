@@ -17,6 +17,31 @@ class NativeBridge {
   static const MethodChannel _channel =
       MethodChannel('com.runcoachapp.run_coach_app/device');
 
+  /// Chiede (o rende) l'audio per la voce del coach: la radio o la musica si
+  /// abbassano mentre parla. `false` se c'e' una telefonata: allora la voce
+  /// deve tacere. Se il canale non risponde, `true`: meglio parlare sopra la
+  /// musica che restare muti.
+  Future<bool> audioFocus(bool on) async {
+    try {
+      final bool? ok = await _channel
+          .invokeMethod<bool>('audioFocus', <String, dynamic>{'on': on});
+      return ok ?? true;
+    } catch (error) {
+      return true;
+    }
+  }
+
+  /// La carica della batteria, da 0 a 100. `null` se non si sa.
+  Future<int?> batteryLevel() async {
+    try {
+      final int? livello = await _channel.invokeMethod<int>('batteria');
+      if (livello == null || livello < 0 || livello > 100) return null;
+      return livello;
+    } catch (error) {
+      return null;
+    }
+  }
+
   /// Impedisce allo schermo di spegnersi mentre si registra.
   Future<void> setKeepScreenOn(bool enabled) async {
     try {

@@ -7,6 +7,7 @@ import '../app/tokens.dart';
 import '../models/user_settings.dart';
 import '../providers/heart_strap_provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/map_tile_service.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
 
@@ -606,13 +607,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
 
-            // LA MAPPA E' PARCHEGGIATA, NON CANCELLATA.
+            // LA MAPPA (dalla 2.22, con TomTom).
             //
-            // Il codice c'e' ancora (map_tile_service.dart, route_map.dart) ma
-            // non lo raggiunge piu' nessuno, e il permesso internet non e' piu'
-            // dichiarato. Il motivo: i server di OpenStreetMap vietano l'uso da
-            // parte di un'app distribuita. Si riaccende con un fornitore che
-            // lo permette.
+            // Spenta finche' non la accendi: e' l'unica cosa di Falcata che
+            // usa internet. Se la build non ha la chiave TomTom l'interruttore
+            // non compare proprio.
+            if (MapTileService.disponibile) ...<Widget>[
+              const SectionTitle('Mappa'),
+              InsetList(
+                children: <Widget>[
+                  _Interruttore(
+                    icon: Icons.map_rounded,
+                    color: p.blue,
+                    title: 'Mappa vera sotto il percorso',
+                    subtitle: settings.mapEnabled
+                        ? 'Usa internet solo per scaricare la mappa della '
+                            'corsa. Poi resta nel telefono.'
+                        : 'Spenta: Falcata non usa internet.',
+                    value: settings.mapEnabled,
+                    onChanged: provider.setMapEnabled,
+                  ),
+                ],
+              ),
+            ],
 
             // ------------------------------------------------ registrazione
             const SectionTitle('Registrazione'),

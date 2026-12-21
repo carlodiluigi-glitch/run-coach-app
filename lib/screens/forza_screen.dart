@@ -39,7 +39,8 @@ class _ForzaScreenState extends State<ForzaScreen> {
     final ForzaProvider forza = context.watch<ForzaProvider>();
     final PlanProvider plans = context.watch<PlanProvider>();
 
-    final SlotForza? oggi = forza.slotIl(plans.plan, DateTime.now());
+    final SlotForza? oggi =
+        forza.slotIl(plans.plan, DateTime.now(), pausa: plans.pausa);
     final SedutaForza base = widget.seduta ??
         (oggi != null ? forza.sedutaPer(oggi) : forza.seduta(TipoForza.forza));
     final SedutaForza seduta = forza.seduta(

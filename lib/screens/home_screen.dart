@@ -20,6 +20,7 @@ import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/forza_oggi.dart';
 import '../widgets/metric_display.dart';
+import '../widgets/pausa_piano.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart';
 import 'main_shell.dart';
@@ -142,6 +143,7 @@ class HomeScreen extends StatelessWidget {
 
             // ------------------------------------------------------- OGGI
             _OggiCard(session: today),
+            const PausaCard(),
             const ForzaOggiCard(),
             const MantenimentoCard(),
             const SizedBox(height: 14),

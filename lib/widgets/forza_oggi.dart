@@ -21,7 +21,7 @@ class ForzaOggiCard extends StatelessWidget {
     final ForzaProvider forza = context.watch<ForzaProvider>();
     final PlanProvider plans = context.watch<PlanProvider>();
     final DateTime oggi = DateTime.now();
-    final SlotForza? slot = forza.slotIl(plans.plan, oggi);
+    final SlotForza? slot = forza.slotIl(plans.plan, oggi, pausa: plans.pausa);
     if (slot == null) return const SizedBox.shrink();
     final SedutaForza seduta = forza.sedutaPer(slot);
     final bool fatta = forza.fattaIl(oggi) != null;

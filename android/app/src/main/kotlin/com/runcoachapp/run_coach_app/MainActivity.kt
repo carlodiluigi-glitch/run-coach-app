@@ -2,6 +2,11 @@ package com.runcoachapp.run_coach_app
 
 import android.Manifest
 import android.content.ContentValues
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.BatteryManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.Sensor
@@ -232,6 +237,19 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, deviceChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+
+                    // La voce del coach chiede l'audio "in prestito": la radio
+                    // o la musica si abbassano mentre parla, e tornano su
+                    // dopo. Durante una telefonata risponde false e la voce
+                    // tace.
+                    "audioFocus" -> {
+                        val on = call.argument<Boolean>("on") ?: false
+                        result.success(fuocoAudio(on))
+                    }
+
+                    "inChiamata" -> result.success(inChiamata())
+
+                    "batteria" -> result.success(livelloBatteria())
 
                     "setKeepScreenOn" -> {
                         val enabled = call.argument<Boolean>("enabled") ?: false
@@ -692,6 +710,73 @@ class MainActivity : FlutterActivity() {
 
     /** Apre la finestra di sistema "Attivare il Bluetooth?". */
     @android.annotation.SuppressLint("MissingPermission")
+    // ------------------------------------------------- audio e batteria
+    private var richiestaFuoco: AudioFocusRequest? = null
+
+    private fun fuocoAudio(on: Boolean): Boolean {
+        return try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            if (on) {
+                if (inChiamata()) return false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val r = AudioFocusRequest.Builder(
+                        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+                    )
+                        .setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                .build()
+                        )
+                        .build()
+                    richiestaFuoco = r
+                    am.requestAudioFocus(r) != AudioManager.AUDIOFOCUS_REQUEST_FAILED
+                } else {
+                    @Suppress("DEPRECATION")
+                    am.requestAudioFocus(
+                        null,
+                        AudioManager.STREAM_MUSIC,
+                        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+                    ) != AudioManager.AUDIOFOCUS_REQUEST_FAILED
+                }
+            } else {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val r = richiestaFuoco
+                    if (r != null) am.abandonAudioFocusRequest(r)
+                    richiestaFuoco = null
+                } else {
+                    @Suppress("DEPRECATION")
+                    am.abandonAudioFocus(null)
+                }
+                true
+            }
+        } catch (e: Exception) {
+            // Un telefono che non risponde non deve zittire il coach.
+            true
+        }
+    }
+
+    private fun inChiamata(): Boolean {
+        return try {
+            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val modo = am.mode
+            modo == AudioManager.MODE_IN_CALL ||
+                modo == AudioManager.MODE_IN_COMMUNICATION ||
+                modo == AudioManager.MODE_RINGTONE
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun livelloBatteria(): Int {
+        return try {
+            val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        } catch (e: Exception) {
+            -1
+        }
+    }
+
     private fun chiediBluetooth(): Boolean = try {
         startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
         true

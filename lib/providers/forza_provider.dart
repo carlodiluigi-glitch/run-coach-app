@@ -5,6 +5,7 @@ import '../models/training_plan.dart';
 import '../services/forza_service.dart';
 import '../services/forza_store.dart';
 import '../services/plan_service.dart';
+import '../services/rientro_service.dart';
 import '../services/storage_service.dart';
 
 /// Il potenziamento: preferenze, sedute fatte e il posto della forza nel
@@ -71,23 +72,35 @@ class ForzaProvider extends ChangeNotifier {
   }
 
   /// I posti della forza in una settimana del piano.
-  List<SlotForza> slotsFor(TrainingPlan plan, PlanWeek week) {
+  ///
+  /// Con una [pausa]: niente forza mentre sei fermo e nella prima settimana
+  /// di rientro.
+  List<SlotForza> slotsFor(
+    TrainingPlan plan,
+    PlanWeek week, {
+    PausaPiano? pausa,
+  }) {
     if (!_dati.attiva) return const <SlotForza>[];
     final int i = plan.weeks.indexOf(week);
-    return _service.slotsFor(
-      plan,
-      week,
-      scarico: _plan.isDownWeek(i < 0 ? week.number - 1 : i, week.phase),
-      livelloScelto: _dati.livello,
-    );
+    return _service
+        .slotsFor(
+          plan,
+          week,
+          scarico: _plan.isDownWeek(i < 0 ? week.number - 1 : i, week.phase),
+          livelloScelto: _dati.livello,
+        )
+        .where((SlotForza s) => !_rientro.senzaForza(pausa, s.data))
+        .toList();
   }
 
+  static const RientroService _rientro = RientroService();
+
   /// Il posto della forza in quel giorno, se il piano ne ha uno.
-  SlotForza? slotIl(TrainingPlan? plan, DateTime giorno) {
+  SlotForza? slotIl(TrainingPlan? plan, DateTime giorno, {PausaPiano? pausa}) {
     if (plan == null || !_dati.attiva) return null;
     final PlanWeek? w = plan.weekFor(giorno);
     if (w == null) return null;
-    for (final SlotForza s in slotsFor(plan, w)) {
+    for (final SlotForza s in slotsFor(plan, w, pausa: pausa)) {
       if (_stessoGiorno(s.data, giorno)) return s;
     }
     return null;
