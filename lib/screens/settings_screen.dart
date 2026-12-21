@@ -627,6 +627,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: settings.mapEnabled,
                     onChanged: provider.setMapEnabled,
                   ),
+                  ListTile(
+                    leading: Icon(Icons.network_check_rounded, color: p.blue),
+                    title: const Text('Prova la mappa'),
+                    subtitle: const Text(
+                        'Scarica un pezzo di mappa e dice se arriva'),
+                    onTap: () async {
+                      final ScaffoldMessengerState m =
+                          ScaffoldMessenger.of(context);
+                      m.showSnackBar(const SnackBar(
+                        content: Text('Provo a scaricare la mappa…'),
+                        duration: Duration(seconds: 2),
+                      ));
+                      final String esito = await const MapTileService().prova();
+                      m.hideCurrentSnackBar();
+                      m.showSnackBar(SnackBar(
+                        content: Text(esito),
+                        duration: const Duration(seconds: 8),
+                      ));
+                    },
+                  ),
                 ],
               ),
             ],

@@ -51,6 +51,9 @@ class _RouteMapState extends State<RouteMap> {
   Size? _ultimaMisura;
   bool _caricando = false;
 
+  /// Perche' la mappa e' rimasta vuota, da dire sotto il disegno.
+  String? _problema;
+
   @override
   void dispose() {
     for (final ui.Image img in _immagini.values) {
@@ -73,13 +76,16 @@ class _RouteMapState extends State<RouteMap> {
     );
     if (vista == null) {
       _caricando = false;
+      if (mounted) {
+        setState(() => _problema = 'percorso troppo esteso per la mappa');
+      }
       return;
     }
     if (mounted) setState(() => _view = vista);
 
     // Con il tema scuro la mappa notturna di TomTom: una mappa chiara su una
     // schermata nera abbaglia.
-    final String stile = AppPalette.of(context).isDark ? 'night' : 'main';
+    String stile = AppPalette.of(context).isDark ? 'night' : 'main';
 
     // Un riquadro alla volta: in parallelo si aprirebbero sedici connessioni
     // insieme, e i server di mappe le contano come abuso.
@@ -88,7 +94,13 @@ class _RouteMapState extends State<RouteMap> {
       final String k = _chiave(t);
       if (_immagini.containsKey(k)) continue;
 
-      final File? file = await _service.tileFile(t, stile: stile);
+      File? file = await _service.tileFile(t, stile: stile);
+      // Se la mappa notturna non arriva, si prova quella chiara prima di
+      // arrendersi: meglio una mappa chiara che nessuna.
+      if (file == null && stile != 'main' && _immagini.isEmpty) {
+        stile = 'main';
+        file = await _service.tileFile(t, stile: stile);
+      }
       if (file == null || !mounted) continue;
 
       final ui.Image? img = await _decodifica(file);
@@ -100,6 +112,10 @@ class _RouteMapState extends State<RouteMap> {
       setState(() => _immagini[k] = img);
     }
     _caricando = false;
+    if (mounted && _immagini.isEmpty) {
+      setState(() => _problema =
+          MapTileService.ultimoProblema ?? 'nessun riquadro arrivato');
+    }
   }
 
   Future<ui.Image?> _decodifica(File file) async {
@@ -150,6 +166,18 @@ class _RouteMapState extends State<RouteMap> {
                 // Finche' non si sa nemmeno la vista, il disegno semplice.
                 RouteShape(route: widget.route, height: widget.height),
 
+              if (!conMappa && _problema != null)
+                Positioned(
+                  left: 6,
+                  right: 6,
+                  bottom: 4,
+                  child: Text(
+                    'Mappa non arrivata: $_problema',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10, color: p.inkFaint),
+                  ),
+                ),
               if (conMappa)
                 Positioned(
                   right: 6,

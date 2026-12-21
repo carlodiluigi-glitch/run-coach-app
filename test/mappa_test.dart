@@ -271,6 +271,8 @@ void main() {
       const MapTile t =
           MapTile(zoom: 15, x: 1, y: 1, offsetX: 0, offsetY: 0);
       expect(await service.tileFile(t), isNull);
+      // E la prova nelle impostazioni lo dice, invece di restare muta.
+      expect(await service.prova(), contains('non ha la chiave'));
     });
 
     test('c\'è un\'attribuzione, e non è vuota', () {

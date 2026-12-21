@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -58,6 +59,29 @@ class MapTileService {
 
   /// Da mostrare sotto la mappa. Obbligatoria.
   static const String attribution = '© TomTom';
+
+  /// L'ultimo motivo per cui un riquadro non e' arrivato, in parole: lo
+  /// mostra la mappa quando resta vuota, e la prova nelle impostazioni.
+  /// Prima un riquadro mancato spariva in silenzio, e "la mappa non c'e'"
+  /// poteva voler dire dieci cose diverse.
+  static String? ultimoProblema;
+
+  /// Scarica un riquadro (il mondo intero, zoom 0) senza guardare la memoria,
+  /// e dice com'e' andata: per il pulsante "Prova la mappa".
+  Future<String> prova() async {
+    if (!disponibile) {
+      return 'Questa versione di Falcata non ha la chiave della mappa.';
+    }
+    ultimoProblema = null;
+    const MapTile mondo =
+        MapTile(zoom: 0, x: 0, y: 0, offsetX: 0, offsetY: 0);
+    final Uint8List? dati = await _download(mondo, 'main');
+    if (dati != null && dati.isNotEmpty) {
+      return 'Funziona: TomTom ha mandato la mappa '
+          '(${(dati.length / 1024).toStringAsFixed(0)} KB).';
+    }
+    return 'Non funziona: ${ultimoProblema ?? 'motivo sconosciuto'}.';
+  }
 
   static const String userAgent = 'Falcata (app di corsa)';
 
@@ -235,8 +259,38 @@ class MapTileService {
       return file;
     } catch (error) {
       debugPrint('MapTileService: riquadro non disponibile ($error)');
+      ultimoProblema = 'non si riesce a salvare la mappa nel telefono '
+          '(${error.runtimeType})';
       return null;
     }
+  }
+
+  static String _spiega(int codice) {
+    switch (codice) {
+      case 401:
+      case 403:
+        return 'TomTom rifiuta la chiave (codice $codice)';
+      case 429:
+        return 'troppe richieste a TomTom oggi (codice 429)';
+      default:
+        return codice >= 500
+            ? 'il server di TomTom ha un problema (codice $codice)'
+            : 'TomTom ha risposto con il codice $codice';
+    }
+  }
+
+  static String _spiegaErrore(Object error) {
+    if (error is SocketException) {
+      return 'il telefono non raggiunge internet (${error.message})';
+    }
+    if (error is HandshakeException) {
+      return 'connessione sicura rifiutata (${error.message})';
+    }
+    if (error is TimeoutException) {
+      return 'TomTom non ha risposto in tempo';
+    }
+    final String t = error.toString();
+    return t.length > 120 ? t.substring(0, 120) : t;
   }
 
   Future<Uint8List?> _download(MapTile tile, String stile) async {
@@ -249,12 +303,17 @@ class MapTileService {
       final HttpClientRequest richiesta = await client.getUrl(Uri.parse(url));
       final HttpClientResponse risposta =
           await richiesta.close().timeout(const Duration(seconds: 12));
-      if (risposta.statusCode != 200) return null;
+      if (risposta.statusCode != 200) {
+        ultimoProblema = _spiega(risposta.statusCode);
+        await risposta.drain<void>();
+        return null;
+      }
       final List<int> bytes =
           await consolidateHttpClientResponseBytes(risposta);
       return Uint8List.fromList(bytes);
     } catch (error) {
       debugPrint('MapTileService: scaricamento fallito ($error)');
+      ultimoProblema = _spiegaErrore(error);
       return null;
     } finally {
       client.close(force: true);
