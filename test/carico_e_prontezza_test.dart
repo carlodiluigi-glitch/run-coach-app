@@ -285,7 +285,7 @@ void main() {
       expect(dopoQualita.score < riposato.score, isTrue,
           reason: 'riposato ${riposato.score}, dopo ${dopoQualita.score}');
       expect(
-          dopoQualita.reasons.any((String m) => m.contains('qualita')), isTrue);
+          dopoQualita.reasons.any((String m) => m.contains('qualità')), isTrue);
     });
 
     test('senza check-in il numero c\'è ma la fiducia scende', () {
@@ -326,7 +326,7 @@ void main() {
       expect(r.band.allowsQuality, isFalse,
           reason: 'punteggio ${r.score}, fascia ${r.band.label}: il giorno '
               'dopo le ripetute non si fa altra qualità');
-      expect(r.reasons.first.contains('qualita'), isTrue);
+      expect(r.reasons.first.contains('qualità'), isTrue);
     });
 
     test('il motivo mostrato deve avere spostato il numero', () {

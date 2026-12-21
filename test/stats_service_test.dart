@@ -78,7 +78,7 @@ void main() {
       );
       expect(result.hasEnoughData, isFalse);
       expect(result.percentChange, isNull);
-      expect(result.message, contains('Servono piu'));
+      expect(result.message, contains('Servono più'));
     });
 
     test('rileva un miglioramento del passo', () {

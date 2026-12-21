@@ -290,7 +290,7 @@ void main() {
         actual: hard,
       );
       expect(note, isNotNull);
-      expect(note!.contains('qualita'), isTrue);
+      expect(note!.contains('qualità'), isTrue);
     });
 
     test('quando combacia non si dice niente', () {
