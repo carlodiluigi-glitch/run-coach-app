@@ -85,7 +85,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   for (final StatsPeriod per in StatsPeriod.values)
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
-                      child: _PeriodChip(
+                      child: PeriodChip(
                         label: per.label,
                         selected: per == _period,
                         onTap: () => setState(() => _period = per),
@@ -97,7 +97,7 @@ class _StatsScreenState extends State<StatsScreen> {
             const SizedBox(height: 14),
 
             // --------------------------------------------- la scheda scura
-            _VolumeCard(summary: periodo),
+            PeriodVolumeCard(summary: periodo),
             const SizedBox(height: 12),
 
             // ------------------------------------------- i numeri del periodo
@@ -202,8 +202,8 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 }
 
-class _PeriodChip extends StatelessWidget {
-  const _PeriodChip({
+class PeriodChip extends StatelessWidget {
+  const PeriodChip({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -240,8 +240,8 @@ class _PeriodChip extends StatelessWidget {
 
 /// La scheda scura: i chilometri del periodo in corso e le barre di quelli
 /// prima.
-class _VolumeCard extends StatelessWidget {
-  const _VolumeCard({required this.summary});
+class PeriodVolumeCard extends StatelessWidget {
+  const PeriodVolumeCard({required this.summary});
 
   final PeriodSummary summary;
 

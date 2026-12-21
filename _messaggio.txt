@@ -1,1 +1,11 @@
-Correzione 2.20.0: quattro test cercavano le parole senza accento (qualita, Servono piu)
+2.20.1 - Falcata a schede (seconda parte): Piano e Corse, piani fino a 35 settimane
+
+- Piano: la settimana in sette righe corte, una per giorno (anche il
+  riposo), con il colore della seduta, la spunta verde e i km fatti.
+  Solo la seduta di oggi resta grande, con il pulsante per partire.
+- Piano: riquadri "Allenamenti" e "Una gara"; l'elenco di tutte le
+  settimane è chiuso e si apre con un tocco.
+- Corse: in cima settimana / mese / anno / sempre con i chilometri e le
+  barre, sotto Statistiche e Record e poi lo storico.
+- Un piano con gara può durare fino a 35 settimane (prima 24): una
+  preparazione da dicembre a giugno ci sta tutta.

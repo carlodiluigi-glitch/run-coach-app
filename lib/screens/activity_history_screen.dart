@@ -7,10 +7,12 @@ import '../models/running_activity.dart';
 import '../models/running_shoe.dart';
 import '../providers/activity_provider.dart';
 import '../providers/shoe_provider.dart';
+import '../services/period_stats.dart';
 import '../services/session_classifier.dart';
 import '../utils/formatters.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/workout_blocks.dart';
+import 'stats_screen.dart';
 
 /// Storico di tutte le attivita' salvate.
 ///
@@ -139,6 +141,10 @@ class ActivityHistoryScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 14),
+                        // I chilometri del periodo, con le barre: la prima
+                        // cosa che si guarda delle proprie corse.
+                        const _RiepilogoPeriodo(),
                       ],
                     ),
                   );
@@ -449,6 +455,52 @@ class _Scorciatoia extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Settimana, mese, anno o sempre: i chilometri del periodo e le barre di
+/// quelli prima. La stessa scheda scura delle Statistiche, qui in cima alle
+/// corse.
+class _RiepilogoPeriodo extends StatefulWidget {
+  const _RiepilogoPeriodo();
+
+  @override
+  State<_RiepilogoPeriodo> createState() => _RiepilogoPeriodoState();
+}
+
+class _RiepilogoPeriodoState extends State<_RiepilogoPeriodo> {
+  StatsPeriod _period = StatsPeriod.month;
+
+  @override
+  Widget build(BuildContext context) {
+    final PeriodSummary periodo = PeriodStats.summarize(
+      context.watch<ActivityProvider>().activities,
+      _period,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: <Widget>[
+              for (final StatsPeriod per in StatsPeriod.values)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: PeriodChip(
+                    label: per.label,
+                    selected: per == _period,
+                    onTap: () => setState(() => _period = per),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        PeriodVolumeCard(summary: periodo),
+      ],
     );
   }
 }

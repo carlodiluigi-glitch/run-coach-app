@@ -34,7 +34,7 @@ void main() {
 
   group('fasi', () {
     test('le fasi coprono tutte le settimane e sono in ordine', () {
-      for (final int weeks in <int>[4, 6, 8, 10, 12, 14, 16, 18, 20, 24]) {
+      for (final int weeks in <int>[4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 30, 35]) {
         final List<PlanPhase> phases =
             service.phasesFor(weeks, RaceGoal.tenK);
         expect(phases.length, weeks, reason: '$weeks settimane');
@@ -51,6 +51,23 @@ void main() {
 
         // Un piano con obiettivo finisce sempre in scarico.
         expect(phases.last, PlanPhase.taper, reason: '$weeks settimane');
+      }
+    });
+
+    test('una preparazione di 35 settimane (da dicembre a giugno) si fa', () {
+      expect(RaceGoal.tenK.maxWeeks, greaterThanOrEqualTo(35));
+      final TrainingPlan? plan = service.generate(config(weeks: 35));
+      expect(plan, isNotNull);
+      expect(plan!.weeks.length, 35);
+      // Una base lunga, uno specifico breve: non quattro mesi di ripetute.
+      final int specifico =
+          plan.weeks.where((PlanWeek w) => w.phase == PlanPhase.peak).length;
+      expect(specifico, lessThanOrEqualTo(4));
+      expect(plan.weeks.first.phase, PlanPhase.base);
+      // Il volume cresce piano: mai oltre una volta e mezza (e poco piu')
+      // quello di partenza.
+      for (final PlanWeek w in plan.weeks) {
+        expect(w.targetKm, lessThanOrEqualTo(30 * 1.56));
       }
     });
 

@@ -63,7 +63,9 @@ extension RaceGoalInfo on RaceGoal {
   int get minWeeks => this == RaceGoal.marathon ? 12 : 4;
 
   /// Senza gara non c'e' una data che chiuda il piano: si arriva a un anno.
-  int get maxWeeks => this == RaceGoal.fitness ? 52 : 24;
+  /// Con una gara si arriva a 35 settimane: una preparazione da dicembre a
+  /// giugno ci sta tutta, con una base lunga.
+  int get maxWeeks => this == RaceGoal.fitness ? 52 : 35;
 
   /// Lunghezza massima del lungo, in metri. Oltre, si accumula fatica senza
   /// aggiungere adattamento.
