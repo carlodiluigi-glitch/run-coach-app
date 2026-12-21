@@ -749,7 +749,8 @@ class WarmupSpeech {
       case WarmupVerdictKind.tired:
         // Il consiglio "per la qualita' non e' giornata" qui non serve: e'
         // gia' un lento.
-        return 'Controllo della forma: ${v.message.split(' Per la ').first} '
+        return 'Controllo della forma: '
+            '${_senzaVaiPure(v.message.split(' Per la ').first)} '
             'Oggi resta tranquillo: se ti senti pesante, accorcia.';
       case WarmupVerdictKind.learning:
         return 'Controllo della forma fatto: sto ancora imparando il tuo '
