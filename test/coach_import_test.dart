@@ -122,7 +122,7 @@ Buona settimana!''';
       expect(r.errors.single, contains('collinare'));
     });
 
-    test('il 30 febbraio non e\' una data', () {
+    test('il 30 febbraio non è una data', () {
       final CoachImportResult r = imp.parse(
           blocco(lento).replaceFirst('2026-11-09', '2026-02-30'),
           now: adesso);
@@ -131,7 +131,7 @@ Buona settimana!''';
   });
 
   group('controlli', () {
-    test('due sedute di qualita\' attaccate: da correggere', () {
+    test('due sedute di qualità attaccate: da correggere', () {
       final String soglia = ripetute
           .replaceFirst('2026-11-12', '2026-11-13')
           .replaceFirst('"ripetute"', '"soglia"');
@@ -142,7 +142,7 @@ Buona settimana!''';
       expect(c.any((CoachCheck x) => x.blocking), isTrue);
     });
 
-    test('qualita\' il giorno prima del lungo: da correggere', () {
+    test('qualità il giorno prima del lungo: da correggere', () {
       const String lungo = '''
         {"data": "2026-11-13", "tipo": "lungo",
          "fasi": [{"ripeti": 1, "passi": [{"tipo": "corsa", "secondi": 5400}]}]}''';
@@ -163,7 +163,7 @@ Buona settimana!''';
       expect(c.where((CoachCheck x) => x.blocking), isEmpty);
     });
 
-    test('un carico che sale troppo e\' un avviso', () {
+    test('un carico che sale troppo è un avviso', () {
       // Quattro settimane da 20 km, poi una proposta da circa 60.
       final List<RunningActivity> storico = <RunningActivity>[
         for (int s = 1; s <= 4; s++)
@@ -198,7 +198,7 @@ Buona settimana!''';
       expect(back.reason, w.reason);
     });
 
-    test('copre sette giorni, non uno di piu\'', () {
+    test('copre sette giorni, non uno di più', () {
       final CoachWeek w =
           imp.parse(blocco(lento), now: adesso).week!;
       expect(w.covers(DateTime(2026, 11, 9, 7)), isTrue);
@@ -247,7 +247,7 @@ Buona settimana!''';
       expect(g[DateTime(2026, 11, 3)]!.fromMidnight, isFalse);
     });
 
-    test('a cavallo di mezzanotte: diviso in proporzione, ed e\' una stima',
+    test('a cavallo di mezzanotte: diviso in proporzione, ed è una stima',
         () {
       final Map<DateTime, DaySteps> g = DailySteps.perDay(<StepSample>[
         StepSample(at: DateTime(2026, 11, 3, 20), steps: 0, bootAt: accensione),

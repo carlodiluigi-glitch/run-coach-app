@@ -85,7 +85,7 @@ void main() {
           corsa(id: 'a', giorniFa: 3, v: 3.0, fc: 188),
         ], eta)?.max,
         188,
-        reason: 'visto nelle corse piu\' alto della stima: si alza',
+        reason: 'visto nelle corse più alto della stima: si alza',
       );
       expect(
         HeartModel.basic(<RunningActivity>[
@@ -119,7 +119,7 @@ void main() {
       expect(m.expectedAt(3.0)!, closeTo(135, 2));
     });
 
-    test('il cuore a parita\' di passo: +10 battiti si vedono', () {
+    test('il cuore a parità di passo: +10 battiti si vedono', () {
       final List<RunningActivity> storia = <RunningActivity>[
         corsa(id: 'a', giorniFa: 9, v: 2.6),
         corsa(id: 'b', giorniFa: 7, v: 2.9),
@@ -139,7 +139,7 @@ void main() {
     const TrainingLoadEngine engine = TrainingLoadEngine();
     const HeartModel cuore = HeartModel(max: 185, learnedThreshold: 160);
 
-    test('un lento al caldo costa di piu\' col battito', () {
+    test('un lento al caldo costa di più col battito', () {
       // 5:45 al km, ma a battito di soglia.
       final RunningActivity caldo =
           corsa(id: 'h', giorniFa: 1, v: 2.9, fc: 160);
@@ -155,7 +155,7 @@ void main() {
       expect(
         engine.loadOf(lento, zones, heart: cuore),
         closeTo(engine.loadOf(lento, zones)!, 0.01),
-        reason: 'si tiene la piu\' alta delle due intensita\'',
+        reason: 'si tiene la più alta delle due intensità',
       );
     });
 
@@ -226,7 +226,7 @@ void main() {
       expect(a.explanation, contains('ancora incerta'));
     });
 
-    test('il battito non rende piu\' facile quello che il passo dice duro',
+    test('il battito non rende più facile quello che il passo dice duro',
         () {
       final RunningActivity forte =
           corsa(id: 'f', giorniFa: 1, v: vSoglia, minuti: 30, fc: 110);
@@ -239,7 +239,7 @@ void main() {
     const ReadinessEngine r = ReadinessEngine();
     final TrainingLoadState vuoto = TrainingLoadState.empty(adesso);
 
-    test('cuore piu\' alto del solito: giu\' di dieci, e lo dice per primo',
+    test('cuore più alto del solito: giù di dieci, e lo dice per primo',
         () {
       final Readiness base = r.compute(load: vuoto, now: adesso);
       final Readiness stanco =
@@ -248,14 +248,14 @@ void main() {
       expect(stanco.reasons.first, contains('battito'));
     });
 
-    test('un po\' piu\' alto: giu\' di cinque; piu\' basso: su di tre', () {
+    test('un po\' più alto: giù di cinque; più basso: su di tre', () {
       final int base = r.compute(load: vuoto, now: adesso).score;
       expect(r.compute(load: vuoto, now: adesso, heartDrift: 6).score,
           base - 5);
       expect(r.compute(load: vuoto, now: adesso, heartDrift: -5).score,
           base + 3);
       expect(r.compute(load: vuoto, now: adesso, heartDrift: 2).score, base,
-          reason: 'due battiti sono la variabilita\' di tutti i giorni');
+          reason: 'due battiti sono la variabilità di tutti i giorni');
     });
   });
 
@@ -310,7 +310,7 @@ void main() {
       );
     });
 
-    test('il tratto piu\' veloce sa dove sta', () {
+    test('il tratto più veloce sa dove sta', () {
       final RunningActivity a = corsa(id: 'r', giorniFa: 2, v: 3.0);
       final FastestSegment t =
           const RecordsService().fastestSegment(a.route, 3000)!;

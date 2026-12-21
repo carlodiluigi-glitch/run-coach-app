@@ -73,7 +73,7 @@ class PerceivedEffort {
       case 9:
         return 'Non parlavi. Volevi che finisse.';
       default:
-        return 'Non avresti retto un minuto in piu\'.';
+        return 'Non avresti retto un minuto in più.';
     }
   }
 

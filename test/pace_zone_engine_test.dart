@@ -67,7 +67,7 @@ void main() {
       );
 
   group('zone di allenamento', () {
-    test('le zone sono ordinate dalla piu\' lenta alla piu\' veloce', () {
+    test('le zone sono ordinate dalla più lenta alla più veloce', () {
       for (final double vdot in <double>[30, 32, 40, 50, 60, 70, 80]) {
         for (final double conf in <double>[0.1, 0.5, 0.9]) {
           final TrainingZones? zones =
@@ -81,7 +81,7 @@ void main() {
               final double faster = zones[chain[i]].centre;
               expect(slower > faster, isTrue,
                   reason: 'VDOT $vdot fiducia $conf: '
-                      '${chain[i - 1].label} ($slower) deve essere piu\' '
+                      '${chain[i - 1].label} ($slower) deve essere più '
                       'lento di ${chain[i].label} ($faster)');
             }
           }
@@ -171,7 +171,7 @@ void main() {
     });
   });
 
-  group('SCENARIO F - riconoscere cosa e\' stato corso davvero', () {
+  group('SCENARIO F - riconoscere cosa è stato corso davvero', () {
     final TrainingZones zones = engine.zonesFor(index(50))!;
     final double easyPace = zones[TrainingZone.easy].centre;
     final double thresholdPace = zones[TrainingZone.threshold].centre;
@@ -216,7 +216,7 @@ void main() {
 
       expect(result.intensity, SessionIntensity.hard);
       expect(result.qualityMinutes > 15, isTrue,
-          reason: 'solo ${result.qualityMinutes} minuti di qualita\'');
+          reason: 'solo ${result.qualityMinutes} minuti di qualità');
       expect(result.intensity.countsAsQuality, isTrue);
     });
 
@@ -233,7 +233,7 @@ void main() {
       expect(result.intensity, SessionIntensity.hard);
     });
 
-    test('la spiegazione dice sempre perche\'', () {
+    test('la spiegazione dice sempre perché', () {
       final SessionAnalysis result = classifier.analyse(
         activityFrom(<List<double>>[
           <double>[6000, easyPace],
@@ -257,7 +257,7 @@ void main() {
       expect(result.explanation.contains('passo medio'), isTrue);
     });
 
-    test('attivita\' vuota non fa esplodere niente', () {
+    test('attività vuota non fa esplodere niente', () {
       final RunningActivity empty = RunningActivity(
         id: 'y',
         startTime: now,
@@ -275,7 +275,7 @@ void main() {
   group('previsto contro effettivo', () {
     final TrainingZones zones = engine.zonesFor(index(50))!;
 
-    test('un facile corso duro viene segnalato come qualita\'', () {
+    test('un facile corso duro viene segnalato come qualità', () {
       final SessionAnalysis hard = classifier.analyse(
         activityFrom(<List<double>>[
           <double>[2000, zones[TrainingZone.easy].centre],
@@ -309,7 +309,7 @@ void main() {
       );
     });
 
-    test('una qualita\' non fatta viene segnalata', () {
+    test('una qualità non fatta viene segnalata', () {
       final SessionAnalysis easy = classifier.analyse(
         activityFrom(<List<double>>[
           <double>[8000, zones[TrainingZone.easy].centre],

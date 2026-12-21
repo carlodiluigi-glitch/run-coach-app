@@ -92,7 +92,7 @@ void main() {
           reason: 'lento $lento, soglia $sogliaPunti');
     });
 
-    test('piu\' corto ma piu\' forte puo\' pesare di piu\'', () {
+    test('più corto ma più forte può pesare di più', () {
       // Mezz'ora di ripetute contro un'ora di lento: meno chilometri, piu'
       // carico. E' esattamente quello che i chilometri non sanno dire.
       final double ripetute = load.loadOf(
@@ -172,7 +172,7 @@ void main() {
 
       expect(stato.isEmpty, isFalse);
       expect(stato.isReliable, isFalse,
-          reason: 'con dieci giorni di storico la media a 28 non e\' piena');
+          reason: 'con dieci giorni di storico la media a 28 non è piena');
       expect(stato.headline.contains('imparando'), isTrue);
     });
 
@@ -245,10 +245,10 @@ void main() {
       expect(r.band.allowsQuality, isFalse,
           reason: 'punteggio ${r.score}, fascia ${r.band.label}');
       expect(r.reasons.first.contains('dolore'), isTrue,
-          reason: 'il motivo piu\' importante deve essere il primo');
+          reason: 'il motivo più importante deve essere il primo');
     });
 
-    test('gambe ottime e riposo danno piu\' di gambe pesanti', () {
+    test('gambe ottime e riposo danno più di gambe pesanti', () {
       final TrainingLoadState stato = statoNormale();
       final Readiness bene = readiness.compute(
         load: stato,
@@ -268,7 +268,7 @@ void main() {
           isTrue);
     });
 
-    test('una qualita\' fatta ieri abbassa oggi', () {
+    test('una qualità fatta ieri abbassa oggi', () {
       final TrainingLoadState stato = statoNormale();
       final DailyCheckIn c =
           DailyCheckIn(date: oggi, sleep: 4, legs: 4, motivation: 4);
@@ -288,7 +288,7 @@ void main() {
           dopoQualita.reasons.any((String m) => m.contains('qualita')), isTrue);
     });
 
-    test('senza check-in il numero c\'e\' ma la fiducia scende', () {
+    test('senza check-in il numero c\'è ma la fiducia scende', () {
       final TrainingLoadState stato = statoNormale();
       final Readiness senza = readiness.compute(load: stato, now: oggi);
       final Readiness con = readiness.compute(
@@ -302,13 +302,13 @@ void main() {
       expect(senza.reasons.any((String m) => m.contains('check-in')), isTrue);
     });
 
-    test('c\'e\' sempre almeno un motivo', () {
+    test('c\'è sempre almeno un motivo', () {
       final Readiness r = readiness.compute(
         load: TrainingLoadState.empty(oggi),
         now: oggi,
       );
       expect(r.reasons.isNotEmpty, isTrue,
-          reason: 'un numero senza motivi e\' un oracolo');
+          reason: 'un numero senza motivi è un oracolo');
       expect(r.score >= 0 && r.score <= 100, isTrue);
     });
 
@@ -325,7 +325,7 @@ void main() {
 
       expect(r.band.allowsQuality, isFalse,
           reason: 'punteggio ${r.score}, fascia ${r.band.label}: il giorno '
-              'dopo le ripetute non si fa altra qualita\'');
+              'dopo le ripetute non si fa altra qualità');
       expect(r.reasons.first.contains('qualita'), isTrue);
     });
 
@@ -353,7 +353,7 @@ void main() {
         now: oggi,
       );
       expect(r.score < 70, isTrue,
-          reason: 'punteggio ${r.score}: non si puo\' dire "pronto" senza '
+          reason: 'punteggio ${r.score}: non si può dire "pronto" senza '
               'nessun dato');
       expect(r.confidence < 0.5, isTrue,
           reason: 'e la fiducia deve essere bassa');

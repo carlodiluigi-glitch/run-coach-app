@@ -421,11 +421,11 @@ class TrainingLoadState {
     final double? ratio = loadRatio;
     if (ratio == null) return 'Carico in costruzione.';
     if (ratio >= 1.35) {
-      return 'Stai caricando molto piu\' del tuo solito: e\' la fase in cui '
+      return 'Stai caricando molto più del tuo solito: è la fase in cui '
           'ci si fa male.';
     }
-    if (ratio >= 1.15) return 'Stai caricando piu\' del solito.';
-    if (ratio <= 0.75) return 'Sei in scarico: il carico e\' sotto il tuo solito.';
+    if (ratio >= 1.15) return 'Stai caricando più del solito.';
+    if (ratio <= 0.75) return 'Sei in scarico: il carico è sotto il tuo solito.';
     return 'Carico in linea con il tuo solito.';
   }
 

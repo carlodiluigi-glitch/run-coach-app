@@ -50,7 +50,7 @@ class UnlockScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     'Tutto quello che fa una normale app di corsa, in Falcata '
-                    'e\' gratis e resta gratis. Si paga solo la parte che le '
+                    'è gratis e resta gratis. Si paga solo la parte che le '
                     'altre non hanno: il piano che si scrive sui giorni che hai '
                     'davvero, i passi calcolati sulla tua forma di adesso, e il '
                     'conto di quanto ti stai caricando.\n\n'
@@ -93,9 +93,9 @@ class UnlockScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Falcata non e\' ancora sul Play Store, quindi per ora '
-                        'hai tutto aperto. Quando ci sara\', questa schermata '
-                        'avra\' il pulsante per comprare: '
+                        'Falcata non è ancora sul Play Store, quindi per ora '
+                        'hai tutto aperto. Quando ci sarà, questa schermata '
+                        'avrà il pulsante per comprare: '
                         '${LicenseState.priceLabel}, una volta sola.',
                         style: AppText.body.copyWith(color: p.inkSoft),
                       ),

@@ -85,7 +85,7 @@ class _ImportScreenState extends State<ImportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Se corri gia\' da prima',
+                    'Se corri già da prima',
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 8),
@@ -93,13 +93,13 @@ class _ImportScreenState extends State<ImportScreen> {
                     'Falcata ricava la tua forma, i ritmi di allenamento e il '
                     'volume di partenza del piano dalle corse che ha in '
                     'archivio. Appena installata non ne ha nessuna, e per '
-                    'qualche settimana non puo\' dirti granche\'.\n\n'
+                    'qualche settimana non può dirti granché.\n\n'
                     'Se hai le tue corse in file GPX, TCX o FIT - Strava, '
-                    'Garmin, Polar, Suunto e quasi tutti li esportano cosi\' - '
+                    'Garmin, Polar, Suunto e quasi tutti li esportano così - '
                     'portale dentro e l\'app parte sapendo chi sei.\n\n'
                     'Puoi sceglierne tanti insieme, oppure lo zip con '
                     'l\'archivio completo che Garmin ti manda per email: '
-                    'leggo io tutto quello che c\'e\' dentro.',
+                    'leggo io tutto quello che c\'è dentro.',
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
@@ -303,7 +303,7 @@ class _ImportScreenState extends State<ImportScreen> {
               child: Text(
                 'La distanza delle corse importate viene ricalcolata con lo '
                 'stesso metodo che Falcata usa durante una corsa, non copiata '
-                'dal file: cosi\' una corsa importata e una registrata si '
+                'dal file: così una corsa importata e una registrata si '
                 'possono confrontare. Pedalate, camminate, tapis roulant e '
                 'tracce in macchina vengono riconosciute e lasciate fuori; '
                 'la stessa corsa in due file diversi entra una volta sola.\n\n'
@@ -361,7 +361,7 @@ class _ImportScreenState extends State<ImportScreen> {
       try {
         r = await compute(_leggiFile, <Object>[bytes, nomi[i]]);
       } catch (_) {
-        r = GpxResult.failed('${nomi[i]} non si e\' potuto leggere.');
+        r = GpxResult.failed('${nomi[i]} non si è potuto leggere.');
       }
       if (!mounted) return;
       conto.aggiungi(r);
@@ -398,7 +398,7 @@ class _ImportScreenState extends State<ImportScreen> {
 
     if (corse.isEmpty) {
       setState(() {
-        _esitoExport = 'Non c\'e\' nessuna corsa con il GPS da esportare.';
+        _esitoExport = 'Non c\'è nessuna corsa con il GPS da esportare.';
         _esitoExportBuono = false;
       });
       return;
@@ -454,22 +454,22 @@ class _ImportScreenState extends State<ImportScreen> {
     final String quante = scritte == 1 ? '1 corsa' : '$scritte corse';
     final String dove = modo == 'zip'
         ? 'Lo zip si apre sul computer; poi su Garmin Connect ("Importa '
-            'dati") o su Strava ("Carica attivita\'") scegli i file tutti '
+            'dati") o su Strava ("Carica attività") scegli i file tutti '
             'insieme.'
         : 'Su Garmin Connect ("Importa dati") o su Strava ("Carica '
-            'attivita\'") puoi sceglierli tutti insieme.';
+            'attività") puoi sceglierli tutti insieme.';
     final List<String> righe = <String>[
       if (scritte > 0) 'Esportate $quante in GPX. $dove',
       if (scritte == 0) 'Non sono riuscito a scrivere i file.',
       if (fallite > 0 && scritte > 0)
         fallite == 1
-            ? 'Una non si e\' potuta scrivere.'
+            ? 'Una non si è potuta scrivere.'
             : '$fallite non si sono potute scrivere.',
       if (!chiuso && scritte > 0 && modo == 'zip')
         'Lo zip potrebbe essere incompleto: riprova.',
       if (senzaGps > 0)
         senzaGps == 1
-            ? 'Una corsa senza GPS e\' rimasta fuori.'
+            ? 'Una corsa senza GPS è rimasta fuori.'
             : '$senzaGps corse senza GPS sono rimaste fuori.',
     ];
 

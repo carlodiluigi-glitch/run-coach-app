@@ -54,7 +54,7 @@ void main() {
     ];
   }
 
-  group('la proiezione e\' quella del resto del mondo', () {
+  group('la proiezione è quella del resto del mondo', () {
     test('coincide con la formula ufficiale, in quattro continenti', () {
       const List<List<double>> posti = <List<double>>[
         <double>[41.9028, 12.4964], // Roma
@@ -148,7 +148,7 @@ void main() {
       expect(vista!.tileCount <= MapTileService.maxTiles, isTrue);
     });
 
-    test('piu\' lunga e\' la corsa, piu\' larga la vista', () {
+    test('più lunga è la corsa, più larga la vista', () {
       final MapView? corta =
           service.viewFor(giro(45.46, 9.19, 2), widthPx: 360, heightPx: 220);
       final MapView? lunga =
@@ -176,7 +176,7 @@ void main() {
       }
     });
 
-    test('il percorso e\' centrato, con un margine su tutti i lati', () {
+    test('il percorso è centrato, con un margine su tutti i lati', () {
       const double w = 360;
       const double h = 220;
       final List<RoutePoint> percorso = giro(45.46, 9.19, 8);
@@ -228,7 +228,7 @@ void main() {
       }
     });
 
-    test('un punto solo non e\' un percorso', () {
+    test('un punto solo non è un percorso', () {
       expect(service.viewFor(const <RoutePoint>[], widthPx: 360, heightPx: 220),
           isNull);
       expect(
@@ -259,7 +259,7 @@ void main() {
       expect(MapTileService.tileUrlTemplate.contains('{y}'), isTrue);
     });
 
-    test('c\'e\' un\'attribuzione, e non e\' vuota', () {
+    test('c\'è un\'attribuzione, e non è vuota', () {
       // Non e' una decorazione: e' una condizione d'uso dei dati.
       expect(MapTileService.attribution.trim().isNotEmpty, isTrue);
     });

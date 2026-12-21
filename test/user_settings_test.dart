@@ -68,7 +68,7 @@ void main() {
   /// standard - lungo la domenica - non appena il piano non c'era piu'. La
   /// settimana di una persona non e' una proprieta' del suo piano.
   group('la settimana dell\'atleta', () {
-    test('di partenza non c\'e\'', () {
+    test('di partenza non c\'è', () {
       expect(const UserSettings().weeklyAvailability, isNull);
     });
 
@@ -89,7 +89,7 @@ void main() {
       expect(riletto.weeklyAvailability, isNotNull);
       expect(riletto.weeklyAvailability!.minutesOn(3), 90);
       expect(riletto.weeklyAvailability!.longestDay, 3,
-          reason: 'il lungo deve restare dove c\'e\' piu\' tempo');
+          reason: 'il lungo deve restare dove c\'è più tempo');
       expect(riletto.weeklyAvailability!.dayCount, 7);
     });
 

@@ -199,7 +199,7 @@ class _PlanScreenState extends State<PlanScreen> {
                     title: 'Settimana ${w.number}  ·  ${w.phase.label}',
                     subtitle: w.note ??
                         '${w.sessions.length} sedute, '
-                            '${w.qualityCount} di qualita\'',
+                            '${w.qualityCount} di qualità',
                     value: w.plannedKm.toStringAsFixed(0),
                     valueColor:
                         w.number == currentNumber ? p.accent : p.inkSoft,
@@ -257,7 +257,7 @@ class _PlanScreenState extends State<PlanScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Il piano e\' un\'ipotesi scritta il '
+                      'Il piano è un\'ipotesi scritta il '
                       '${formatDateShort(plan.config.createdAt)}: va corretto '
                       'in corsa. Se una seduta ti trova stanco, spostala o '
                       'accorciala. Se salta fuori una gara, aggiungila con la '
@@ -287,7 +287,7 @@ class _PlanScreenState extends State<PlanScreen> {
       builder: (BuildContext ctx) => AlertDialog(
         title: const Text('Eliminare il piano?'),
         content: const Text(
-            'Le corse che hai gia\' registrato restano: si cancella solo il '
+            'Le corse che hai già registrato restano: si cancella solo il '
             'programma.'),
         actions: <Widget>[
           TextButton(
@@ -370,10 +370,10 @@ class _PaceUpdateCard extends StatelessWidget {
                   child: Text(
                     salito
                         ? 'Adesso vali ${adesso.value.toStringAsFixed(1)}, il '
-                            'piano e\' costruito su '
+                            'piano è costruito su '
                             '${vecchio.toStringAsFixed(1)}.'
-                        : 'Il tuo indice e\' sceso a '
-                            '${adesso.value.toStringAsFixed(1)}: il piano e\' '
+                        : 'Il tuo indice è sceso a '
+                            '${adesso.value.toStringAsFixed(1)}: il piano è '
                             'costruito su ${vecchio.toStringAsFixed(1)}.',
                     style: AppText.body.copyWith(color: p.ink),
                   ),
@@ -388,7 +388,7 @@ class _PaceUpdateCard extends StatelessWidget {
                       'stesse settimane, stessa progressione. Cambiano i '
                       'ritmi e il numero di ripetizioni.'
                   : 'Puoi allineare i passi a quello che vali adesso. Se lo '
-                      'scarto viene da un periodo storto piu\' che da un calo '
+                      'scarto viene da un periodo storto più che da un calo '
                       'vero, lascia stare: il piano non scende da solo.',
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),

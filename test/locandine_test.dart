@@ -41,7 +41,7 @@ RunningActivity _seduta() => RunningActivity(
 
 void main() {
   group('la locandina della seduta', () {
-    test('c\'e\' solo con almeno due ripetute', () {
+    test('c\'è solo con almeno due ripetute', () {
       expect(canShowSession(_seduta()), isTrue);
       expect(repsOf(_seduta()).length, 5);
       final RunningActivity lento = RunningActivity(
@@ -87,7 +87,7 @@ void main() {
   });
 
   group('la voce dopo il riscaldamento', () {
-    test('dice chiaro se si puo\' fare la seduta', () {
+    test('dice chiaro se si può fare la seduta', () {
       expect(
         WarmupSpeech.forVerdict(const WarmupVerdict(
           kind: WarmupVerdictKind.ok,
@@ -97,7 +97,7 @@ void main() {
       );
       final String attenzione = WarmupSpeech.forVerdict(const WarmupVerdict(
         kind: WarmupVerdictKind.attention,
-        message: 'Battito un po\' piu\' alto del solito a questo passo, piu\' '
+        message: 'Battito un po\' più alto del solito a questo passo, più '
             '6. Se le gambe rispondono, vai pure.',
       ));
       expect(attenzione, contains('Puoi fare la seduta'));
@@ -105,9 +105,9 @@ void main() {
       expect(
         WarmupSpeech.forVerdict(const WarmupVerdict(
           kind: WarmupVerdictKind.tired,
-          message: 'Oggi il cuore e\' stanco.',
+          message: 'Oggi il cuore è stanco.',
         )),
-        contains('Oggi la qualita\' no'),
+        contains('Oggi la qualità no'),
       );
       expect(
         WarmupSpeech.forVerdict(const WarmupVerdict(

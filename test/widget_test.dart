@@ -55,7 +55,7 @@ void main() {
     expect(find.text('5:23 /km'), findsOneWidget);
   });
 
-  testWidgets('LapTable mostra la fase quando c\'e\' un allenamento',
+  testWidgets('LapTable mostra la fase quando c\'è un allenamento',
       (WidgetTester tester) async {
     await tester.pumpWidget(_wrap(
       const LapTable(

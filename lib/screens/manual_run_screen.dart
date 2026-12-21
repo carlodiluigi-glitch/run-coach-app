@@ -106,15 +106,15 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
     final double? metri = _metri;
     if (secondi == null) return 'Manca la durata.';
     if (metri == null) return 'Manca la distanza.';
-    if (metri < 300) return 'Meno di trecento metri non e\' una corsa.';
+    if (metri < 300) return 'Meno di trecento metri non è una corsa.';
     if (metri > 200000) {
       return 'Duecento chilometri sono troppi: controlla la distanza.';
     }
     if (secondi > 24 * 3600) {
-      return 'Piu\' di ventiquattro ore: controlla la durata.';
+      return 'Più di ventiquattro ore: controlla la durata.';
     }
     if (_quando.isAfter(DateTime.now().add(const Duration(minutes: 5)))) {
-      return 'La data e\' nel futuro.';
+      return 'La data è nel futuro.';
     }
 
     final double? passo = _passo;
@@ -233,9 +233,9 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
                   'Durata e distanza le leggi dal display e le scrivi qui. '
                   'Questi chilometri contano nel volume della settimana, nel '
                   'carico e sul consumo delle scarpe.\n\n'
-                  'Non toccano l\'indice di forma ne\' i passi del piano: '
+                  'Non toccano l\'indice di forma né i passi del piano: '
                   'la distanza la dichiara il nastro, e un nastro tarato male '
-                  'non si puo\' smascherare da qui.',
+                  'non si può smascherare da qui.',
                   style: AppText.body.copyWith(color: p.inkSoft),
                 ),
               ],
@@ -346,7 +346,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
                 Text('Il resto, se ti va',
                     style: AppText.title.copyWith(color: p.ink)),
                 const SizedBox(height: 4),
-                Text('Si puo\' saltare tutto.',
+                Text('Si può saltare tutto.',
                     style: AppText.caption.copyWith(color: p.inkFaint)),
                 const SizedBox(height: 12),
                 if (scarpe.isNotEmpty) ...<Widget>[
@@ -372,7 +372,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                Text('Quanto e\' costata',
+                Text('Quanto è costata',
                     style: AppText.body.copyWith(color: p.inkSoft)),
                 const SizedBox(height: 6),
                 Wrap(

@@ -92,7 +92,7 @@ class FitnessScreen extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, top: 8),
           child: Text(
             index.isStrong
-                ? 'Le fasce sono strette perche\' ci sono abbastanza dati.'
+                ? 'Le fasce sono strette perché ci sono abbastanza dati.'
                 : 'Le fasce sono larghe di proposito: con pochi dati '
                     'una stima precisa sarebbe finta. Si stringono da '
                     'sole man mano che corri.',
@@ -132,10 +132,10 @@ class FitnessScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, top: 8),
             child: Text(
-              'La linea spessa sale piano e scende piano: e\' quanto sei '
+              'La linea spessa sale piano e scende piano: è quanto sei '
               'allenato. La sottile sale subito dopo una seduta dura e scende '
-              'in pochi giorni: e\' la fatica. Quando la sottile sta sopra '
-              'per settimane, stai portando piu\' carico di quanto il corpo '
+              'in pochi giorni: è la fatica. Quando la sottile sta sopra '
+              'per settimane, stai portando più carico di quanto il corpo '
               'riesca a trasformare in allenamento.',
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
@@ -143,7 +143,7 @@ class FitnessScreen extends StatelessWidget {
         ],
 
         if (result.samples.isNotEmpty) ...<Widget>[
-          const SectionTitle('Su cosa e\' basato'),
+          const SectionTitle('Su cosa è basato'),
           _EvidenceList(samples: result.samples),
         ],
 
@@ -214,7 +214,7 @@ class FitnessScreen extends StatelessWidget {
                 AppListRow(
                   title: 'Profilo e personali',
                   subtitle: 'L\'indice non ti rende giustizia? Dichiara le '
-                      'tue gare: pesano piu\' di qualsiasi corsa registrata.',
+                      'tue gare: pesano più di qualsiasi corsa registrata.',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.profile),
                 ),
@@ -386,11 +386,11 @@ class _LoadCard extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, top: 8),
           child: Text(
             'Il carico di ogni seduta si misura in sforzo, non in chilometri: '
-            '100 punti sono un\'ora a ritmo soglia. La fatica e\' la media '
+            '100 punti sono un\'ora a ritmo soglia. La fatica è la media '
             'degli ultimi sette giorni, la condizione quella degli ultimi '
             'ventotto. Positiva vuol dire riposato rispetto al tuo solito, '
-            'negativa vuol dire che stai portando piu\' carico del normale - '
-            'che e\' giusto in carico e sbagliato prima di una gara.',
+            'negativa vuol dire che stai portando più carico del normale - '
+            'che è giusto in carico e sbagliato prima di una gara.',
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ),
@@ -430,7 +430,7 @@ class _EvidenceList extends StatelessWidget {
     final int nascoste = samples.length - mostrate.length;
     final String coda = nascoste == 0
         ? ''
-        : 'Ci sono anche $nascoste prove piu\' leggere, non elencate. ';
+        : 'Ci sono anche $nascoste prove più leggere, non elencate. ';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -469,10 +469,10 @@ class _EvidenceList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, top: 8),
           child: Text(
-            'Il numero e\' l\'indice che quella prova, da sola, '
-            'suggerirebbe. La barra sotto e\' quanto pesa: scende con il '
-            'tempo e con l\'incertezza di come e\' stata misurata. $coda'
-            'L\'indice non e\' la media di questi numeri: e\' dove sono '
+            'Il numero è l\'indice che quella prova, da sola, '
+            'suggerirebbe. La barra sotto è quanto pesa: scende con il '
+            'tempo e con l\'incertezza di come è stata misurata. $coda'
+            'L\'indice non è la media di questi numeri: è dove sono '
             'arrivate, una conferma alla volta.',
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
@@ -603,8 +603,8 @@ class _BiasCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Fiducia ${bias.confidenceLabel}. Serve molta piu\' evidenza per '
-            'dire che tipo sei che per stimare il tuo ritmo: finche\' non ci '
+            'Fiducia ${bias.confidenceLabel}. Serve molta più evidenza per '
+            'dire che tipo sei che per stimare il tuo ritmo: finché non ci '
             'sono prove su distanze diverse, questa riga vale poco.',
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
@@ -631,10 +631,10 @@ class _MethodCard extends StatelessWidget {
           Expanded(
             child: Text(
               'L\'indice nasce dalle tue prestazioni, pesate per quanto sono '
-              'affidabili: una gara conta piu\' di un tratto veloce dentro una '
+              'affidabili: una gara conta più di un tratto veloce dentro una '
               'corsa normale, e una corsa che hai dichiarato facile non conta '
-              'quasi niente. Nessuna singola giornata puo\' spostarlo di molto: '
-              'serve conferma. E non scende perche\' hai corso piano, ma solo '
+              'quasi niente. Nessuna singola giornata può spostarlo di molto: '
+              'serve conferma. E non scende perché hai corso piano, ma solo '
               'se passano settimane senza prove.',
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),

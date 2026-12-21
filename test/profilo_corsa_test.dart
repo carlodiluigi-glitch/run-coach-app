@@ -81,7 +81,7 @@ void main() {
           if (s.paceSecondsPerKm != null) s.paceSecondsPerKm!,
       ];
       expect(passi.reduce(math.max) - passi.reduce(math.min) > 80, isTrue,
-          reason: 'fra il piu\' veloce e il piu\' lento ci devono essere piu\' '
+          reason: 'fra il più veloce e il più lento ci devono essere più '
               'di 80 s/km: altrimenti il grafico appiattisce le ripetute');
     });
 
@@ -90,7 +90,7 @@ void main() {
           RunProfile.of(tracciato(velocita: List<double>.filled(600, 3.333)));
       for (int i = 1; i < p.length; i++) {
         expect(p[i].meters >= p[i - 1].meters, isTrue,
-            reason: 'la distanza non puo\' tornare indietro');
+            reason: 'la distanza non può tornare indietro');
       }
       // 600 punti x 2 s x 3,333 m/s = 4000 m
       expect(p.last.meters > 3700 && p.last.meters < 4100, isTrue,
@@ -119,7 +119,7 @@ void main() {
     });
   });
 
-  group('la quota del grafico e\' quella del dislivello', () {
+  group('la quota del grafico è quella del dislivello', () {
     test('lo stesso conto per il numero e per il disegno', () {
       // Se il grafico ripulisse la quota in modo diverso da chi conta il
       // dislivello, il numero scritto sotto non sarebbe quello del disegno.
@@ -160,7 +160,7 @@ void main() {
     });
   });
 
-  group('quando non c\'e\' niente da disegnare', () {
+  group('quando non c\'è niente da disegnare', () {
     test('tracciato vuoto', () {
       expect(RunProfile.of(const <RoutePoint>[]), isEmpty);
       expect(RunProfile.canDraw(const <ProfileSample>[]), isFalse);
@@ -173,7 +173,7 @@ void main() {
           reason: 'con ${p.length} punti sarebbe una linea con tre spigoli');
     });
 
-    test('un tracciato vecchio, senza velocita\', si disegna lo stesso', () {
+    test('un tracciato vecchio, senza velocità, si disegna lo stesso', () {
       final List<ProfileSample> p = RunProfile.of(
         tracciato(
           velocita: List<double>.filled(600, 3.333),

@@ -104,8 +104,8 @@ class _CheckInScreenState extends State<CheckInScreen> {
               children: <Widget>[
                 AppListRow(
                   title: 'Ho un dolore o un fastidio',
-                  subtitle: 'Finche\' c\'e\', il motore non ti manda a fare '
-                      'qualita\'. Nessun altro segnale lo puo\' compensare.',
+                  subtitle: 'Finché c\'è, il motore non ti manda a fare '
+                      'qualità. Nessun altro segnale lo può compensare.',
                   showChevron: false,
                   trailing: Switch(
                     value: c.hasPain,

@@ -560,7 +560,7 @@ class PlanService {
       note.add('Settimana di scarico: il volume scende del 25%');
     }
     if (volumeLimitedByTime) {
-      note.add('Volume tenuto a ${weekKm.toStringAsFixed(0)} km: e\' quanto '
+      note.add('Volume tenuto a ${weekKm.toStringAsFixed(0)} km: è quanto '
           'ci sta nel tempo che hai dichiarato');
     }
 
@@ -597,7 +597,7 @@ class PlanService {
           'Serve a imparare a spingere da stanco.';
     }
     return 'Tutto lento, '
-        '${formatPaceWithUnit(paces.easy.slowestSecPerKm)} o piu\'. '
+        '${formatPaceWithUnit(paces.easy.slowestSecPerKm)} o più. '
         'Il lungo costruisce la resistenza col tempo sui piedi, non col ritmo.';
   }
 
@@ -754,8 +754,8 @@ class PlanService {
             kind: SessionKind.repetitions,
             title: 'Veloci $reps x 400 m',
             detail: 'A ${formatPaceWithUnit(paces.repetition.secondsPerKm)}, '
-                'recupero 400 m lenti. Non deve stancare: se l\'ultimo e\' '
-                'piu\' lento del primo, eri troppo veloce.',
+                'recupero 400 m lenti. Non deve stancare: se l\'ultimo è '
+                'più lento del primo, eri troppo veloce.',
             workout: _buildWorkout(
               id: idBase,
               name: 'Veloci $reps x 400 m',
@@ -788,7 +788,7 @@ class PlanService {
           kind: SessionKind.intervals,
           title: 'Ripetute $reps x 1000 m',
           detail: 'A ${formatPaceWithUnit(paces.interval.secondsPerKm)}, '
-              'recupero 400 m lenti. E\' la seduta che alza il tetto: '
+              'recupero 400 m lenti. È la seduta che alza il tetto: '
               'gli ultimi due devono costare.',
           workout: _buildWorkout(
             id: idBase,
@@ -833,7 +833,7 @@ class PlanService {
           kind: SessionKind.threshold,
           title: 'Soglia $reps x 2000 m',
           detail: 'A ${formatPaceWithUnit(paces.threshold.secondsPerKm)}, '
-              'recupero 2 minuti. Frazioni piu\' lunghe, stesso passo.',
+              'recupero 2 minuti. Frazioni più lunghe, stesso passo.',
           workout: _buildWorkout(
             id: idBase,
             name: 'Soglia $reps x 2000 m',
@@ -1223,8 +1223,8 @@ class PlanService {
                 date: session.date,
                 kind: SessionKind.easy,
                 title: 'Lento corto',
-                detail: 'Qualita\' rimandata: hai la gara fra pochi giorni. '
-                    'Arrivarci stanco costa piu\' di quanto renda una seduta.',
+                detail: 'Qualità rimandata: hai la gara fra pochi giorni. '
+                    'Arrivarci stanco costa più di quanto renda una seduta.',
                 distanceMeters: (session.distanceMeters ?? 8000) * 0.5,
               ));
             } else if (session.kind == SessionKind.long) {
@@ -1248,7 +1248,7 @@ class PlanService {
                 kind: SessionKind.easy,
                 title: 'Lento di recupero',
                 detail: 'Dopo una gara il muscolo ripara per giorni. '
-                    'Tornare sulla qualita\' subito e\' il modo piu\' comune '
+                    'Tornare sulla qualità subito è il modo più comune '
                     'di farsi male.',
                 distanceMeters: (session.distanceMeters ?? 8000) * 0.6,
               ));

@@ -39,7 +39,7 @@ class Fumetti {
 
   static const Fumetto forma = Fumetto(
     chiave: 'forma',
-    titolo: 'Questo e\' il tuo indice di forma.',
+    titolo: 'Questo è il tuo indice di forma.',
     testo: 'Lo calcolo dalle gare, dai test e dalle ripetute: le corse lente '
         'non lo abbassano. Da qui vengono i ritmi del tuo piano.',
     posa: OminoPose.pensa,
@@ -58,7 +58,7 @@ class Fumetti {
     chiave: 'coach',
     titolo: 'Il giro col coach, in due tocchi.',
     testo: 'Il primo copia le tue settimane: incollale in ChatGPT o nell\'AI '
-        'che usi e raccontale com\'e\' andata. Alla fine l\'AI ti scrive la '
+        'che usi e raccontale com\'è andata. Alla fine l\'AI ti scrive la '
         'settimana nuova: la incolli col secondo, e io la controllo prima di '
         'metterla nel piano.',
     posa: OminoPose.saluta,

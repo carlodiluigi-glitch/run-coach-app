@@ -43,7 +43,7 @@ void main() {
       expect(sixWeeks / fresh, closeTo(0.5, 0.06));
     });
 
-    test('oltre la soglia di eta\' la prestazione sparisce', () {
+    test('oltre la soglia di età la prestazione sparisce', () {
       expect(engine.ageWeight(RunIndexEngine.maxAgeDays + 1), 0);
     });
 
@@ -65,7 +65,7 @@ void main() {
       expect(easy < hard * 0.2, isTrue, reason: 'facile $easy, tirata $hard');
     });
 
-    test('una gara pesa piu\' di un tratto in allenamento', () {
+    test('una gara pesa più di un tratto in allenamento', () {
       final double race = engine.weightOf(
         sample(
             seconds: mmss(20, 0), daysAgo: 3, source: EstimateSource.race),
@@ -116,7 +116,7 @@ void main() {
   });
 
   group('SCENARIO D - miglioramento costante', () {
-    test('l\'indice sale, e piu\' in fretta di un picco isolato', () {
+    test('l\'indice sale, e più in fretta di un picco isolato', () {
       final List<PerformanceSample> steady = <PerformanceSample>[
         sample(seconds: mmss(25, 0), daysAgo: 70),
         sample(seconds: mmss(24, 20), daysAgo: 56),
@@ -150,7 +150,7 @@ void main() {
   });
 
   group('SCENARIO F - la corsa facile non altera la stima', () {
-    test('una corsa lenta a fatica bassa lascia l\'indice dov\'e\'', () {
+    test('una corsa lenta a fatica bassa lascia l\'indice dov\'è', () {
       final List<PerformanceSample> hard = <PerformanceSample>[
         sample(seconds: mmss(20, 0), daysAgo: 10, rpe: 9),
       ];
@@ -187,7 +187,7 @@ void main() {
     });
   });
 
-  group('decadimento per inattivita\'', () {
+  group('decadimento per inattività', () {
     test('sotto le quattro settimane non si toglie niente', () {
       final RunIndexResult result = engine.estimate(
         <PerformanceSample>[sample(seconds: mmss(20, 0), daysAgo: 20)],
@@ -266,8 +266,8 @@ void main() {
     });
   });
 
-  group('una corsa e\' una prova sola', () {
-    test('i tratti dentro la stessa uscita non si contano piu\' volte', () {
+  group('una corsa è una prova sola', () {
+    test('i tratti dentro la stessa uscita non si contano più volte', () {
       // Stessa attivita', cinque tratti: non deve valere come cinque prove.
       final List<PerformanceSample> oneRun = <PerformanceSample>[
         sample(meters: 1500, seconds: mmss(6, 0), daysAgo: 3, activityId: 'a1'),
@@ -360,7 +360,7 @@ void main() {
       expect(result.isEmpty, isTrue);
     });
 
-    test('la spiegazione c\'e\' sempre', () {
+    test('la spiegazione c\'è sempre', () {
       final RunIndexResult result = engine.estimate(
         <PerformanceSample>[sample(seconds: mmss(22, 0), daysAgo: 5)],
         now: now,
@@ -455,7 +455,7 @@ void main() {
 
       final double dice = engine.fitness.vdotFromPerformance(10000, 44 * 60)!;
       expect(dopo.index!.value > prima.index!.value + 5, isTrue,
-          reason: 'la gara vale $dice ma l\'indice si e\' fermato a '
+          reason: 'la gara vale $dice ma l\'indice si è fermato a '
               '${dopo.index!.value}');
       // Resta comunque un filo sotto: il motore e' prudente, non ottimista.
       expect(dopo.index!.value <= dice, isTrue);
@@ -579,7 +579,7 @@ void main() {
 
       expect(result.index!.value > solaTirata.index!.value - 1.0, isTrue,
           reason: 'la prova tirata vale ${solaTirata.index!.value} ma con '
-              'una lenta vecchia in archivio l\'indice e\' '
+              'una lenta vecchia in archivio l\'indice è '
               '${result.index!.value}');
     });
 

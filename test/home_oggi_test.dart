@@ -42,7 +42,7 @@ void main() {
       );
 
   group('il piano risponde per ogni giorno', () {
-    test('nei giorni dichiarati c\'e\' una seduta', () {
+    test('nei giorni dichiarati c\'è una seduta', () {
       final TrainingPlan piano = service.generate(config())!;
       // Prima settimana: lunedi' 5, mercoledi' 7, venerdi' 9, domenica 11.
       for (final int giorno in <int>[5, 7, 9, 11]) {
@@ -53,7 +53,7 @@ void main() {
       }
     });
 
-    test('negli altri giorni non c\'e\' niente, ed e\' una risposta', () {
+    test('negli altri giorni non c\'è niente, ed è una risposta', () {
       // Martedi', giovedi' e sabato sono riposo: il blocco "Oggi" deve poter
       // dire "riposo" invece di sparire.
       final TrainingPlan piano = service.generate(config())!;

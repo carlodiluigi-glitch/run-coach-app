@@ -61,7 +61,7 @@ void main() {
     const ReadinessEngine engine = ReadinessEngine();
     final DateTime sera = DateTime(2026, 12, 1, 20);
 
-    test('una qualita\' di stamattina e\' "oggi", non "ieri"', () {
+    test('una qualità di stamattina è "oggi", non "ieri"', () {
       final Readiness r = engine.compute(
         load: TrainingLoadState.empty(sera),
         lastQualityAt: DateTime(2026, 12, 1, 7),
@@ -70,7 +70,7 @@ void main() {
       expect(r.reasons.first, contains('Oggi'));
     });
 
-    test('una qualita\' di ieri sera e\' "ieri", anche dopo poche ore', () {
+    test('una qualità di ieri sera è "ieri", anche dopo poche ore', () {
       final Readiness r = engine.compute(
         load: TrainingLoadState.empty(sera),
         lastQualityAt: DateTime(2026, 11, 30, 21),
@@ -134,7 +134,7 @@ void main() {
     expect(
       dopo.reasons.any((String m) => m.contains('Ieri hai fatto')),
       isFalse,
-      reason: 'la seduta di oggi non e\' "ieri"',
+      reason: 'la seduta di oggi non è "ieri"',
     );
   });
 }

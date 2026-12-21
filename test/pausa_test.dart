@@ -69,7 +69,7 @@ void main() {
       final double d = (r[i].latitude - r[i - 1].latitude) * metriPerGrado;
       if (RouteGaps.skip(r[i - 1], r[i], d)) metri += d;
     }
-    expect(metri, greaterThan(650), reason: 'il salto della pausa c\'e\'');
+    expect(metri, greaterThan(650), reason: 'il salto della pausa c\'è');
   });
 
   test('i passi veri non vengono mai scartati, nemmeno in volata', () {

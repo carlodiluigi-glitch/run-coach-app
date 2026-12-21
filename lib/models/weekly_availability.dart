@@ -116,11 +116,11 @@ class WeeklyAvailability {
   /// Nome del giorno. 1 = lunedi'.
   static String dayName(int weekday) {
     const List<String> names = <String>[
-      'Lunedi\'',
-      'Martedi\'',
-      'Mercoledi\'',
-      'Giovedi\'',
-      'Venerdi\'',
+      'Lunedì',
+      'Martedì',
+      'Mercoledì',
+      'Giovedì',
+      'Venerdì',
       'Sabato',
       'Domenica',
     ];

@@ -375,7 +375,7 @@ class StorageService {
         if (raw != null) contenuto[nome] = raw;
       }
       if (contenuto.isEmpty) {
-        lastError = 'Non c\'e\' ancora niente da salvare.';
+        lastError = 'Non c\'è ancora niente da salvare.';
         return null;
       }
       lastError = null;
@@ -410,21 +410,21 @@ class StorageService {
     try {
       decodificato = jsonDecode(raw);
     } catch (_) {
-      return const BackupReport.failed('Questo file non e\' leggibile.');
+      return const BackupReport.failed('Questo file non è leggibile.');
     }
 
     if (decodificato is! Map) {
-      return const BackupReport.failed('Questo non e\' un file di Falcata.');
+      return const BackupReport.failed('Questo non è un file di Falcata.');
     }
     if (decodificato['tipo'] != backupMarker) {
       return const BackupReport.failed(
-        'Questo non e\' una copia di Falcata. Non ho toccato niente.',
+        'Questo non è una copia di Falcata. Non ho toccato niente.',
       );
     }
 
     final Object? file = decodificato['file'];
     if (file is! Map) {
-      return const BackupReport.failed('La copia e\' vuota o danneggiata.');
+      return const BackupReport.failed('La copia è vuota o danneggiata.');
     }
 
     // --- primo giro: si controlla, senza scrivere niente ---
@@ -433,19 +433,19 @@ class StorageService {
       final Object? contenuto = file[nome];
       if (contenuto == null) continue;
       if (contenuto is! String) {
-        return BackupReport.failed('Il pezzo "$nome" e\' danneggiato.');
+        return BackupReport.failed('Il pezzo "$nome" è danneggiato.');
       }
       try {
         jsonDecode(contenuto);
       } catch (_) {
-        return BackupReport.failed('Il pezzo "$nome" non e\' leggibile.');
+        return BackupReport.failed('Il pezzo "$nome" non è leggibile.');
       }
       daScrivere[nome] = contenuto;
     }
 
     if (daScrivere.isEmpty) {
       return const BackupReport.failed(
-        'Nella copia non c\'e\' niente che questa versione sappia leggere.',
+        'Nella copia non c\'è niente che questa versione sappia leggere.',
       );
     }
 

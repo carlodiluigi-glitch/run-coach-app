@@ -298,7 +298,7 @@ class ActivityDetailScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
-                  'I passi li conta il sensore del telefono, non il GPS: e\' '
+                  'I passi li conta il sensore del telefono, non il GPS: è '
                   'l\'unica misura qui dentro che i satelliti non possono '
                   'sbagliare. Ne conta qualcuno in meno del vero, e quanto in '
                   'meno dipende da dove tieni il telefono - in mano, in tasca, '
@@ -316,7 +316,7 @@ class ActivityDetailScreen extends StatelessWidget {
             // chilometro: una ripetuta da 400 metri sparisce nella media del
             // suo chilometro, e un calo negli ultimi due minuti pure.
             if (RunProfile.canDraw(profilo)) ...<Widget>[
-              const SectionTitle('Come e\' andata'),
+              const SectionTitle('Come è andata'),
               AppCard(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
                 child: RunProfileChart(profile: profilo),
@@ -329,10 +329,10 @@ class ActivityDetailScreen extends StatelessWidget {
                           'leggere un punto preciso. Dove la linea si '
                           'interrompe il passo non si poteva dire: una sosta, '
                           'o un buco di segnale.'
-                      : 'In alto si corre forte. Questa corsa e\' stata '
+                      : 'In alto si corre forte. Questa corsa è stata '
                           'registrata prima che Falcata ricavasse il passo '
-                          'dalla velocita\' del chip, quindi qui viene dalle '
-                          'posizioni: la linea e\' piu\' mossa di com\'eri '
+                          'dalla velocità del chip, quindi qui viene dalle '
+                          'posizioni: la linea è più mossa di com\'eri '
                           'tu, e gran parte di quei picchi sono il GPS che '
                           'balla. Le corse nuove hanno la linea pulita.',
                   style: AppText.caption.copyWith(color: p.inkFaint),
@@ -395,8 +395,8 @@ class ActivityDetailScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 4, top: 8),
                   child: Text(
                     'Zone calcolate su un massimo stimato '
-                    '(${zoneCardio.max}): dall\'eta\', alzato se nelle corse '
-                    'hai toccato di piu\'. Se conosci il tuo, scrivilo in '
+                    '(${zoneCardio.max}): dall\'età, alzato se nelle corse '
+                    'hai toccato di più. Se conosci il tuo, scrivilo in '
                     'Impostazioni > Fascia cardio.',
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
@@ -471,7 +471,7 @@ class ActivityDetailScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
-                  'Il dislivello viene dal GPS, non da un barometro: e\' un '
+                  'Il dislivello viene dal GPS, non da un barometro: è un '
                   'numero indicativo. Le oscillazioni sotto i tre metri sono '
                   'scartate, altrimenti un\'ora in pianura risulterebbe una '
                   'salita di seicento metri fatta solo di errore.',
@@ -544,7 +544,7 @@ class ActivityDetailScreen extends StatelessWidget {
                         Text(
                           _haNote(activity)
                               ? _testoNote(activity)
-                              : 'Tocca per scrivere com\'e\' andata e che '
+                              : 'Tocca per scrivere com\'è andata e che '
                                   'tempo faceva.',
                           style: AppText.body.copyWith(
                             color: _haNote(activity) ? p.ink : p.inkFaint,
@@ -593,7 +593,7 @@ class ActivityDetailScreen extends StatelessWidget {
                 ),
                 if (analysis != null)
                   AppListRow(
-                    title: 'Intensita\' reale',
+                    title: 'Intensità reale',
                     subtitle: analysis.explanation,
                     value: analysis.intensity.label,
                     valueColor: analysis.intensity.countsAsQuality
@@ -604,7 +604,7 @@ class ActivityDetailScreen extends StatelessWidget {
                 AppListRow(
                   title: 'Era una gara o un test',
                   subtitle: activity.declared == null
-                      ? 'Se lo era, dillo: pesa piu\' del doppio nella '
+                      ? 'Se lo era, dillo: pesa più del doppio nella '
                           'stima della forma'
                       : activity.declared!.description,
                   value: activity.declared?.label ?? 'No',
@@ -628,9 +628,9 @@ class ActivityDetailScreen extends StatelessWidget {
                 if (activity.reportedPain)
                   AppListRow(
                     title: 'Dolore segnalato',
-                    subtitle: 'Il motore non propone qualita\' finche\' non '
+                    subtitle: 'Il motore non propone qualità finché non '
                         'passa.',
-                    value: 'si\'',
+                    value: 'sì',
                     valueColor: p.red,
                     showChevron: false,
                   ),
@@ -644,7 +644,7 @@ class ActivityDetailScreen extends StatelessWidget {
                   AppListRow(
                     title: 'Carico',
                     subtitle: '100 punti = un\'ora a ritmo soglia. Conta '
-                        'l\'intensita\', non i chilometri.',
+                        'l\'intensità, non i chilometri.',
                     value: carico.round().toString(),
                     showChevron: false,
                   ),
@@ -666,7 +666,7 @@ class ActivityDetailScreen extends StatelessWidget {
                         'scarpe. Non contano per l\'indice di forma, per i '
                         'passi del piano e per i record sulle distanze: la '
                         'distanza la dichiara il nastro, e un nastro tarato '
-                        'male non si puo\' smascherare da qui.',
+                        'male non si può smascherare da qui.',
                     showChevron: false,
                   ),
                 if (activity.dynamics?.cadenceSpm != null)
@@ -878,8 +878,8 @@ Future<void> _toggleWorkoutDone(
                 'come ripetute, anche per l\'indice di forma.'
             : 'La conto come corsa libera. I tratti di lavoro non vengono '
                 'letti come ripetute, quindi non abbassano l\'indice di forma, '
-                'e il coach sa che il lavoro previsto non c\'e\' stato. Si '
-                'puo\' sempre tornare indietro.',
+                'e il coach sa che il lavoro previsto non c\'è stato. Si '
+                'può sempre tornare indietro.',
       ),
       actions: <Widget>[
         TextButton(
@@ -888,7 +888,7 @@ Future<void> _toggleWorkoutDone(
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(saltato ? 'Si\', l\'ho fatto' : 'Non l\'ho fatto'),
+          child: Text(saltato ? 'Sì, l\'ho fatto' : 'Non l\'ho fatto'),
         ),
       ],
     ),
@@ -931,7 +931,7 @@ Future<void> _editNote(
           children: <Widget>[
             Text('Note', style: AppText.title.copyWith(color: p.ink)),
             const SizedBox(height: 14),
-            Text('COM\'E\' ANDATA',
+            Text('COM\'È ANDATA',
                 style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 4),
             FaccineRow(
@@ -962,7 +962,7 @@ Future<void> _editNote(
               maxLength: 600,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                hintText: 'Com\'e\' andata, cosa ti ha limitato...',
+                hintText: 'Com\'è andata, cosa ti ha limitato...',
                 filled: true,
                 fillColor: p.surface,
                 border: OutlineInputBorder(
@@ -1101,7 +1101,7 @@ class _WarmupCard extends StatelessWidget {
         'battito ${reading.hrRise! >= 0 ? '+' : ''}'
             '${reading.hrRise!.round()} rispetto al solito',
       if (reading.alphaDrop != null)
-        'variabilita\' ${reading.alphaDrop! > 0 ? 'piu\' bassa' : 'come o piu\' alta'} '
+        'variabilità ${reading.alphaDrop! > 0 ? 'più bassa' : 'come o più alta'} '
             'del solito',
     ];
     return AppCard(
@@ -1165,7 +1165,7 @@ class _WarmupCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Misurato fra il terzo minuto e la fine del riscaldamento: quanto '
-            'il battito e\' "ordinato" (alfa1) e quanto e\' alto a quel '
+            'il battito è "ordinato" (alfa1) e quanto è alto a quel '
             'passo, confrontati con i tuoi riscaldamenti allo stesso passo.',
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),

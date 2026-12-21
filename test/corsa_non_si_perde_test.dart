@@ -84,7 +84,7 @@ void main() {
       expect(riletto.name, 'Ripetute 5 x 1000 m');
     });
 
-    test('diventa un\'attivita\' vera, pronta da archiviare', () {
+    test('diventa un\'attività vera, pronta da archiviare', () {
       final RunningActivity attivita = snapshot().toActivity();
       expect(attivita.durationSeconds, 2700);
       expect(attivita.distanceMeters, 9000);

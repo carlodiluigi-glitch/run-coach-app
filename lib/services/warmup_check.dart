@@ -587,9 +587,9 @@ class WarmupJudge {
     if (alfaBassa && battitoAlto) {
       return WarmupVerdict(
         kind: WarmupVerdictKind.tired,
-        message: 'Oggi il cuore e\' stanco: battito $piu piu\' alto del '
-            'solito a questo passo e variabilita\' piu\' bassa. Per la '
-            'qualita\' non e\' giornata: ti consiglio un lento.',
+        message: 'Oggi il cuore è stanco: battito $piu più alto del '
+            'solito a questo passo e variabilità più bassa. Per la '
+            'qualità non è giornata: ti consiglio un lento.',
         alphaDrop: calo,
         hrRise: su,
         comparable: base.length,
@@ -598,8 +598,8 @@ class WarmupJudge {
     if (battitoAlto) {
       return WarmupVerdict(
         kind: WarmupVerdictKind.attention,
-        message: 'Battito un po\' piu\' alto del solito a questo passo, '
-            'piu\' $piu. Se le gambe rispondono, vai pure.',
+        message: 'Battito un po\' più alto del solito a questo passo, '
+            'più $piu. Se le gambe rispondono, vai pure.',
         alphaDrop: calo,
         hrRise: su,
         comparable: base.length,
@@ -608,7 +608,7 @@ class WarmupJudge {
     if (alfaBassa) {
       return WarmupVerdict(
         kind: WarmupVerdictKind.attention,
-        message: 'Variabilita\' del battito un po\' piu\' bassa del solito. '
+        message: 'Variabilità del battito un po\' più bassa del solito. '
             'Se le gambe rispondono, vai pure.',
         alphaDrop: calo,
         hrRise: su,
@@ -698,10 +698,10 @@ class WarmupSpeech {
 
   static const String go = 'Via libera: oggi puoi fare la seduta.';
   static const String careful =
-      'Puoi fare la seduta, ma ascolta le gambe: se la prima ripetuta e\' '
+      'Puoi fare la seduta, ma ascolta le gambe: se la prima ripetuta è '
       'dura, rallenta.';
   static const String stop =
-      'Oggi la qualita\' no. Scegli sullo schermo: lento, oppure seduta lo '
+      'Oggi la qualità no. Scegli sullo schermo: lento, oppure seduta lo '
       'stesso.';
   static const String learning =
       'Misura fatta, sto ancora imparando il tuo normale: vai con la seduta '

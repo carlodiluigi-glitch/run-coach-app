@@ -75,8 +75,8 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Non ne hai ancora dichiarato nessuno. Finche\' non '
-                        'lo fai, il motore puo\' andare solo da quello che '
+                        'Non ne hai ancora dichiarato nessuno. Finché non '
+                        'lo fai, il motore può andare solo da quello che '
                         'hai corso con l\'app.',
                         style: AppText.body.copyWith(color: p.inkSoft),
                       ),
@@ -103,9 +103,9 @@ class ProfileScreen extends StatelessWidget {
               icon: Icons.workspace_premium_outlined,
               text: 'Una prestazione fatta in gara vale il massimo: in gara '
                   'ci si spreme davvero. Un test o una prova in allenamento '
-                  'vale un po\' meno, perche\' quasi nessuno arriva fino in '
+                  'vale un po\' meno, perché quasi nessuno arriva fino in '
                   'fondo da solo. Metti la data vera: una prestazione di un '
-                  'anno fa pesa poco, ed e\' giusto cosi\'.',
+                  'anno fa pesa poco, ed è giusto così.',
             ),
 
             // --------------------------------------------------- chi sei
@@ -220,9 +220,9 @@ class ProfileScreen extends StatelessWidget {
                   'solo da quello che hai corso: due persone con la stessa '
                   'prestazione si allenano agli stessi passi, che pesino '
                   'cinquanta chili o novanta. Servono a un\'altra cosa, '
-                  'quanto in fretta alzare il carico: a parita\' di '
+                  'quanto in fretta alzare il carico: a parità di '
                   'prestazione un cinquantenne che corre da un anno recupera '
-                  'piu\' lentamente di un venticinquenne che corre da dieci.',
+                  'più lentamente di un venticinquenne che corre da dieci.',
             ),
             if (profile.hasBasics) ...<Widget>[
               const SizedBox(height: 10),

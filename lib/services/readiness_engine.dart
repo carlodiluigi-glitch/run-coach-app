@@ -132,12 +132,12 @@ class ReadinessEngine {
     if (ratio != null && load.isReliable) {
       frescoNorm = ((1.45 - ratio) / 0.7).clamp(0.0, 1.0);
       if (ratio >= 1.35) {
-        motivi.add('Il carico delle ultime settimane e\' molto sopra il tuo '
+        motivi.add('Il carico delle ultime settimane è molto sopra il tuo '
             'abituale');
       } else if (ratio >= 1.15) {
-        motivi.add('Stai portando piu\' carico del solito');
+        motivi.add('Stai portando più carico del solito');
       } else if (ratio <= 0.8) {
-        motivi.add('Sei scarico: il carico recente e\' sotto il tuo abituale');
+        motivi.add('Sei scarico: il carico recente è sotto il tuo abituale');
       }
     }
 
@@ -174,11 +174,11 @@ class ReadinessEngine {
         final int giorni =
             (giornoOggi.difference(giornoQualita).inHours / 24).round();
         if (giorni <= 0) {
-          motivi.add('Oggi hai gia\' fatto una seduta di qualita\'');
+          motivi.add('Oggi hai già fatto una seduta di qualità');
         } else if (giorni == 1) {
-          motivi.add('Ieri hai fatto una seduta di qualita\'');
+          motivi.add('Ieri hai fatto una seduta di qualità');
         } else {
-          motivi.add('La seduta dura e\' di due giorni fa');
+          motivi.add('La seduta dura è di due giorni fa');
         }
       }
     }
@@ -229,13 +229,13 @@ class ReadinessEngine {
         punteggio -= 10;
         motivi.insert(
           0,
-          'Nell\'ultima corsa il battito era $battiti piu\' alto del solito '
-          'a parita\' di passo: stanchezza, poco sonno, caldo o un malanno',
+          'Nell\'ultima corsa il battito era $battiti più alto del solito '
+          'a parità di passo: stanchezza, poco sonno, caldo o un malanno',
         );
       } else if (deriva >= driftMildBpm) {
         punteggio -= 5;
-        motivi.add('Nell\'ultima corsa il battito era un po\' piu\' alto del '
-            'solito a parita\' di passo (+$battiti)');
+        motivi.add('Nell\'ultima corsa il battito era un po\' più alto del '
+            'solito a parità di passo (+$battiti)');
       } else if (deriva <= driftLowBpm && heartDriftAfterQuality) {
         // NELLE RIPETUTE IL CUORE NON E' SALITO
         //
@@ -245,12 +245,12 @@ class ReadinessEngine {
         // Tre ripetute da 1600 "molto affaticato" a 146-149 erano proprio
         // questo. Quindi qui si toglie, non si aggiunge.
         punteggio -= 5;
-        motivi.add('Nelle ripetute dell\'ultima corsa il battito e\' rimasto '
-            'piu\' basso del solito: da stanchi il cuore non sale');
+        motivi.add('Nelle ripetute dell\'ultima corsa il battito è rimasto '
+            'più basso del solito: da stanchi il cuore non sale');
       } else if (deriva <= driftLowBpm) {
         punteggio += 3;
-        motivi.add('Nell\'ultima corsa il battito era piu\' basso del solito '
-            'a parita\' di passo: buon segno');
+        motivi.add('Nell\'ultima corsa il battito era più basso del solito '
+            'a parità di passo: buon segno');
       }
       punteggio = punteggio.clamp(0, 100);
     }
@@ -264,7 +264,7 @@ class ReadinessEngine {
       motivi.insert(
         0,
         'Nel riscaldamento dell\'ultima corsa il cuore era stanco: '
-        'variabilita\' bassa e battito alto a parita\' di passo',
+        'variabilità bassa e battito alto a parità di passo',
       );
     }
 
@@ -274,8 +274,8 @@ class ReadinessEngine {
       punteggio = punteggio > painCeiling ? painCeiling : punteggio;
       motivi.insert(
         0,
-        'Hai dichiarato un dolore: finche\' c\'e\', niente qualita\'. '
-        'Nessun altro segnale lo puo\' compensare.',
+        'Hai dichiarato un dolore: finché c\'è, niente qualità. '
+        'Nessun altro segnale lo può compensare.',
       );
     }
 

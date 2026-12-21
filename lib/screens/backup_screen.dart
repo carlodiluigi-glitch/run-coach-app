@@ -70,7 +70,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 children: <Widget>[
                   Text(
                     quante == 0
-                        ? 'Non c\'e\' ancora niente da salvare'
+                        ? 'Non c\'è ancora niente da salvare'
                         : quante == 1
                             ? 'Una corsa nell\'archivio'
                             : '$quante corse nell\'archivio',
@@ -79,11 +79,11 @@ class _BackupScreenState extends State<BackupScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Falcata tiene tutto nel telefono e non manda niente a '
-                    'nessuno. E\' la scelta giusta, ma ha un prezzo: se cambi '
+                    'nessuno. È la scelta giusta, ma ha un prezzo: se cambi '
                     'telefono, o lo perdi, sparisce tutto.\n\n'
-                    'La copia e\' un file solo, che metti dove vuoi tu: '
+                    'La copia è un file solo, che metti dove vuoi tu: '
                     'mandatelo per email, su una chiavetta, su Drive. Dentro '
-                    'c\'e\' testo leggibile, non un formato chiuso.',
+                    'c\'è testo leggibile, non un formato chiuso.',
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
@@ -109,7 +109,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 'Si apre il selettore di Android: scegli tu dove va a finire. '
                 'Falla ogni tanto, e tienila in un posto che non sia solo '
                 'questo telefono - una copia che sta accanto all\'originale '
-                'non e\' una copia.',
+                'non è una copia.',
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -128,9 +128,9 @@ class _BackupScreenState extends State<BackupScreen> {
               child: Text(
                 quante == 0
                     ? 'Scegli il file della copia: torna tutto com\'era.'
-                    : 'Attenzione: quello che c\'e\' adesso nel telefono viene '
-                        'sostituito da quello che c\'e\' nella copia. Se la '
-                        'copia e\' vecchia, le corse fatte dopo si perdono.',
+                    : 'Attenzione: quello che c\'è adesso nel telefono viene '
+                        'sostituito da quello che c\'è nella copia. Se la '
+                        'copia è vecchia, le corse fatte dopo si perdono.',
                 style: AppText.caption.copyWith(
                   color: quante == 0 ? p.inkFaint : p.orange,
                 ),
@@ -166,7 +166,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 'Nella copia non finisce la corsa che stai registrando in '
                 'questo momento: non fa ancora parte dell\'archivio, e '
                 'rimetterla su un altro telefono farebbe comparire una corsa a '
-                'meta\' che non hai mai fatto.',
+                'metà che non hai mai fatto.',
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -223,8 +223,8 @@ class _BackupScreenState extends State<BackupScreen> {
       builder: (BuildContext ctx) => AlertDialog(
         title: const Text('Rimettere da una copia?'),
         content: const Text(
-          'Quello che c\'e\' adesso nel telefono viene sostituito da quello '
-          'che c\'e\' nella copia. Se la copia e\' vecchia, le corse fatte '
+          'Quello che c\'è adesso nel telefono viene sostituito da quello '
+          'che c\'è nella copia. Se la copia è vecchia, le corse fatte '
           'dopo si perdono.\n\n'
           'Se non sei sicuro, salva prima una copia di adesso.',
         ),

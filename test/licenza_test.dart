@@ -48,18 +48,18 @@ void main() {
       }
     });
 
-    test('chi non ha comprato non e\' sbloccato', () {
+    test('chi non ha comprato non è sbloccato', () {
       expect(LicenseState.locked.isUnlocked, isFalse);
     });
 
-    test('chi ha comprato puo\' usare tutto', () {
+    test('chi ha comprato può usare tutto', () {
       const LicenseState comprata = LicenseState(isUnlocked: true);
       for (final Feature f in Feature.values) {
         expect(comprata.allows(f), isTrue, reason: f.name);
       }
     });
 
-    test('il prezzo e\' scritto una volta sola', () {
+    test('il prezzo è scritto una volta sola', () {
       // Se il prezzo comparisse a mano in due schermate, prima o poi ne
       // cambierebbe una sola - e l'app direbbe due prezzi diversi.
       expect(LicenseState.priceLabel.isNotEmpty, isTrue);
@@ -83,7 +83,7 @@ void main() {
               'forTheStore, non un valore scritto a mano');
     });
 
-    test('questi test girano sulla copia aperta, ed e\' giusto cosi\'', () {
+    test('questi test girano sulla copia aperta, ed è giusto così', () {
       // I test girano senza --dart-define, quindi qui forTheStore e' falso e
       // developerUnlocked e' vero. Non e' un difetto: e' esattamente la copia
       // che si installa a mano.

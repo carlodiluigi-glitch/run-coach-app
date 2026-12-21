@@ -38,7 +38,7 @@ void main() {
         ],
       );
 
-  test('l\'obiettivo della ripetuta e\' in tempo: 2000 a 4:00 = 8:00', () {
+  test('l\'obiettivo della ripetuta è in tempo: 2000 a 4:00 = 8:00', () {
     final WorkoutEngine e = WorkoutEngine(treVolteDuemila())..start();
     expect(e.stepTargetSeconds, 480);
   });

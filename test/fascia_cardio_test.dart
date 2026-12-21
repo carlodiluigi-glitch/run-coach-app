@@ -88,7 +88,7 @@ void main() {
       expect(HeartZones.measuredMax(misurato), isTrue);
 
       expect(HeartZones.forProfile(const AthleteProfile()), isNull,
-          reason: 'senza eta\' ne\' massimo le zone sarebbero inventate');
+          reason: 'senza età né massimo le zone sarebbero inventate');
     });
   });
 
@@ -105,7 +105,7 @@ void main() {
       expect(HeartRateStats.average(const <HeartRateSample>[]), isNull);
     });
 
-    test('un picco isolato non e\' il massimo', () {
+    test('un picco isolato non è il massimo', () {
       final List<HeartRateSample> s =
           serie(<int>[150, 152, 221, 153, 155, 154]);
       // Senza il filtro sarebbe 221; con la mediana di tre, il valore piu'
@@ -186,7 +186,7 @@ void main() {
       );
     });
 
-    test('nella corsa in corso, e da li\' nella corsa recuperata', () {
+    test('nella corsa in corso, e da lì nella corsa recuperata', () {
       final RunSnapshot s = RunSnapshot(
         startTime: DateTime(2026, 12, 11, 18),
         savedAt: DateTime(2026, 12, 11, 18, 20),

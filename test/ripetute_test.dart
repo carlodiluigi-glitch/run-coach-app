@@ -128,7 +128,7 @@ void main() {
       expect(samples.where((PerformanceSample s) => s.meters == 3000), isEmpty);
     });
 
-    test('una ripetuta sola non e\' una serie', () {
+    test('una ripetuta sola non è una serie', () {
       final List<PerformanceSample> samples = engine.samplesFromActivities(
         <RunningActivity>[seduta(laps: <Lap>[ripetuta(1, 3000, 774)])],
         now: now,
@@ -164,7 +164,7 @@ void main() {
     });
   });
 
-  group('una gara dichiarata sull\'attivita\'', () {
+  group('una gara dichiarata sull\'attività', () {
     test('vale come gara, non come tratto dentro una corsa', () {
       final RunningActivity gara = seduta(
         laps: <Lap>[],
@@ -188,7 +188,7 @@ void main() {
 
       final double peso = engine.weightOf(intera, now: now);
       expect(peso > 0.95, isTrue,
-          reason: 'peso $peso: una gara corsa con l\'app non puo\' valere '
+          reason: 'peso $peso: una gara corsa con l\'app non può valere '
               'meno della stessa gara digitata a mano');
     });
 
@@ -208,7 +208,7 @@ void main() {
           reason: 'la distanza intera conta solo se dichiarata');
     });
 
-    test('un test vale meno di una gara ma piu\' di un tratto', () {
+    test('un test vale meno di una gara ma più di un tratto', () {
       final double gara = EstimateSource.race.reliability;
       final double test = EstimateSource.timeTrial.reliability;
       final double tratto = EstimateSource.runSegment.reliability;
@@ -250,7 +250,7 @@ void main() {
       expect(s.source, EstimateSource.workout);
     });
 
-    test('non viene piu\' letta come ritmo 3000', () {
+    test('non viene più letta come ritmo 3000', () {
       const int secondi = 900;
       const double metri = 3284;
       final List<PerformanceSample> samples = engine.samplesFromActivities(
@@ -263,7 +263,7 @@ void main() {
         now: now,
       );
       expect(samples.where((PerformanceSample s) => s.meters == 3000), isEmpty,
-          reason: 'una frazione da 15 minuti non e\' lavoro da 3000');
+          reason: 'una frazione da 15 minuti non è lavoro da 3000');
     });
 
     test('poca soglia non basta', () {

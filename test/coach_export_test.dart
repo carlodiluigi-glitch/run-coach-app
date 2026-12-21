@@ -63,7 +63,7 @@ void main() {
       expect(t, contains('recuperi compresi'));
     });
 
-    test('il 7 x 400 elenca tutte le ripetute, anche l\'ultima piu\' veloce',
+    test('il 7 x 400 elenca tutte le ripetute, anche l\'ultima più veloce',
         () {
       final List<Lap> laps = <Lap>[];
       int n = 1;
@@ -126,7 +126,7 @@ void main() {
   });
 
   group('il blocco di risposta', () {
-    test('c\'e\' una volta, con la settimana che comincia lunedi\' prossimo',
+    test('c\'è una volta, con la settimana che comincia lunedì prossimo',
         () {
       final String t = testo(<RunningActivity>[]);
       expect(CoachExport.inizioBlocco.allMatches(t).length, 1);
@@ -136,11 +136,11 @@ void main() {
       expect(t, contains('"settimana_dal": "2026-11-09"'));
     });
 
-    test('i giorni: quattordici, l\'ultimo e\' oggi', () {
+    test('i giorni: quattordici, l\'ultimo è oggi', () {
       final String t = testo(<RunningActivity>[]);
       expect('--- '.allMatches(t).length, CoachExport.giorniInDettaglio);
-      expect(t, contains('--- martedi\' 03/11/2026 ---'));
-      expect(t, contains('--- mercoledi\' 21/10/2026 ---'));
+      expect(t, contains('--- martedì 03/11/2026 ---'));
+      expect(t, contains('--- mercoledì 21/10/2026 ---'));
     });
 
     test('le corse di cui parlare hanno il loro id', () {

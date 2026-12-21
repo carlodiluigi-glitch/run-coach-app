@@ -93,7 +93,7 @@ void main() {
     );
   }
 
-  group('il rumore del GPS non e\' qualita\'', () {
+  group('il rumore del GPS non è qualità', () {
     test('un lento a 5:20 resta un lento anche con il GPS che balla', () {
       final SessionAnalysis a = classifier.analyse(
         corsa(<List<double>>[
@@ -104,10 +104,10 @@ void main() {
 
       expect(a.qualityMinutes < 1, isTrue,
           reason: '${a.qualityMinutes} minuti di soglia in un lento: '
-              'e\' il rumore, non il lavoro');
+              'è il rumore, non il lavoro');
       expect(a.intensity.countsAsQuality, isFalse,
           reason: 'classificata ${a.intensity.label}: domani si potrebbe '
-              'fare qualita\', e il motore lo vieterebbe per niente');
+              'fare qualità, e il motore lo vieterebbe per niente');
       expect(a.explanation.contains('soglia'), isFalse,
           reason: 'la spiegazione non deve raccontare un lavoro inventato');
     });
@@ -195,7 +195,7 @@ void main() {
       expect(a.intensity, SessionIntensity.hard);
     });
 
-    test('8x200 non conta come qualita\', ed e\' giusto cosi\'', () {
+    test('8x200 non conta come qualità, ed è giusto così', () {
       // Duecento metri veloci durano quaranta secondi: sotto il minuto, e
       // quindi non entrano nel conto. Non e' un difetto: le ripetute brevi
       // servono alla meccanica di corsa, non devono stancare, e un corpo che

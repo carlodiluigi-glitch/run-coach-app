@@ -64,7 +64,7 @@ class CoachPhrases {
         motivational: <String>[
           'Partenza$_vocativo! Buon allenamento.',
           'Si parte$_vocativo. Goditela.',
-          'Eccoci$_vocativo. Questa e\' la parte facile: sei gia\' uscito.',
+          'Eccoci$_vocativo. Questa è la parte facile: sei già uscito.',
           'Via$_vocativo! Un passo alla volta.',
         ],
         sergeant: <String>[
@@ -88,7 +88,7 @@ class CoachPhrases {
         ],
         sergeant: <String>[
           'Corsa libera$_vocativo. Vediamo cosa sai fare.',
-          'Nessun programma$_vocativo. Non e\' una scusa per passeggiare.',
+          'Nessun programma$_vocativo. Non è una scusa per passeggiare.',
           'Corsa libera$_vocativo. Decidi tu, ma decidi qualcosa.',
         ],
       ));
@@ -113,12 +113,12 @@ class CoachPhrases {
           'Parti piano. Oggi i conti si fanno all\'ultimo chilometro.',
         ],
         motivational: <String>[
-          'Piano all\'inizio: cosi\' alla fine ne hai ancora.',
+          'Piano all\'inizio: così alla fine ne hai ancora.',
           'Non farti ingannare dalle gambe fresche. Il bello viene dopo.',
           'Tranquillo nei primi metri. Chi parte piano arriva forte.',
         ],
         sergeant: <String>[
-          'Rallenta. Partire forte non e\' coraggio, e\' inesperienza.',
+          'Rallenta. Partire forte non è coraggio, è inesperienza.',
           'Freno. Tutti partono forte, quasi nessuno finisce bene.',
           'Piano adesso. Il conto lo paghi dopo, e lo paghi caro.',
         ],
@@ -232,7 +232,7 @@ class CoachPhrases {
         'Chiuso. Questa te la sei guadagnata.',
       ],
       sergeant: <String>[
-        'Allenamento completato. Per oggi puo\' bastare.',
+        'Allenamento completato. Per oggi può bastare.',
         'Finito. Non era male.',
         'Fatto. Domani se ne riparla.',
         'Chiuso. Hai fatto il tuo.',
@@ -251,18 +251,18 @@ class CoachPhrases {
   static const List<String> _codeDiChiusura = <String>[
     // -- promemoria pratici
     'Ricorda di bere: la sete arriva dopo, la disidratazione prima.',
-    'Due minuti di allungamento adesso valgono piu\' di dieci domani.',
-    'Segna come e\' andata: la fatica di oggi spiega la corsa di giovedi\'.',
+    'Due minuti di allungamento adesso valgono più di dieci domani.',
+    'Segna come è andata: la fatica di oggi spiega la corsa di giovedì.',
     'Controlla i chilometri delle scarpe, ogni tanto.',
     'Mangia qualcosa nella prossima mezz\'ora, se puoi.',
     // -- il mestiere
-    'Il lento serve a costruire il motore, non a stancarti: quando e\' lento, corrilo piano davvero.',
-    'Il recupero non e\' tempo perso: l\'adattamento avviene adesso, non durante.',
-    'Quello che conta non e\' la singola seduta, e\' la somma di tre settimane.',
-    'Piano quasi sempre e forte ogni tanto: il medio tutti i giorni e\' l\'errore piu\' comune.',
-    'Quando sei stanco la cadenza cede prima del passo: e\' il segnale piu\' onesto che hai.',
+    'Il lento serve a costruire il motore, non a stancarti: quando è lento, corrilo piano davvero.',
+    'Il recupero non è tempo perso: l\'adattamento avviene adesso, non durante.',
+    'Quello che conta non è la singola seduta, è la somma di tre settimane.',
+    'Piano quasi sempre e forte ogni tanto: il medio tutti i giorni è l\'errore più comune.',
+    'Quando sei stanco la cadenza cede prima del passo: è il segnale più onesto che hai.',
     'Un giorno storto non cancella un mese buono.',
-    'Dormire e\' la parte dell\'allenamento che nessuno si ricorda di fare.',
+    'Dormire è la parte dell\'allenamento che nessuno si ricorda di fare.',
   ];
 
   // ------------------------------------------------------------------- lap
@@ -343,10 +343,10 @@ class CoachPhrases {
       if (scarto.abs() < 2) {
         b.write(' Stesso passo di prima.');
       } else if (scarto < 0) {
-        b.write(' ${_maiuscola(spokenNumber(scarto.abs()))} secondi piu\' '
+        b.write(' ${_maiuscola(spokenNumber(scarto.abs()))} secondi più '
             'veloce.');
       } else {
-        b.write(' ${_maiuscola(spokenNumber(scarto))} secondi piu\' lento.');
+        b.write(' ${_maiuscola(spokenNumber(scarto))} secondi più lento.');
       }
     }
 
@@ -396,12 +396,12 @@ class CoachPhrases {
         normal: <String>['Stai rallentando.'],
         motivational: <String>[
           'Stai rallentando, riprendi il ritmo!',
-          'Un po\' piu\' di spinta, puoi farcela.',
+          'Un po\' più di spinta, puoi farcela.',
         ],
         sergeant: <String>[
           'Muoviti, stai perdendo il ritmo.',
           'Questo passo non basta.',
-          'Cosi\' non ci siamo. Accelera.',
+          'Così non ci siamo. Accelera.',
         ],
       ));
 
@@ -412,14 +412,14 @@ class CoachPhrases {
           'Rallenta un attimo, ne avrai bisogno dopo.',
         ],
         sergeant: <String>[
-          'Troppo forte. Cosi\' scoppi prima della fine.',
+          'Troppo forte. Così scoppi prima della fine.',
           'Frena. Non serve bruciarsi adesso.',
         ],
       ));
 
   String backOnTarget() => _pick(_byPersonality(
         normal: <String>['Ritmo corretto.'],
-        motivational: <String>['Ritmo corretto, cosi\' va benissimo!'],
+        motivational: <String>['Ritmo corretto, così va benissimo!'],
         sergeant: <String>['Ritmo corretto. Adesso tienilo.'],
       ));
 
@@ -431,7 +431,7 @@ class CoachPhrases {
       normal: <String>['Ripetizione $index di $total.'],
       motivational: <String>[
         'Ripetizione $index di $total, stai andando bene!',
-        'Siamo a $index su $total, continua cosi\'!',
+        'Siamo a $index su $total, continua così!',
       ],
       sergeant: <String>[
         'Ripetizione $index di $total. Mancano $left ripetute.',

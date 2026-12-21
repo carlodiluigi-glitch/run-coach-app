@@ -82,7 +82,7 @@ class RecordsScreen extends StatelessWidget {
                         records.activitiesWithGps == 0
                             ? 'Nessuna corsa ha ancora un tracciato GPS utilizzabile.'
                             : 'Nessuna corsa ha ancora raggiunto una distanza da record. '
-                                'Il primo traguardo e\' il chilometro.',
+                                'Il primo traguardo è il chilometro.',
                         style: AppText.body.copyWith(color: p.inkSoft),
                       ),
                     ),
@@ -156,8 +156,8 @@ class RecordsScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Il record non e\' la corsa piu\' veloce su quella distanza, '
-                      'ma il tratto piu\' veloce dentro una corsa qualsiasi: se '
+                      'Il record non è la corsa più veloce su quella distanza, '
+                      'ma il tratto più veloce dentro una corsa qualsiasi: se '
                       'durante un lungo hai spinto per 5 km, quel tratto conta.',
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),

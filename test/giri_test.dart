@@ -37,7 +37,7 @@ void main() {
       expect(giri.secondiDelGiro(344), 0);
     });
 
-    test('il secondo giro riparte da dove e\' finito il primo', () {
+    test('il secondo giro riparte da dove è finito il primo', () {
       final ContoGiri giri = ContoGiri();
       giri.chiudi(metri: 1000, secondiTotali: 344);
 
@@ -136,7 +136,7 @@ void main() {
       expect(tempi, <int>[300, 360]);
     });
 
-    test('un salto di distanza chiude piu\' giri, ma non all\'infinito', () {
+    test('un salto di distanza chiude più giri, ma non all\'infinito', () {
       // Il caso per cui il ciclo esiste: un buco di segnale lungo che
       // all'improvviso aggiunge tre chilometri.
       final ContoGiri giri = ContoGiri();

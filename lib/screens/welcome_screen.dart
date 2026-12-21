@@ -143,7 +143,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
 
                           const SizedBox(height: 34),
-                          const SectionTitle('In che unita\' misuri'),
+                          const SectionTitle('In che unità misuri'),
                           Row(
                             children: <Widget>[
                               Expanded(

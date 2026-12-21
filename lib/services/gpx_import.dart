@@ -336,10 +336,10 @@ class GpxResult {
     if (skipped == 0) return 'Trovate $corse, $km km in tutto.$troppe';
 
     final String quante = skipped == 1
-        ? 'Una traccia e\' stata scartata'
+        ? 'Una traccia è stata scartata'
         : '$skipped tracce sono state scartate';
     return 'Trovate $corse, $km km in tutto. '
-        '$quante perche\' troppo corta o senza orari.$troppe';
+        '$quante perché troppo corta o senza orari.$troppe';
   }
 }
 

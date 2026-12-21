@@ -97,7 +97,7 @@ void main() {
   });
 
   group('cosa cambia davvero nel piano', () {
-    test('il lungo si sposta dove c\'e\' tempo, solo in quella settimana', () {
+    test('il lungo si sposta dove c\'è tempo, solo in quella settimana', () {
       final TrainingPlan? generato =
           service.generate(config().withWeekAvailability(4, turni));
       expect(generato, isNotNull);
@@ -112,7 +112,7 @@ void main() {
 
       // Nella settimana dei turni e' il mercoledi' (150 minuti).
       expect(lungoDi(4).date.weekday, 3,
-          reason: 'il lungo deve andare dove c\'e\' piu\' tempo');
+          reason: 'il lungo deve andare dove c\'è più tempo');
     });
 
     test('le sedute cadono solo nei giorni dichiarati per quella settimana',
@@ -229,8 +229,8 @@ void main() {
     });
   });
 
-  group('l\'anteprima dice la verita\'', () {
-    test('il conto della qualita\' e\' lo stesso del generatore', () {
+  group('l\'anteprima dice la verità', () {
+    test('il conto della qualità è lo stesso del generatore', () {
       // La schermata che cambia i giorni mostra dove cadranno le sedute
       // mentre si tocca il piu' e il meno. Se usasse un conto suo, prima o
       // poi direbbe due qualita' dove il piano ne mette una.
@@ -261,7 +261,7 @@ void main() {
       }
     });
 
-    test('tre giorni soli: una qualita\', non due', () {
+    test('tre giorni soli: una qualità, non due', () {
       expect(
         service.qualityWantedFor(
           phase: PlanPhase.build,
@@ -285,7 +285,7 @@ void main() {
           isDownWeek: true,
         ),
         1,
-        reason: 'scaricare tenendo due qualita\' non e\' scaricare',
+        reason: 'scaricare tenendo due qualità non è scaricare',
       );
     });
   });
@@ -302,7 +302,7 @@ void main() {
       );
     });
 
-    test('un giorno sotto il minimo utile e\' riposo, non un giorno', () {
+    test('un giorno sotto il minimo utile è riposo, non un giorno', () {
       expect(
         WeeklyAvailability(<int, int>{1: 60, 3: 90, 5: 5}),
         WeeklyAvailability(<int, int>{1: 60, 3: 90}),

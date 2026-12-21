@@ -93,7 +93,7 @@ void main() {
       expect(Cadence.totalSteps(r), isNull);
     });
 
-    test('una camminata non e\' una cadenza di corsa', () {
+    test('una camminata non è una cadenza di corsa', () {
       final List<RoutePoint> r =
           tracciato(cadenze: List<double?>.filled(300, 90.0));
       expect(Cadence.average(r), isNull);
@@ -323,7 +323,7 @@ void main() {
       expect(inizio, closeTo(174.0, 5.0), reason: 'inizio $inizio');
       expect(fine, closeTo(154.0, 5.0), reason: 'fine $fine');
       expect(inizio - fine, greaterThan(12.0),
-          reason: 'il calo da 174 a 154 si e\' spianato: $inizio -> $fine');
+          reason: 'il calo da 174 a 154 si è spianato: $inizio -> $fine');
     });
 
     test('durante una sosta il grafico resta vuoto', () {

@@ -57,10 +57,10 @@ void main() {
   });
 
   group('dove va il lungo', () {
-    test('va dove c\'e\' piu\' tempo, non la domenica per abitudine', () {
+    test('va dove c\'è più tempo, non la domenica per abitudine', () {
       final WeekSchedule s =
           service.scheduleFor(settimanaDiCarlo, qualityWanted: 2);
-      expect(s.longDay, 3, reason: 'mercoledi\' e\' il giorno da 2 ore');
+      expect(s.longDay, 3, reason: 'mercoledì è il giorno da 2 ore');
       expect(s.longDay == 7, isFalse);
     });
 
@@ -82,12 +82,12 @@ void main() {
     });
   });
 
-  group('dove va la qualita\'', () {
+  group('dove va la qualità', () {
     test('mai il giorno prima del lungo', () {
       final WeekSchedule s =
           service.scheduleFor(settimanaDiCarlo, qualityWanted: 2);
       expect(s.qualityDays.contains(2), isFalse,
-          reason: 'martedi\' e\' la vigilia del lungo di mercoledi\'');
+          reason: 'martedì è la vigilia del lungo di mercoledì');
       expect(s.qualityDays.contains(s.longDay), isFalse);
     });
 
@@ -103,7 +103,7 @@ void main() {
       expect(s.qualityDays.contains(7), isFalse);
     });
 
-    test('due qualita\' non sono mai attaccate', () {
+    test('due qualità non sono mai attaccate', () {
       for (final WeeklyAvailability av in <WeeklyAvailability>[
         settimanaDiCarlo,
         week(<int, int>{1: 60, 2: 60, 3: 60, 4: 60, 5: 60, 6: 60, 7: 60}),
@@ -118,12 +118,12 @@ void main() {
         }
         // E nemmeno a cavallo della settimana.
         if (s.qualityDays.contains(1) && s.qualityDays.contains(7)) {
-          fail('lunedi\' e domenica sono attaccati: ${s.qualityDays}');
+          fail('lunedì e domenica sono attaccati: ${s.qualityDays}');
         }
       }
     });
 
-    test('se le regole non lo permettono, si fa una qualita\' sola', () {
+    test('se le regole non lo permettono, si fa una qualità sola', () {
       // Tre giorni attaccati: lungo su uno, e per la seconda qualita' non
       // resta un posto legittimo. Meglio una seduta in meno che una regola
       // rotta.
@@ -136,7 +136,7 @@ void main() {
           reason: 'giorni ${s.qualityDays}');
     });
 
-    test('a pari tempo vincono martedi\' e giovedi\'', () {
+    test('a pari tempo vincono martedì e giovedì', () {
       // La tradizione non e' una regola, ma vale come spareggio: se tutti i
       // giorni offrono lo stesso tempo, tanto vale la settimana prevedibile.
       final WeekSchedule s = service.scheduleFor(
@@ -169,7 +169,7 @@ void main() {
     });
   });
 
-  group('il tempo e\' un tetto, non un suggerimento', () {
+  group('il tempo è un tetto, non un suggerimento', () {
     final TrainingPaces paces = fitness.pacesFor(45.4)!;
     final double easySec = paces.easy.slowestSecPerKm;
 
@@ -186,7 +186,7 @@ void main() {
           final int minuti = settimanaDiCarlo.minutesOn(s.date.weekday);
           expect(km <= kmIn(minuti) + 0.2, isTrue,
               reason: 'settimana ${w.number}: lungo di '
-                  '${km.toStringAsFixed(1)} km in $minuti minuti, cioe\' al '
+                  '${km.toStringAsFixed(1)} km in $minuti minuti, cioè al '
                   'massimo ${kmIn(minuti).toStringAsFixed(1)} km');
         }
       }
@@ -220,7 +220,7 @@ void main() {
       }
     });
 
-    test('con poco tempo la qualita\' perde ripetute, non il riscaldamento',
+    test('con poco tempo la qualità perde ripetute, non il riscaldamento',
         () {
       // Quarantacinque minuti: il riscaldamento resta almeno di dieci, e a
       // scendere sono le ripetizioni.
@@ -247,7 +247,7 @@ void main() {
       expect(trovata, isTrue, reason: 'nessuna seduta costruita nel piano');
     });
 
-    test('il volume settimanale non supera il tempo che c\'e\'', () {
+    test('il volume settimanale non supera il tempo che c\'è', () {
       // Tre giorni da 45 minuti piu' due ore: circa 4 ore in tutto, cioe'
       // una quarantina di chilometri a passo lento. Chiederne 70 sarebbe
       // chiedere l'impossibile.
@@ -274,7 +274,7 @@ void main() {
     });
   });
 
-  group('i conti della disponibilita\'', () {
+  group('i conti della disponibilità', () {
     test('andata e ritorno in JSON', () {
       final WeeklyAvailability ripresa = WeeklyAvailability.fromJson(
         settimanaDiCarlo.toJson(),

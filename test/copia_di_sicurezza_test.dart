@@ -53,7 +53,7 @@ void main() {
       );
     });
 
-    test('tutto il resto c\'e\'', () {
+    test('tutto il resto c\'è', () {
       // Se un file nuovo venisse aggiunto allo storage e dimenticato qui, la
       // copia sarebbe incompleta senza che nessuno se ne accorga - e si
       // scoprirebbe il giorno del ripristino.
@@ -76,7 +76,7 @@ void main() {
     late StorageService storage;
     setUp(() => storage = StorageService());
 
-    test('testo che non e\' nemmeno JSON', () async {
+    test('testo che non è nemmeno JSON', () async {
       final BackupReport r = await storage.importBackup('questo non e un file');
       expect(r.isOk, isFalse);
       expect(r.restored, isEmpty);
@@ -120,10 +120,10 @@ void main() {
       expect(r.restored, isEmpty,
           reason: 'non deve aver scritto niente');
       expect(r.summary.contains(StorageService.settingsFileName), isTrue,
-          reason: 'deve dire QUALE pezzo e\' rotto');
+          reason: 'deve dire QUALE pezzo è rotto');
     });
 
-    test('un pezzo che non e\' nemmeno testo', () async {
+    test('un pezzo che non è nemmeno testo', () async {
       final BackupReport r = await storage.importBackup(
         jsonEncode(<String, dynamic>{
           'tipo': StorageService.backupMarker,
@@ -148,7 +148,7 @@ void main() {
   });
 
   group('quello che si legge dopo', () {
-    test('un esito riuscito dice cosa e\' tornato, in italiano', () {
+    test('un esito riuscito dice cosa è tornato, in italiano', () {
       const BackupReport r = BackupReport.ok(<String>[
         StorageService.activitiesFileName,
         StorageService.planFileName,
@@ -165,9 +165,9 @@ void main() {
     });
 
     test('un errore si legge come un errore, non come un codice', () {
-      const BackupReport r = BackupReport.failed('Questo file non e\' leggibile.');
+      const BackupReport r = BackupReport.failed('Questo file non è leggibile.');
       expect(r.isOk, isFalse);
-      expect(r.summary, 'Questo file non e\' leggibile.');
+      expect(r.summary, 'Questo file non è leggibile.');
       expect(r.restored, isEmpty);
     });
 
@@ -179,7 +179,7 @@ void main() {
   });
 
   group('la forma della copia', () {
-    test('il marcatore c\'e\' ed e\' stabile', () {
+    test('il marcatore c\'è ed è stabile', () {
       // Cambiarlo renderebbe illeggibili tutte le copie gia' fatte dalla
       // gente. Se un giorno il formato cambiera' davvero, si alza
       // backupFormat e si legge anche il vecchio - non si cambia questo.
@@ -221,7 +221,7 @@ void main() {
       if (await tempDir.exists()) await tempDir.delete(recursive: true);
     });
 
-    test('quello che salvi e\' quello che ritrovi', () async {
+    test('quello che salvi è quello che ritrovi', () async {
       // Il giro completo: si scrive un archivio, se ne fa la copia, si
       // cancella tutto, si rimette. Deve tornare identico.
       final File corse =
@@ -256,7 +256,7 @@ void main() {
       expect(storage.lastError, isNotNull);
     });
 
-    test('un file rotto non tocca quello che c\'e\' gia\'', () async {
+    test('un file rotto non tocca quello che c\'è già', () async {
       // La garanzia piu' importante di tutte, provata sul disco vero.
       final File corse =
           File('${dataDir.path}/${StorageService.activitiesFileName}');

@@ -70,19 +70,19 @@ class _BatteryScreenState extends State<BatteryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Se una corsa si ferma a meta\'',
+                    'Se una corsa si ferma a metà',
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Quasi mai e\' colpa del GPS. E\' Android che chiude le '
+                    'Quasi mai è colpa del GPS. È Android che chiude le '
                     'app per risparmiare batteria: lo schermo si spegne, il '
                     'telefono sta in tasca, e dopo qualche minuto la '
                     'registrazione muore. Sei chilometri diventano tre, e non '
-                    'c\'e\' niente da recuperare.\n\n'
+                    'c\'è niente da recuperare.\n\n'
                     'Falcata ora scrive la corsa su disco ogni quindici '
                     'secondi, quindi anche nel caso peggiore non perdi tutto. '
-                    'Ma la cosa giusta e\' impedire che succeda.',
+                    'Ma la cosa giusta è impedire che succeda.',
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
@@ -99,9 +99,9 @@ class _BatteryScreenState extends State<BatteryScreen> {
                       : (_exempt
                           ? 'A posto: Android non dovrebbe chiudere l\'app '
                               'mentre registri.'
-                          : 'Non ancora. E\' la prima cosa da sistemare.'),
+                          : 'Non ancora. È la prima cosa da sistemare.'),
                   showChevron: false,
-                  value: _loading ? '' : (_exempt ? 'Si\'' : 'No'),
+                  value: _loading ? '' : (_exempt ? 'Sì' : 'No'),
                   valueColor: _loading ? null : (_exempt ? p.green : p.orange),
                 ),
               ],
@@ -131,7 +131,7 @@ class _BatteryScreenState extends State<BatteryScreen> {
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
                   'Si apre una finestra di Android. La decisione resta tua: '
-                  'l\'app puo\' solo chiedere.',
+                  'l\'app può solo chiedere.',
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
@@ -153,7 +153,7 @@ class _BatteryScreenState extends State<BatteryScreen> {
                         Expanded(
                           child: Text(
                             'Su questo telefono l\'esenzione standard non '
-                            'basta: il produttore ha un gestore suo, piu\' '
+                            'basta: il produttore ha un gestore suo, più '
                             'aggressivo.',
                             style: AppText.body.copyWith(color: p.ink),
                           ),
@@ -186,10 +186,10 @@ class _BatteryScreenState extends State<BatteryScreen> {
             AppCard(
               child: Text(
                 'Se durante una corsa il telefono smette di mandare la '
-                'posizione per piu\' di mezzo minuto, Falcata te lo dice '
+                'posizione per più di mezzo minuto, Falcata te lo dice '
                 'subito: compare un avviso rosso e il coach lo annuncia a '
-                'voce. Non e\' un dettaglio - detto a fine corsa non serve a '
-                'niente, detto mentre succede si puo\' ancora rimediare.',
+                'voce. Non è un dettaglio - detto a fine corsa non serve a '
+                'niente, detto mentre succede si può ancora rimediare.',
                 style: AppText.body.copyWith(color: p.inkSoft),
               ),
             ),

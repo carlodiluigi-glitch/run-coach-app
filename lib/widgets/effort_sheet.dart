@@ -138,7 +138,7 @@ class _EffortSheetState extends State<_EffortSheet> {
               ),
             ),
             Text(
-              'Com\'e\' andata?',
+              'Com\'è andata?',
               style: AppText.largeTitle.copyWith(color: p.ink, fontSize: 26),
             ),
             const SizedBox(height: 12),
@@ -187,7 +187,7 @@ class _EffortSheetState extends State<_EffortSheet> {
 
             const SizedBox(height: 22),
             Text(
-              'Quanto ti e\' costata?',
+              'Quanto ti è costata?',
               style: AppText.title.copyWith(color: p.ink),
             ),
             const SizedBox(height: 6),
@@ -222,7 +222,7 @@ class _EffortSheetState extends State<_EffortSheet> {
               alignment: Alignment.topLeft,
               child: rpe == null
                   ? Text(
-                      'Tocca un numero: 1 e\' una passeggiata, 10 e\' il limite.',
+                      'Tocca un numero: 1 è una passeggiata, 10 è il limite.',
                       style: AppText.body.copyWith(color: p.inkFaint),
                     )
                   : Column(
@@ -303,8 +303,8 @@ class _EffortSheetState extends State<_EffortSheet> {
               maxLength: 600,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                hintText: 'Facoltative. Com\'e\' andata, cosa ti ha '
-                    'limitato, cosa avresti potuto fare in piu\'...',
+                hintText: 'Facoltative. Com\'è andata, cosa ti ha '
+                    'limitato, cosa avresti potuto fare in più...',
                 hintStyle: AppText.body.copyWith(color: p.inkFaint),
                 filled: true,
                 fillColor: p.surface,

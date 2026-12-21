@@ -169,7 +169,7 @@ void main() {
       eUnaCorsaDiDueKm(FitImport.parse(fit(sport: null)));
     });
 
-    test('una pedalata resta fuori, ma non e\' un file rotto', () {
+    test('una pedalata resta fuori, ma non è un file rotto', () {
       final GpxResult r = FitImport.parse(fit(sport: 2));
       expect(r.isOk, isTrue);
       expect(r.activities, isEmpty);
@@ -182,7 +182,7 @@ void main() {
       expect(r.skipped, 1);
     });
 
-    test('un file tagliato a meta\' non rompe niente', () {
+    test('un file tagliato a metà non rompe niente', () {
       final Uint8List intero = fit();
       final Uint8List mezzo = Uint8List.sublistView(intero, 0, 1500);
       final GpxResult r = FitImport.parse(mezzo);
@@ -221,7 +221,7 @@ void main() {
       );
     });
 
-    test('un file che non e\' una corsa lo dice per nome', () {
+    test('un file che non è una corsa lo dice per nome', () {
       final GpxResult r = RunFileImport.parse(
         Uint8List.fromList(utf8.encode('ciao')),
         nome: 'lista.txt',
@@ -243,7 +243,7 @@ void main() {
       expect(conto.giaDentro, 1);
     });
 
-    test('quelle gia\' in archivio non rientrano', () {
+    test('quelle già in archivio non rientrano', () {
       final RunningActivity gia = FitImport.parse(fit()).activities.first;
       final ImportTally conto = ImportTally(<RunningActivity>[gia]);
       conto.aggiungi(FitImport.parse(fit()));
@@ -287,13 +287,13 @@ void main() {
       expect(conto.summary, contains('rifai l\'importazione'));
     });
 
-    test('con un file solo si dice perche\' non va', () {
+    test('con un file solo si dice perché non va', () {
       final ImportTally conto = ImportTally(const <RunningActivity>[]);
       conto.aggiungi(RunFileImport.parse(
         Uint8List.fromList(utf8.encode('ciao')),
         nome: 'x.txt',
       ));
-      expect(conto.summary, contains('x.txt non e\''));
+      expect(conto.summary, contains('x.txt non è'));
     });
   });
 }

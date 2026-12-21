@@ -163,7 +163,7 @@ class SettingsProvider extends ChangeNotifier {
     await _coach.previewVoice(
       voce,
       'Giro tre. Un chilometro in cinque e dieci. '
-      'Due secondi piu\' veloce. Cadenza centosessantotto.',
+      'Due secondi più veloce. Cadenza centosessantotto.',
     );
     await _coach.applySettings(_settings);
   }

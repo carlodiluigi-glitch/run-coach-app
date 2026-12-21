@@ -83,7 +83,7 @@ void main() {
   });
 
   group('cancellazione dei campi', () {
-    test('copyWith puo\' togliere anno di nascita e anni di corsa', () {
+    test('copyWith può togliere anno di nascita e anni di corsa', () {
       const AthleteProfile full =
           AthleteProfile(birthYear: 1990, runningYears: 4);
       expect(full.copyWith(clearBirthYear: true).birthYear, isNull);
@@ -136,7 +136,7 @@ void main() {
           reason: 'una gara deve anche alzare la fiducia');
     });
 
-    test('una gara pesa piu\' di un test fatto lo stesso giorno', () {
+    test('una gara pesa più di un test fatto lo stesso giorno', () {
       final AthleteProfile gara = AthleteProfile(
         personalBests: <PersonalBest>[
           PersonalBest(

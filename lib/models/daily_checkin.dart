@@ -64,7 +64,7 @@ class DailyCheckIn {
       case 1:
         return 'Male';
       case 2:
-        return 'Cosi\' cosi\'';
+        return 'Così così';
       case 3:
         return 'Normale';
       case 4:

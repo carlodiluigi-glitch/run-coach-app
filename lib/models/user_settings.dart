@@ -134,8 +134,8 @@ extension SpokenDetailLabel on SpokenDetail {
       case SpokenDetail.essenziale:
         return 'Il chilometro e il suo passo, e basta.';
       case SpokenDetail.completo:
-        return 'Aggiunge quanto sei andato piu\' veloce o piu\' piano del '
-            'chilometro prima, e il totale fin li\'.';
+        return 'Aggiunge quanto sei andato più veloce o più piano del '
+            'chilometro prima, e il totale fin lì.';
       case SpokenDetail.tutto:
         return 'Aggiunge la cadenza e, negli allenamenti, quanto manca.';
     }

@@ -82,7 +82,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
       await _strap.enableBluetooth();
       if (!mounted) return;
       setState(() => _problema =
-          'Il Bluetooth e\' spento. Accendilo e premi di nuovo il pulsante.');
+          'Il Bluetooth è spento. Accendilo e premi di nuovo il pulsante.');
       return;
     }
     final bool ok = await poi();
@@ -306,7 +306,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
             'Indossala e inumidisci gli elettrodi (la parte in gomma a '
             'contatto con la pelle): la fascia si accende solo quando sente '
             'il battito. Non serve abbinarla nelle impostazioni del telefono, '
-            'e se e\' collegata a un\'altra app (Polar, Garmin...) chiudila '
+            'e se è collegata a un\'altra app (Polar, Garmin...) chiudila '
             'prima.',
             style: AppText.body.copyWith(color: p.inkSoft),
           ),
@@ -403,15 +403,15 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
           Text(
             zone == null
                 ? 'Per le zone serve il tuo battito massimo, oppure l\'anno di '
-                    'nascita nel profilo (da li\' si stima).'
+                    'nascita nel profilo (da lì si stima).'
                 : misurato
                     ? 'Zone calcolate sul tuo massimo, ${zone.max} battiti'
                         '${zone.usesReserve ? ' e sul tuo battito a riposo, '
                             '${zone.resting}' : ''}.'
                     : 'Zone calcolate su un massimo stimato, ${zone.max}: '
-                        'dall\'eta\', alzato se nelle corse hai toccato di '
-                        'piu\'. Puo\' sbagliare di dieci battiti: se conosci '
-                        'il tuo (il piu\' alto visto in una gara o in un '
+                        'dall\'età, alzato se nelle corse hai toccato di '
+                        'più. Può sbagliare di dieci battiti: se conosci '
+                        'il tuo (il più alto visto in una gara o in un '
                         'test), scrivilo qui sotto.',
             style: AppText.body.copyWith(color: p.inkSoft),
           ),
@@ -420,7 +420,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
             Text(
               modello.thresholdLearned
                   ? 'Soglia cardiaca: ${modello.threshold}, imparata dalle '
-                      'tue corse con la fascia. E\' il battito che tieni a '
+                      'tue corse con la fascia. È il battito che tieni a '
                       'ritmo soglia, e con questo si calcola la fatica.'
                   : 'Soglia cardiaca: ${modello.threshold}, per ora stimata '
                       '(88% del massimo). Dopo qualche corsa con la fascia, '

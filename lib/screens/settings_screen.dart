@@ -401,7 +401,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _Pillole<UnitSystem>(
                   icon: Icons.straighten_rounded,
                   color: const Color(0xFF2BB3A3),
-                  title: 'Unita\' di misura',
+                  title: 'Unità di misura',
                   values: UnitSystem.values,
                   selected: settings.units,
                   labelOf: (UnitSystem u) =>
@@ -443,7 +443,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _Cursore(
                   icon: Icons.speed_rounded,
                   color: p.orange,
-                  title: 'Velocita\' della voce',
+                  title: 'Velocità della voce',
                   valueText: settings.speechRate.toStringAsFixed(1),
                   slider: Slider(
                     value: settings.speechRate,
@@ -622,7 +622,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.screen_lock_portrait_rounded,
                   color: p.green,
                   title: 'Registra a schermo spento',
-                  subtitle: 'Con il telefono in tasca. C\'e\' una notifica.',
+                  subtitle: 'Con il telefono in tasca. C\'è una notifica.',
                   value: settings.backgroundTrackingEnabled,
                   onChanged: provider.setBackgroundTracking,
                 ),
@@ -675,7 +675,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.workspace_premium_rounded,
                     color: p.accent,
                   ),
-                  title: 'Cosa e\' gratis e cosa si paga',
+                  title: 'Cosa è gratis e cosa si paga',
                   subtitle: 'Il piano, i passi e il carico: una volta sola',
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.unlock),

@@ -66,7 +66,7 @@ class CoachImport {
     if (blocco == null) {
       if (RegExp(r'===FALCATA-SETTIMANA-\d+===').hasMatch(testo)) {
         return CoachImportResult.error(
-            'Il blocco e\' di una versione diversa del formato. Chiedi '
+            'Il blocco è di una versione diversa del formato. Chiedi '
             'all\'AI di riscriverlo esattamente come nelle istruzioni.');
       }
       return CoachImportResult.error(
@@ -79,7 +79,7 @@ class CoachImport {
       json = jsonDecode(blocco);
     } catch (_) {
       return CoachImportResult.error(
-          'Il blocco non e\' scritto bene (non e\' JSON valido). Chiedi '
+          'Il blocco non è scritto bene (non è JSON valido). Chiedi '
           'all\'AI di riscriverlo, senza testo dentro i due segni.');
     }
     if (json is! Map) {
@@ -93,10 +93,10 @@ class CoachImport {
     final DateTime? dal = _data(m['settimana_dal']);
     if (dal == null) {
       return CoachImportResult.error(
-          '"settimana_dal" manca o non e\' una data (AAAA-MM-GG).');
+          '"settimana_dal" manca o non è una data (AAAA-MM-GG).');
     }
     if (giorniFra(dal, soloGiorno(now)) > 6) {
-      errori.add('La settimana del ${_g(dal)} e\' gia\' passata.');
+      errori.add('La settimana del ${_g(dal)} è già passata.');
     }
 
     final String decisione = (m['decisione'] as String? ?? '').trim();
@@ -116,7 +116,7 @@ class CoachImport {
     final List<PlannedSession> sedute = <PlannedSession>[];
     final Object? rawSedute = m['sedute'];
     if (rawSedute is! List) {
-      errori.add('"sedute" manca o non e\' un elenco.');
+      errori.add('"sedute" manca o non è un elenco.');
     } else {
       for (int i = 0; i < rawSedute.length; i++) {
         final Object? r = rawSedute[i];
@@ -174,12 +174,12 @@ class CoachImport {
   ) {
     final DateTime? data = _data(j['data']);
     if (data == null) {
-      errori.add('$dove: "data" manca o non e\' una data.');
+      errori.add('$dove: "data" manca o non è una data.');
       return null;
     }
     final int g = giorniFra(dal, data);
     if (g < 0 || g > 6) {
-      errori.add('$dove: il ${_g(data)} e\' fuori dalla settimana.');
+      errori.add('$dove: il ${_g(data)} è fuori dalla settimana.');
       return null;
     }
     final SessionKind? tipo = _tipiSeduta[(j['tipo'] as String? ?? '').trim()];
@@ -257,11 +257,11 @@ class CoachImport {
       return null;
     }
     if (metri != null && (metri < 50 || metri > 50000)) {
-      errori.add('$dove: $metri metri non e\' una distanza plausibile.');
+      errori.add('$dove: $metri metri non è una distanza plausibile.');
       return null;
     }
     if (secondi != null && (secondi < 10 || secondi > 14400)) {
-      errori.add('$dove: $secondi secondi non e\' una durata plausibile.');
+      errori.add('$dove: $secondi secondi non è una durata plausibile.');
       return null;
     }
     final double? da = _passoKm(j['passo_da']);
@@ -314,12 +314,12 @@ class CoachImport {
       final PlannedSession dopo = s[i];
       if (giorniFra(prima.date, dopo.date) != 1) continue;
       if (prima.isQuality && dopo.isQuality) {
-        out.add(CoachCheck.block('Due sedute di qualita\' attaccate '
+        out.add(CoachCheck.block('Due sedute di qualità attaccate '
             '(${_g(prima.date)} e ${_g(dopo.date)}): fra due sedute dure ci '
             'vuole almeno un giorno facile.'));
       }
       if (prima.isQuality && dopo.kind == SessionKind.long) {
-        out.add(CoachCheck.block('Qualita\' il giorno prima del lungo '
+        out.add(CoachCheck.block('Qualità il giorno prima del lungo '
             '(${_g(prima.date)}): il lungo va fatto con le gambe fresche.'));
       }
     }
@@ -334,7 +334,7 @@ class CoachImport {
             : config.availabilityForWeek(w.number);
         final int giorno = x.date.weekday;
         if (!disp.runsOn(giorno)) {
-          out.add(CoachCheck.warn('${_gMaiusc(x.date)} non e\' fra i giorni in cui '
+          out.add(CoachCheck.warn('${_gMaiusc(x.date)} non è fra i giorni in cui '
               'hai detto di poter correre.'));
         } else {
           final int minuti = disp.minutesOn(giorno);
@@ -377,7 +377,7 @@ class CoachImport {
               final double? f = st.paceTarget?.fastestSecPerKm;
               if (f != null && f < piuVeloce * (1 - paceMargin)) {
                 out.add(CoachCheck.warn('${_gMaiusc(x.date)}: passo ${_mmss(f)}, '
-                    'piu\' veloce della tua zona piu\' veloce '
+                    'più veloce della tua zona più veloce '
                     '(${_mmss(piuVeloce)}).'));
               }
             }
@@ -388,7 +388,7 @@ class CoachImport {
 
     final int qualita = s.where((PlannedSession x) => x.isQuality).length;
     if (qualita > 3) {
-      out.add(CoachCheck.warn('$qualita sedute di qualita\' in una '
+      out.add(CoachCheck.warn('$qualita sedute di qualità in una '
           'settimana: di solito ne bastano due.'));
     }
 
@@ -468,11 +468,11 @@ class CoachImport {
   }
 
   static const List<String> _nomi = <String>[
-    'lunedi\'',
-    'martedi\'',
-    'mercoledi\'',
-    'giovedi\'',
-    'venerdi\'',
+    'lunedì',
+    'martedì',
+    'mercoledì',
+    'giovedì',
+    'venerdì',
     'sabato',
     'domenica',
   ];

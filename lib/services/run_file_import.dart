@@ -30,8 +30,8 @@ class RunFileImport {
     }
     return GpxResult.failed(
       nome.isEmpty
-          ? 'Questo file non e\' un GPX, un TCX o un FIT.'
-          : '$nome non e\' un GPX, un TCX o un FIT.',
+          ? 'Questo file non è un GPX, un TCX o un FIT.'
+          : '$nome non è un GPX, un TCX o un FIT.',
     );
   }
 }
@@ -68,7 +68,7 @@ class TcxImport {
     final List<String> attivita = GpxImport.blocchi(xml, 'Activity');
     if (attivita.isEmpty) {
       return const GpxResult.failed(
-        'Questo TCX non contiene nessuna attivita\'.',
+        'Questo TCX non contiene nessuna attività.',
       );
     }
 
@@ -119,7 +119,7 @@ class TcxImport {
 
     if (corse.isEmpty && scartate == 0) {
       return const GpxResult.failed(
-        'Nel TCX non c\'e\' nessuna corsa all\'aperto da importare.',
+        'Nel TCX non c\'è nessuna corsa all\'aperto da importare.',
       );
     }
     return GpxResult.ok(
@@ -167,12 +167,12 @@ class FitImport {
 
   static GpxResult parse(Uint8List b) {
     if (!isFit(b)) {
-      return const GpxResult.failed('Questo non e\' un file FIT.');
+      return const GpxResult.failed('Questo non è un file FIT.');
     }
     final ByteData bd = ByteData.sublistView(b);
     final int intestazione = b[0];
     if (intestazione < 12 || intestazione > b.length) {
-      return const GpxResult.failed('Il file FIT e\' rovinato.');
+      return const GpxResult.failed('Il file FIT è rovinato.');
     }
     final int dati = bd.getUint32(4, Endian.little);
     final int fine = math.min(intestazione + dati, b.length);
@@ -420,8 +420,8 @@ class ImportTally {
     }
     if (giaDentro > 0) {
       righe.add(giaDentro == 1
-          ? 'Una era gia\' nel tuo archivio.'
-          : '$giaDentro erano gia\' nel tuo archivio o doppie.');
+          ? 'Una era già nel tuo archivio.'
+          : '$giaDentro erano già nel tuo archivio o doppie.');
     }
     if (scartate > 0) {
       righe.add(scartate == 1
@@ -435,7 +435,7 @@ class ImportTally {
         righe.add(primoErrore!);
       } else {
         righe.add(fileNonLetti == 1
-            ? 'Un file non si e\' potuto leggere.'
+            ? 'Un file non si è potuto leggere.'
             : '$fileNonLetti file non si sono potuti leggere.');
       }
     }

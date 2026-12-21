@@ -32,13 +32,13 @@ void main() {
   });
 
   group('i giorni si contano col calendario', () {
-    test('dal sabato al lunedi\' a cavallo del cambio sono due giorni', () {
+    test('dal sabato al lunedì a cavallo del cambio sono due giorni', () {
       expect(giorniFra(DateTime(2026, 10, 24, 20), DateTime(2026, 10, 26, 8)),
           2);
       expect(giorniFra(DateTime(2026, 10, 26), DateTime(2026, 10, 24)), -2);
     });
 
-    test('il giorno dopo il 25 ottobre e\' il 26, a mezzanotte', () {
+    test('il giorno dopo il 25 ottobre è il 26, a mezzanotte', () {
       expect(piuGiorni(DateTime(2026, 10, 25), 1), DateTime(2026, 10, 26));
       expect(piuGiorni(DateTime(2026, 10, 25, 18, 30), 1),
           DateTime(2026, 10, 26));
@@ -46,12 +46,12 @@ void main() {
       expect(piuGiorni(DateTime(2026, 3, 29), 1), DateTime(2026, 3, 30));
     });
 
-    test('sette settimane indietro da lunedi\' 26 ottobre e\' il 7 settembre',
+    test('sette settimane indietro da lunedì 26 ottobre è il 7 settembre',
         () {
       expect(piuGiorni(DateTime(2026, 10, 26), -49), DateTime(2026, 9, 7));
     });
 
-    test('ieri e\' ieri anche il lunedi\' dopo il cambio', () {
+    test('ieri è ieri anche il lunedì dopo il cambio', () {
       expect(
           formatRelativeDay(DateTime(2026, 10, 25, 9),
               now: DateTime(2026, 10, 26, 9)),
@@ -102,7 +102,7 @@ void main() {
       expect(s.lastFourWeeksKm, closeTo(50 + 57 + 57 + 48, 0.01));
     });
 
-    test('la media delle settimane prima e\' fatta su quattro settimane', () {
+    test('la media delle settimane prima è fatta su quattro settimane', () {
       // 43 + 50 + 57 + 57 = 207, diviso quattro = 51,75. Questa settimana
       // 48 km: circa il 7% sotto, non il 25%.
       final ImprovementResult r = stats.computeVolumeTrend(storico, now: sabato);

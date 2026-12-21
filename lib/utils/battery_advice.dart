@@ -60,7 +60,7 @@ class BatteryAdvice {
         'Su Xiaomi, Redmi e POCO servono due cose, in due posti diversi.\n\n'
             '1. Impostazioni di Falcata -> Batteria -> "Senza restrizioni".\n'
             '2. Impostazioni di Falcata -> "Avvio automatico": accendilo.\n\n'
-            'La seconda e\' quella che conta davvero: senza, il telefono '
+            'La seconda è quella che conta davvero: senza, il telefono '
             'chiude l\'app quando spegni lo schermo, anche durante la corsa.',
     'huawei':
         'Su Huawei:\n\n'
@@ -83,13 +83,13 @@ class BatteryAdvice {
             '"sospese" o "mai sospese" - deve stare fra quelle mai sospese.',
     'oppo':
         'Su Oppo:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Consenti attivita\' '
+            '1. Impostazioni di Falcata -> Batteria -> "Consenti attività '
             'in background".\n'
             '2. Nel gestore delle app, accendi "Avvio automatico" per '
             'Falcata.',
     'realme':
         'Su Realme:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Consenti attivita\' '
+            '1. Impostazioni di Falcata -> Batteria -> "Consenti attività '
             'in background".\n'
             '2. Accendi "Avvio automatico" per Falcata.',
     'vivo':

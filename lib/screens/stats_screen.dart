@@ -133,7 +133,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Tile(
-                    label: 'CORSA PIU\' LUNGA',
+                    label: 'CORSA PIÙ LUNGA',
                     value: periodo.longestMeters <= 0
                         ? kEmptyValue
                         : formatDistance(periodo.longestMeters),

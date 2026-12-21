@@ -53,7 +53,7 @@ void main() {
     });
   });
 
-  group('velocita\'', () {
+  group('velocità', () {
     test('tre metri al secondo', () {
       expect(formatSpeed(3, units: UnitSystem.metric), '10.8 km/h');
       expect(formatSpeed(3, units: UnitSystem.imperial), '6.7 mph');
@@ -68,13 +68,13 @@ void main() {
           spokenPace(300, units: UnitSystem.imperial), '8 e 03 al miglio');
     });
 
-    test('le distanze parlate seguono l\'unita\'', () {
+    test('le distanze parlate seguono l\'unità', () {
       expect(spokenDistance(2000, units: UnitSystem.metric), '2 chilometri');
       expect(spokenDistance(1609, units: UnitSystem.imperial), 'un miglio');
       expect(spokenDistance(400, units: UnitSystem.imperial), '400 metri');
     });
 
-    test('la velocita\' parlata segue l\'unita\'', () {
+    test('la velocità parlata segue l\'unità', () {
       expect(spokenSpeed(3, units: UnitSystem.metric),
           contains('chilometri orari'));
       expect(spokenSpeed(3, units: UnitSystem.imperial),
@@ -83,7 +83,7 @@ void main() {
   });
 
   group('l\'impostazione globale', () {
-    test('di partenza e\' metrica', () {
+    test('di partenza è metrica', () {
       expect(activeUnits, UnitSystem.metric);
       expect(formatDistanceWithUnit(5000), '5.00 km');
     });

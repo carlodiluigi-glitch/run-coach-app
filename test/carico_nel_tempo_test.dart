@@ -62,7 +62,7 @@ void main() {
   }
 
   group('il grafico e il numero raccontano la stessa cosa', () {
-    test('l\'ultimo punto della serie E\' lo stato di oggi', () {
+    test('l\'ultimo punto della serie È lo stato di oggi', () {
       // Il test piu' importante del file. Se cade, la schermata Forma mostra
       // un numero e un grafico che finisce da un'altra parte, e l'utente non
       // ha modo di sapere a quale credere.
@@ -109,13 +109,13 @@ void main() {
       expect(corta.length, 20);
       expect(corta.first.fitness > 10, isTrue,
           reason: 'condizione al primo punto mostrato: '
-              '${corta.first.fitness.toStringAsFixed(1)} - se e\' vicina a '
-              'zero, il conto e\' ripartito da capo');
+              '${corta.first.fitness.toStringAsFixed(1)} - se è vicina a '
+              'zero, il conto è ripartito da capo');
     });
   });
 
-  group('la serie racconta quello che e\' successo davvero', () {
-    test('i giorni di riposo ci sono, ed e\' li\' che la fatica scende', () {
+  group('la serie racconta quello che è successo davvero', () {
+    test('i giorni di riposo ci sono, ed è lì che la fatica scende', () {
       final List<TrainingLoadPoint> serie =
           engine.seriesFor(dieciSettimane(), zone, now: oggi, days: 30);
 
@@ -148,11 +148,11 @@ void main() {
           reason: 'fatica dopo tre settimane ferme: '
               '${fine.fatigue.toStringAsFixed(1)}');
       expect(fine.fitness > fine.fatigue, isTrue,
-          reason: 'dopo uno stop si e\' freschi, non stanchi');
+          reason: 'dopo uno stop si è freschi, non stanchi');
       expect(fine.freshness > 0, isTrue);
     });
 
-    test('allenarsi piu\' forte alza il carico', () {
+    test('allenarsi più forte alza il carico', () {
       // Stessi chilometri, stessi giorni, passo piu' veloce: il carico deve
       // salire. Se non salisse, l'unita' di misura sarebbe il chilometro
       // travestito da sforzo.
@@ -169,7 +169,7 @@ void main() {
     });
   });
 
-  group('quando non c\'e\' niente da disegnare', () {
+  group('quando non c\'è niente da disegnare', () {
     test('archivio vuoto: serie vuota, nessun grafico', () {
       final List<TrainingLoadPoint> serie =
           engine.seriesFor(const <RunningActivity>[], zone, now: oggi);

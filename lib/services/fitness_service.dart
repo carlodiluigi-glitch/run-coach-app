@@ -503,7 +503,7 @@ class FitnessEstimate {
       return 'Serve almeno una corsa con tracciato GPS.';
     }
     if (hasOldRecords) {
-      return 'I tuoi record hanno piu\' di quattro mesi: non descrivono piu\' '
+      return 'I tuoi record hanno più di quattro mesi: non descrivono più '
           'la forma di adesso. Basta una corsa tirata per aggiornare la stima.';
     }
     return 'Serve un tratto tirato di almeno 3 km. Sotto quella distanza la '

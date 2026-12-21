@@ -67,7 +67,7 @@ void main() {
       );
     });
 
-    test('non fatto: nessuna ripetuta, nessuna seduta di qualita\'', () {
+    test('non fatto: nessuna ripetuta, nessuna seduta di qualità', () {
       final List<PerformanceSample> s = engine.samplesFromActivities(
         <RunningActivity>[quattroPerMille(saltato: '4 x 1000')],
         now: now,
@@ -113,7 +113,7 @@ void main() {
         activities: <RunningActivity>[quattroPerMille(saltato: '4 x 1000')],
       );
       expect(t, contains('era previsto "4 x 1000"'));
-      expect(t, contains('il lavoro non e\' stato fatto'));
+      expect(t, contains('il lavoro non è stato fatto'));
       expect(t, isNot(contains('(lavoro)')),
           reason: 'i tratti corsi piano non vanno presentati come lavoro');
       expect(t, isNot(contains('[misurato] solo i tratti di lavoro')));
@@ -169,7 +169,7 @@ void main() {
           ),
         ],
       );
-      expect(t, contains('com\'e\' andata, a sensazione: male (2/5)'));
+      expect(t, contains('com\'è andata, a sensazione: male (2/5)'));
     });
   });
 }

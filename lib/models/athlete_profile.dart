@@ -144,7 +144,7 @@ class AthleteProfile {
       confidence: 0.3,
       source: EstimateSource.derived,
       updatedAt: DateTime.now(),
-      note: 'Stimata dall\'eta\': puo\' sbagliare di dieci battiti.',
+      note: 'Stimata dall\'età: può sbagliare di dieci battiti.',
     );
   }
 
@@ -209,14 +209,14 @@ class AthleteProfile {
     final List<String> reasons = <String>[];
     final int? years = age;
     if (years != null && years >= 40) {
-      reasons.add('a $years anni il recupero e\' piu\' lento');
+      reasons.add('a $years anni il recupero è più lento');
     }
     final int? experience = runningYears;
     if (experience == null) {
       reasons.add('non so da quanto corri');
     } else if (experience < 3) {
       reasons.add('corri da $experience ${experience == 1 ? 'anno' : 'anni'}: '
-          'tendini e ossa si adattano piu\' lentamente dei muscoli');
+          'tendini e ossa si adattano più lentamente dei muscoli');
     } else if (experience >= 8) {
       reasons.add('$experience anni di corsa sono una base solida');
     }
@@ -228,7 +228,7 @@ class AthleteProfile {
     if (reasons.isEmpty) {
       return 'Progressione standard.';
     }
-    return 'Progressione calibrata perche\' ${reasons.join('; ')}.';
+    return 'Progressione calibrata perché ${reasons.join('; ')}.';
   }
 
   AthleteProfile copyWith({

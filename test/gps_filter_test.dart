@@ -111,7 +111,7 @@ void main() {
       (misurata - vera) / vera * 100;
 
   group('una corsa vera torna una corsa vera', () {
-    test('cinquanta minuti a 5:00/km, con qualunque qualita\' di segnale', () {
+    test('cinquanta minuti a 5:00/km, con qualunque qualità di segnale', () {
       // IL test del file. Sotto, il metodo vecchio sbagliava fino al 69%.
       for (final double errore in <double>[2, 3, 5, 8]) {
         final ({double vera, double misurata, double dopplerShare}) r =
@@ -173,7 +173,7 @@ void main() {
     });
   });
 
-  group('i telefoni che non riportano la velocita\'', () {
+  group('i telefoni che non riportano la velocità', () {
     test('la corsa non si azzera (la trappola dello zero)', () {
       // Velocita' esattamente zero non vuol dire "sei fermo": vuol dire che il
       // telefono non sta dicendo niente. Trattarla come "fermo" azzerava la
@@ -187,7 +187,7 @@ void main() {
           reason: 'questo telefono non deve risultare come Doppler');
       expect(r.misurata > r.vera * 0.5, isTrue,
           reason: 'misurati ${(r.misurata / 1000).toStringAsFixed(2)} km su '
-              '${(r.vera / 1000).toStringAsFixed(2)}: la corsa e\' sparita');
+              '${(r.vera / 1000).toStringAsFixed(2)}: la corsa è sparita');
     });
 
     test('il ripiego resta in un errore accettabile', () {
@@ -205,7 +205,7 @@ void main() {
       }
     });
 
-    test('si sa quanto ci si puo\' fidare', () {
+    test('si sa quanto ci si può fidare', () {
       final double conChip = corri(
         velocitaVere: List<double>.filled(600, 3.333),
         erroreMetri: 3,
@@ -260,7 +260,7 @@ void main() {
           reason: 'un minuto fermo ha prodotto ${filter.totalMeters} m');
     });
 
-    test('una velocita\' da automobile non viene creduta', () {
+    test('una velocità da automobile non viene creduta', () {
       filter.process(
           latitude: 45.0, longitude: 9.0, accuracy: 5, timestamp: t0,
           speed: 3.3);
@@ -294,7 +294,7 @@ void main() {
       expect(filter.totalMeters, 0);
     });
 
-    test('un buco lungo conta la linea dritta, non di piu\'', () {
+    test('un buco lungo conta la linea dritta, non di più', () {
       // Un minuto di silenzio, ma nel frattempo ci si e' spostati di circa
       // 120 metri verso nord: si contano quelli, non 3,3 x 60 = 198.
       filter.process(
@@ -327,7 +327,7 @@ void main() {
       expect(filter.totalMeters, 0);
     });
 
-    test('in prova in auto la velocita\' da automobile si conta', () {
+    test('in prova in auto la velocità da automobile si conta', () {
       filter.senzaLimiteVelocita = true;
       filter.process(
           latitude: 45.0, longitude: 9.0, accuracy: 5, timestamp: t0,
@@ -371,7 +371,7 @@ void main() {
   });
 
   group('pause e azzeramenti', () {
-    test('dropReference non azzera la distanza gia\' percorsa', () {
+    test('dropReference non azzera la distanza già percorsa', () {
       final GpsFilter filter = GpsFilter();
       for (int i = 0; i <= 30; i++) {
         filter.process(

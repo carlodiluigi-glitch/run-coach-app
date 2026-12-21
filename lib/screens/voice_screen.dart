@@ -69,14 +69,14 @@ class _VoiceScreenState extends State<VoiceScreen> {
           ),
           children: <Widget>[
             Text(
-              'La voce non e\' dell\'app',
+              'La voce non è dell\'app',
               style: AppText.title.copyWith(color: p.ink, fontSize: 20),
             ),
             const SizedBox(height: 8),
             Text(
-              'E\' del telefono. Falcata puo\' solo chiedergli di parlare e '
-              'scegliere fra le voci che ci sono gia\'. Quasi tutti i telefoni '
-              'ne hanno piu\' d\'una: una di base, piccola, che e\' quella che '
+              'È del telefono. Falcata può solo chiedergli di parlare e '
+              'scegliere fra le voci che ci sono già. Quasi tutti i telefoni '
+              'ne hanno più d\'una: una di base, piccola, che è quella che '
               'suona meccanica, e altre migliori da scaricare.',
               style: AppText.body.copyWith(color: p.inkSoft),
             ),
@@ -105,7 +105,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
               padding: const EdgeInsets.only(left: 4, top: 8),
               child: Text(
                 'Esempio con "Completo": «Giro tre, un chilometro in cinque e '
-                'dieci. Due secondi piu\' veloce. Totale tre chilometri in '
+                'dieci. Due secondi più veloce. Totale tre chilometri in '
                 'quindici minuti.»',
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
@@ -125,7 +125,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
                 child: Text(
                   'Non sono riuscito a leggere l\'elenco delle voci di questo '
                   'telefono. Il coach parla lo stesso, con la voce '
-                  'predefinita: da qui non si puo\' cambiarla, ma la trovi '
+                  'predefinita: da qui non si può cambiarla, ma la trovi '
                   'nelle impostazioni Android sotto "Sintesi vocale".',
                   style: AppText.body.copyWith(color: p.inkSoft),
                 ),
@@ -147,7 +147,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
                       titolo: _voci[i].readableName(i + 1),
                       sottotitolo: _voci[i].needsNetwork
                           ? 'Suona meglio, ma ha bisogno della rete: dove non '
-                              'c\'e\' campo resta muta.'
+                              'c\'è campo resta muta.'
                           : 'Funziona anche senza rete.',
                       scelta: settings.ttsVoice == _voci[i].name,
                       onTap: () => provider.setVoice(_voci[i].name),
@@ -165,7 +165,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Le voci italiane piu\' naturali su Android sono quelle di '
+                    'Le voci italiane più naturali su Android sono quelle di '
                     'Google, e si scaricano gratis. Due passaggi:',
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
@@ -173,14 +173,14 @@ class _VoiceScreenState extends State<VoiceScreen> {
                   _Passo(
                     numero: '1',
                     testo: 'Nelle impostazioni del telefono cerca "Sintesi '
-                        'vocale" (a volte sta sotto Accessibilita\', a volte '
+                        'vocale" (a volte sta sotto Accessibilità, a volte '
                         'sotto Sistema o Gestione generale).',
                   ),
                   _Passo(
                     numero: '2',
                     testo: 'Scegli "Sintesi vocale di Google" come motore, poi '
                         'apri le sue impostazioni e scarica la voce italiana. '
-                        'Se ce ne sono piu\' d\'una, prendile tutte e qui le '
+                        'Se ce ne sono più d\'una, prendile tutte e qui le '
                         'provi.',
                   ),
                   const SizedBox(height: 12),
@@ -193,7 +193,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Il pulsante apre la pagina di Falcata: da li\' si torna '
+                    'Il pulsante apre la pagina di Falcata: da lì si torna '
                     'indietro alle impostazioni del telefono. Android non '
                     'lascia aprire direttamente la pagina della sintesi '
                     'vocale.',

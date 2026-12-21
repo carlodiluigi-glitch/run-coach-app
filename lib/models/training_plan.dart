@@ -166,10 +166,10 @@ extension PlanPhaseInfo on PlanPhase {
         return 'Se torni a correre, se vieni da uno stop, o se vuoi '
             'rifare le fondamenta con calma.';
       case PlanPhase.build:
-        return 'Se corri gia\' con continuita\': la base ce l\'hai, si '
+        return 'Se corri già con continuità: la base ce l\'hai, si '
             'entra subito nel lavoro che sposta i tempi.';
       case PlanPhase.peak:
-        return 'Se sei gia\' in forma e manca poco alla gara: tutto sul '
+        return 'Se sei già in forma e manca poco alla gara: tutto sul '
             'passo di gara.';
 
       // Scarico e recupero non sono punti di partenza (vedi [startable]), ma
@@ -184,13 +184,13 @@ extension PlanPhaseInfo on PlanPhase {
   String get description {
     switch (this) {
       case PlanPhase.base:
-        return 'Si costruisce il motore: molto lento, poca qualita\'.';
+        return 'Si costruisce il motore: molto lento, poca qualità.';
       case PlanPhase.build:
         return 'Entra il lavoro sulla soglia e sulle ripetute.';
       case PlanPhase.peak:
         return 'Si lavora al passo della gara che hai scelto.';
       case PlanPhase.taper:
-        return 'Si riduce il volume e si tiene l\'intensita\': arrivi fresco.';
+        return 'Si riduce il volume e si tiene l\'intensità: arrivi fresco.';
       case PlanPhase.recovery:
         return 'Dopo una gara il corpo ripara: solo corsa lenta.';
     }

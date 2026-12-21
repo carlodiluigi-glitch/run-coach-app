@@ -1,11 +1,13 @@
-2.19.0 - Locandine per i social, voce chiara dopo il riscaldamento, nuove Impostazioni
+2.20.0 - Falcata a schede (prima parte) e accenti veri
 
-- Condividi: due locandine in formato storia 9:16, si scorrono col dito.
-  "La seduta" (blocchi, tempo di ogni ripetuta, commento) e "Il tabellone"
-  (percorso in lime, km giganti, passo, tempo, battito).
-- Riscaldamento: la voce dice chiaro "via libera", "puoi, ma ascolta le
-  gambe" o "oggi la qualita' no: lento o seduta". Lo dice anche quando sta
-  ancora imparando e quando la misura non riesce.
-- Impostazioni rifatte: riassunto in cima, icone colorate, scelte a pillole.
-- Apertura: scritta FALCATA piu' sottile, come nelle prime versioni.
-- Manifest: Bluetooth e posizione non obbligatori per installare.
+- Quattro schede in basso: Oggi, Piano, Corse, Tu. In mezzo il pulsante
+  CORRI: seduta di oggi, corsa libera, allenamento salvato o corsa a mano.
+- Oggi: la seduta del giorno e quattro riquadri colorati (prontezza,
+  ultima corsa col colore dell'intensita', passi, forma). Via l'elenco
+  "Vai a".
+- Corse: lo storico con Statistiche e Record in cima.
+- Tu: forma e previsioni, poi profilo, record, scarpe, fascia, voce,
+  importa, copia, impostazioni a riquadri.
+- Il tasto indietro da una scheda riporta a Oggi.
+- Accenti veri in tutta l'app (piu' -> più, e' -> è...), con un test
+  che li controlla.

@@ -277,11 +277,11 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     Expanded(
                       child: Text(
                         'Senza una gara non ci sono fasi: tutte le settimane '
-                        'hanno la stessa struttura, due qualita\' che '
+                        'hanno la stessa struttura, due qualità che '
                         'ruotano e il lungo. Ogni quarta settimana si '
-                        'scarica. Non e\' una versione ridotta del piano: e\' '
+                        'scarica. Non è una versione ridotta del piano: è '
                         'che una fase serve ad arrivare in forma un giorno '
-                        'preciso, e quel giorno qui non c\'e\'.',
+                        'preciso, e quel giorno qui non c\'è.',
                         style: AppText.caption.copyWith(color: p.inkFaint),
                       ),
                     ),
@@ -352,7 +352,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
               const SizedBox(height: 10),
               Text(
                 'Servono almeno tre giorni con del tempo sopra. Con due non '
-                'si tiene insieme un piano: il lungo e la qualita\' '
+                'si tiene insieme un piano: il lungo e la qualità '
                 'finirebbero attaccati.',
                 style: AppText.caption.copyWith(color: p.orange),
               ),
@@ -386,7 +386,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
   String _startPhaseNote(PlanPhase suggerita, PlanPhase scelta) {
     if (scelta == PlanPhase.base) {
       return 'La Costruzione serve a costruire il motore e la tolleranza al '
-          'volume. Se quella base ce l\'hai gia\', e\' tempo tolto al lavoro '
+          'volume. Se quella base ce l\'hai già, è tempo tolto al lavoro '
           'che sposta i tempi.';
     }
     if (scelta == PlanPhase.build) {
@@ -394,10 +394,10 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
           ? 'Con i chilometri che fai, la base ce l\'hai. '
           : '';
       return '${perche}Le settimane di Costruzione non si perdono: vanno a '
-          'Sviluppo, cioe\' a soglia e ripetute.';
+          'Sviluppo, cioè a soglia e ripetute.';
     }
     return 'Tutto sul passo della gara, con lo scarico finale. Ha senso solo '
-        'se sei gia\' in forma: qui non si costruisce niente, si affila.';
+        'se sei già in forma: qui non si costruisce niente, si affila.';
   }
 
   /// Spiega, in una riga, dove cadranno le sedute con i giorni scelti.
@@ -407,7 +407,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
   /// il piu' e il meno, la regola si capisce senza spiegarla.
   String _scheduleExplanation(WeekSchedule schedule) {
     if (schedule.runDays.length < 3) {
-      return 'Metti il tempo che hai, giorno per giorno. Il tempo e\' quello '
+      return 'Metti il tempo che hai, giorno per giorno. Il tempo è quello '
           'per correre, non il tempo libero.';
     }
 
@@ -418,7 +418,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
             .map(WeeklyAvailability.dayName)
             .join(' e ');
 
-    return 'Il lungo cade $lungo, dove hai piu\' tempo. La qualita\' va '
+    return 'Il lungo cade $lungo, dove hai più tempo. La qualità va '
         '$qualita: mai attaccata fra loro, mai il giorno prima del lungo. '
         'Gli altri giorni sono lenti, lunghi in proporzione al tempo che hai.';
   }

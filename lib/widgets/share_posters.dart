@@ -330,16 +330,16 @@ String sessionComment(List<Lap> reps) {
     if (passi[i] > passi[i - 1] + 0.5) progressione = false;
   }
   if (progressione && passi.last < passi.first - 1) {
-    return 'In progressione: ogni ripetuta piu\' veloce della prima';
+    return 'In progressione: ogni ripetuta più veloce della prima';
   }
   if (scarto <= 4) {
     return 'Regolari: tutte entro ${scarto.round()} secondi al km';
   }
   if (passi.last > passi.first + 4) {
-    return 'In calo verso la fine: la piu\' veloce e\' stata la '
+    return 'In calo verso la fine: la più veloce è stata la '
         '${indiceVeloce + 1}ª';
   }
-  return 'La piu\' veloce e\' stata la ${indiceVeloce + 1}ª';
+  return 'La più veloce è stata la ${indiceVeloce + 1}ª';
 }
 
 class PosterSeduta extends StatelessWidget {

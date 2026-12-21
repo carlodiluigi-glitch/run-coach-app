@@ -43,7 +43,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
     final ClipboardData? dati = await Clipboard.getData(Clipboard.kTextPlain);
     final String? t = dati?.text;
     if (t == null || t.trim().isEmpty) {
-      _avviso('Negli appunti non c\'e\' testo. Copia la risposta dell\'AI.');
+      _avviso('Negli appunti non c\'è testo. Copia la risposta dell\'AI.');
       return;
     }
     _testo.text = t;
@@ -154,7 +154,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'La settimana dal ${_data(attiva.from)} e\' '
+                        'La settimana dal ${_data(attiva.from)} è '
                         'concordata col coach.',
                         style: AppText.row.copyWith(color: p.ink),
                       ),

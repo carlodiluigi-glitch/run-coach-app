@@ -46,7 +46,7 @@ class DayTimeRow extends StatelessWidget {
     if (isLong) {
       ruolo = 'lungo';
     } else if (isQuality) {
-      ruolo = 'qualita\'';
+      ruolo = 'qualità';
     }
 
     return SizedBox(

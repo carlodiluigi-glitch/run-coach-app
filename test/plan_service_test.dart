@@ -54,7 +54,7 @@ void main() {
       }
     });
 
-    test('senza gara non c\'e\' scarico finale', () {
+    test('senza gara non c\'è scarico finale', () {
       final List<PlanPhase> phases = service.phasesFor(12, RaceGoal.fitness);
       expect(phases.contains(PlanPhase.taper), isFalse);
       expect(phases.contains(PlanPhase.peak), isFalse);
@@ -68,7 +68,7 @@ void main() {
   });
 
   group('volumi', () {
-    test('il tetto limita la crescita, non il volume che fai gia\'', () {
+    test('il tetto limita la crescita, non il volume che fai già', () {
       // Partenza sotto il tetto di tutte le distanze: il piano non deve
       // superarlo mai.
       for (final RaceGoal goal in RaceGoal.values) {
@@ -101,7 +101,7 @@ void main() {
       }
     });
 
-    test('ogni quarta settimana e\' di scarico', () {
+    test('ogni quarta settimana è di scarico', () {
       final List<PlanPhase> phases = service.phasesFor(12, RaceGoal.tenK);
       final List<double> volumes = service.volumesFor(
         weeks: 12,
@@ -162,7 +162,7 @@ void main() {
       }
     });
 
-    test('il lungo e\' sempre di domenica e la qualita\' mai di sabato', () {
+    test('il lungo è sempre di domenica e la qualità mai di sabato', () {
       final TrainingPlan? plan = service.generate(config(weeks: 12, daysPerWeek: 5));
       expect(plan, isNotNull);
       for (final PlanWeek week in plan!.weeks) {
@@ -175,13 +175,13 @@ void main() {
           if (!s.isQuality) continue;
           expect(s.date.weekday == DateTime.tuesday ||
               s.date.weekday == DateTime.thursday, isTrue,
-              reason: 'qualita\' di ${s.date.weekday} nella settimana '
+              reason: 'qualità di ${s.date.weekday} nella settimana '
                   '${week.number}');
         }
       }
     });
 
-    test('mai piu\' di due sedute di qualita\' a settimana', () {
+    test('mai più di due sedute di qualità a settimana', () {
       final TrainingPlan? plan = service.generate(config(weeks: 18, goal: RaceGoal.marathon, daysPerWeek: 6));
       expect(plan, isNotNull);
       for (final PlanWeek week in plan!.weeks) {
@@ -190,7 +190,7 @@ void main() {
       }
     });
 
-    test('in costruzione la qualita\' e\' una sola', () {
+    test('in costruzione la qualità è una sola', () {
       final TrainingPlan? plan = service.generate(config(weeks: 16, goal: RaceGoal.half));
       expect(plan, isNotNull);
       for (final PlanWeek week in plan!.weeks) {
@@ -200,7 +200,7 @@ void main() {
       }
     });
 
-    test('le settimane sono consecutive e partono di lunedi\'', () {
+    test('le settimane sono consecutive e partono di lunedì', () {
       final TrainingPlan? plan = service.generate(config(weeks: 10));
       expect(plan, isNotNull);
       for (int i = 0; i < plan!.weeks.length; i++) {
@@ -223,7 +223,7 @@ void main() {
     });
   });
 
-  group('sedute di qualita\'', () {
+  group('sedute di qualità', () {
     test('portano un allenamento eseguibile con i passi impostati', () {
       final TrainingPlan? plan = service.generate(config(weeks: 12));
       expect(plan, isNotNull);
@@ -253,7 +253,7 @@ void main() {
       expect(checked > 5, isTrue, reason: 'poche sedute controllate');
     });
 
-    test('il passo di una ripetuta e\' piu\' veloce del recupero', () {
+    test('il passo di una ripetuta è più veloce del recupero', () {
       final TrainingPlan? plan = service.generate(config(weeks: 12));
       expect(plan, isNotNull);
 
@@ -307,31 +307,31 @@ void main() {
       expect(onRaceDay.first.distanceMeters, 10000);
     });
 
-    test('nei giorni prima della gara non c\'e\' qualita\'', () {
+    test('nei giorni prima della gara non c\'è qualità', () {
       final TrainingPlan plan = planWithRace();
       // taperDays per una 10 km = 3.
       for (int back = 1; back <= 3; back++) {
         final DateTime day = raceDay.subtract(Duration(days: back));
         for (final PlannedSession s in plan.sessionsOn(day)) {
           expect(s.isQuality, isFalse,
-              reason: 'qualita\' ${s.title} a $back giorni dalla gara');
+              reason: 'qualità ${s.title} a $back giorni dalla gara');
         }
       }
     });
 
-    test('nei giorni dopo la gara non c\'e\' qualita\'', () {
+    test('nei giorni dopo la gara non c\'è qualità', () {
       final TrainingPlan plan = planWithRace();
       // recoveryDays per una 10 km = 6.
       for (int fwd = 1; fwd <= 6; fwd++) {
         final DateTime day = raceDay.add(Duration(days: fwd));
         for (final PlannedSession s in plan.sessionsOn(day)) {
           expect(s.isQuality, isFalse,
-              reason: 'qualita\' ${s.title} a $fwd giorni dalla gara');
+              reason: 'qualità ${s.title} a $fwd giorni dalla gara');
         }
       }
     });
 
-    test('la settimana della gara e\' segnalata', () {
+    test('la settimana della gara è segnalata', () {
       final TrainingPlan plan = planWithRace();
       final PlanWeek? week = plan.weekFor(raceDay);
       expect(week, isNotNull);
@@ -353,7 +353,7 @@ void main() {
       }
     });
 
-    test('una gara lunga scarica per piu\' giorni', () {
+    test('una gara lunga scarica per più giorni', () {
       final RaceEvent half = RaceEvent(
         id: 'r',
         name: 'Mezza',
@@ -402,7 +402,7 @@ void main() {
       expect(plan!.weeks.length, RaceGoal.marathon.minWeeks);
     });
 
-    test('il piano e\' deterministico', () {
+    test('il piano è deterministico', () {
       final TrainingPlan? a = service.generate(config(weeks: 10));
       final TrainingPlan? b = service.generate(config(weeks: 10));
       expect(a, isNotNull);

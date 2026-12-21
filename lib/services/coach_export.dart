@@ -79,14 +79,14 @@ class CoachExport {
     b.writeln();
     b.writeln('Legenda: [misurato] = GPS, cronometro o contapassi. '
         '[dichiarato] = detto dall\'atleta. [calcolato] = ricavato dall\'app. '
-        '"non noto" = il dato non c\'e\': non va stimato.');
+        '"non noto" = il dato non c\'è: non va stimato.');
     b.writeln('Passi in min:sec al km, distanze in km.');
     b.writeln();
 
     _atleta(b, profile, fitnessIndex, zones, load, plan, oggi);
     if (heart != null) {
       b.writeln('Battito massimo: ${heart.max} '
-          '${heart.maxMeasured ? '[dichiarato]' : '[calcolato, stimato dall\'eta\' o dalle corse]'}. '
+          '${heart.maxMeasured ? '[dichiarato]' : '[calcolato, stimato dall\'età o dalle corse]'}. '
           'Soglia cardiaca: ${heart.threshold} '
           '${heart.thresholdLearned ? '[calcolato dalle corse con la fascia]' : '[calcolato, stima all\'88% del massimo]'}.');
       b.writeln();
@@ -130,7 +130,7 @@ class CoachExport {
 
     if (profile != null) {
       final int? eta = profile.age;
-      if (eta != null) b.writeln('Eta\' [dichiarato]: $eta anni.');
+      if (eta != null) b.writeln('Età [dichiarato]: $eta anni.');
       if (profile.runningYears != null) {
         b.writeln('Corre da [dichiarato]: ${profile.runningYears} anni.');
       }
@@ -191,7 +191,7 @@ class CoachExport {
       final String quale = i == 0 ? ' (in corso)' : '';
       b.writeln('Settimana dal ${_data(da)}$quale: ${_km(metri)} km, '
           '$uscite uscite'
-          '${uscite == 0 ? '' : ', la piu\' lunga ${_km(lungo)} km'}.');
+          '${uscite == 0 ? '' : ', la più lunga ${_km(lungo)} km'}.');
     }
     b.writeln();
   }
@@ -208,7 +208,7 @@ class CoachExport {
     HeartModel? heart,
   ) {
     b.writeln('== ULTIMI $giorniInDettaglio GIORNI, GIORNO PER GIORNO ==');
-    b.writeln('Per ogni giorno: cosa prevedeva il piano, cosa e\' stato '
+    b.writeln('Per ogni giorno: cosa prevedeva il piano, cosa è stato '
         'fatto, come stava l\'atleta.');
     b.writeln();
 
@@ -266,7 +266,7 @@ class CoachExport {
         // cosa era previsto, se no propone di "recuperare" una seduta che
         // magari era sbagliata per quel giorno.
         ? 'corsa libera [dichiarato: era previsto "${x.skippedWorkoutName}", '
-            'il lavoro non e\' stato fatto]'
+            'il lavoro non è stato fatto]'
         : switch (x.type) {
             ActivityType.free => 'corsa libera',
             ActivityType.workout => 'allenamento a fasi',
@@ -303,8 +303,8 @@ class CoachExport {
     if (zones != null && x.route.length >= 2) {
       final SessionAnalysis a =
           const SessionClassifier().analyse(x, zones, heart: heart);
-      b.writeln('  [calcolato] intensita\' reale: ${a.intensity.label}, '
-          '${a.qualityMinutes.round()} minuti continui a ritmo soglia o piu\' '
+      b.writeln('  [calcolato] intensità reale: ${a.intensity.label}, '
+          '${a.qualityMinutes.round()} minuti continui a ritmo soglia o più '
           'veloce.');
     }
 
@@ -335,7 +335,7 @@ class CoachExport {
           '${x.temperature!.label.toLowerCase()}.');
     }
     if (x.satisfaction != null) {
-      b.writeln('  [dichiarato] com\'e\' andata, a sensazione: '
+      b.writeln('  [dichiarato] com\'è andata, a sensazione: '
           '${x.satisfaction!.label.toLowerCase()} '
           '(${x.satisfaction!.score}/5).');
     }
@@ -392,7 +392,7 @@ class CoachExport {
   ) {
     b.writeln('== SETTIMANA DAL ${_data(lunedi)} ==');
     if (plan == null) {
-      b.writeln('Nessun piano attivo: non c\'e\' una settimana prevista.');
+      b.writeln('Nessun piano attivo: non c\'è una settimana prevista.');
       b.writeln();
       return;
     }
@@ -567,11 +567,11 @@ Regole del blocco:
   static String _ora(DateTime d) => '${_due(d.hour)}:${_due(d.minute)}';
 
   static const List<String> _giorni = <String>[
-    'lunedi\'',
-    'martedi\'',
-    'mercoledi\'',
-    'giovedi\'',
-    'venerdi\'',
+    'lunedì',
+    'martedì',
+    'mercoledì',
+    'giovedì',
+    'venerdì',
     'sabato',
     'domenica',
   ];

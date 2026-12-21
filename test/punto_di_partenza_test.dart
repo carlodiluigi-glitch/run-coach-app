@@ -63,7 +63,7 @@ void main() {
       expect(stats.suggestedWeeklyKm, isNull);
     });
 
-    test('con settimane vere il riferimento e\' quello giusto', () {
+    test('con settimane vere il riferimento è quello giusto', () {
       final RunningStats stats = conSettimane(
         <double>[58, 61, 60, 59, 62, 60, 61, 32],
       );

@@ -88,7 +88,7 @@ void main() {
           quante(senzaBase, PlanPhase.taper), quante(conBase, PlanPhase.taper));
     });
 
-    test('partendo dallo Specifico c\'e\' solo passo gara e scarico', () {
+    test('partendo dallo Specifico c\'è solo passo gara e scarico', () {
       final List<PlanPhase> phases =
           service.phasesFor(8, RaceGoal.tenK, startPhase: PlanPhase.peak);
       expect(quante(phases, PlanPhase.base), 0);
@@ -97,7 +97,7 @@ void main() {
       expect(phases.last, PlanPhase.taper);
     });
 
-    test('piu\' lavoro vero saltando la base', () {
+    test('più lavoro vero saltando la base', () {
       int qualita(PlanPhase start) {
         final TrainingPlan plan =
             service.generate(config(startPhase: start))!;
@@ -139,7 +139,7 @@ void main() {
               'niente: $phases');
     });
 
-    test('non c\'e\' scarico finale: il piano non finisce', () {
+    test('non c\'è scarico finale: il piano non finisce', () {
       final List<PlanPhase> phases =
           service.phasesFor(26, RaceGoal.fitness);
       expect(quante(phases, PlanPhase.taper), 0);
@@ -168,7 +168,7 @@ void main() {
       expect(volumi[8] > volumi[4], isTrue);
     });
 
-    test('la crescita e\' lenta e si ferma a un tetto', () {
+    test('la crescita è lenta e si ferma a un tetto', () {
       final List<PlanPhase> phases = service.phasesFor(52, RaceGoal.fitness);
       final List<double> volumi = service.volumesFor(
         weeks: 52,
@@ -187,7 +187,7 @@ void main() {
       }
     });
 
-    test('a meta\' anno si sta ancora allenando, non e\' finito', () {
+    test('a metà anno si sta ancora allenando, non è finito', () {
       final TrainingPlan plan = service.generate(
         config(goal: RaceGoal.fitness, weeks: 26),
       )!;
@@ -200,7 +200,7 @@ void main() {
     });
   });
 
-  group('quanta qualita\' ci sta in una settimana', () {
+  group('quanta qualità ci sta in una settimana', () {
     test('la soglia non supera il 10% del volume', () {
       for (final double km in <double>[30, 45, 60, 80]) {
         final int reps = service.repsForShare(
@@ -215,7 +215,7 @@ void main() {
       }
     });
 
-    test('chi corre di piu\' fa piu\' lavoro', () {
+    test('chi corre di più fa più lavoro', () {
       final int pochi = service.repsForShare(
         weekKm: 30,
         share: PlanService.intervalShareOfWeek,
@@ -233,7 +233,7 @@ void main() {
       expect(tanti > pochi, isTrue, reason: '$pochi contro $tanti');
     });
 
-    test('c\'e\' comunque un minimo e un massimo', () {
+    test('c\'è comunque un minimo e un massimo', () {
       expect(
         service.repsForShare(
           weekKm: 5,
@@ -243,7 +243,7 @@ void main() {
           maxReps: 6,
         ),
         2,
-        reason: 'sotto il minimo non e\' piu\' una seduta',
+        reason: 'sotto il minimo non è più una seduta',
       );
       expect(
         service.repsForShare(

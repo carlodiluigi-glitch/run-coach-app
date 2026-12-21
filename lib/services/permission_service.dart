@@ -24,9 +24,9 @@ extension GpsAvailabilityLabel on GpsAvailability {
       case GpsAvailability.ready:
         return 'GPS pronto';
       case GpsAvailability.serviceDisabled:
-        return 'La localizzazione del telefono e\' disattivata. Attivala per registrare la corsa.';
+        return 'La localizzazione del telefono è disattivata. Attivala per registrare la corsa.';
       case GpsAvailability.denied:
-        return 'Permesso posizione non concesso. Senza permesso non e\' possibile registrare la corsa.';
+        return 'Permesso posizione non concesso. Senza permesso non è possibile registrare la corsa.';
       case GpsAvailability.deniedForever:
         return 'Permesso posizione negato in modo permanente. Aprilo dalle impostazioni di sistema dell\'app.';
       case GpsAvailability.unknown:

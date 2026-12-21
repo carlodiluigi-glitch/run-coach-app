@@ -125,14 +125,14 @@ void main() {
   });
 
   group('quello che non deve entrare nell\'archivio', () {
-    test('un file che non e\' un GPX', () {
+    test('un file che non è un GPX', () {
       final GpxResult r = GpxImport.parse('{"questo": "e json"}');
       expect(r.isOk, isFalse);
       expect(r.activities, isEmpty);
       expect(r.summary.contains('GPX'), isTrue);
     });
 
-    test('una traccia senza orari non e\' una corsa', () {
+    test('una traccia senza orari non è una corsa', () {
       // Senza orari non c'e' durata, quindi non c'e' passo: metterla
       // nell'archivio falserebbe ogni stima dell'app.
       final GpxResult r = GpxImport.parse(gpx(conOrario: false));
@@ -173,7 +173,7 @@ void main() {
   });
 
   group('reimportare lo stesso file non raddoppia niente', () {
-    test('le corse gia\' presenti vengono riconosciute', () {
+    test('le corse già presenti vengono riconosciute', () {
       // E' la cosa piu' probabile che succeda: non si sa mai se e' andata, e
       // si riprova. Un archivio con tutto in doppio falsa ogni stima.
       final List<RunningActivity> corse = GpxImport.parse(gpx(tracce: 3)).activities;
@@ -186,7 +186,7 @@ void main() {
       );
     });
 
-    test('qualche minuto di differenza e\' sempre la stessa corsa', () {
+    test('qualche minuto di differenza è sempre la stessa corsa', () {
       final RunningActivity a = GpxImport.parse(gpx()).activities.first;
       final RunningActivity quasi = RunningActivity(
         startTime: a.startTime.add(const Duration(minutes: 2)),

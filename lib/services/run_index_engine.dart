@@ -1015,7 +1015,7 @@ class RunIndexEngine {
       return 'Tieni meglio sulle distanze lunghe che sulle brevi.';
     }
     if (bias < -1.5) {
-      return 'Vai piu\' forte sulle distanze brevi che sulle lunghe.';
+      return 'Vai più forte sulle distanze brevi che sulle lunghe.';
     }
     return 'Sei equilibrato fra brevi e lunghe.';
   }
@@ -1030,7 +1030,7 @@ class RunIndexEngine {
     final StringBuffer buffer = StringBuffer();
     buffer.write('Calcolato su $count ');
     buffer.write(count == 1 ? 'prestazione' : 'prestazioni');
-    buffer.write('. La piu\' significativa e\' ');
+    buffer.write('. La più significativa è ');
     buffer.write(best.sample.label ?? _distanceLabel(best.sample.meters));
     if (best.ageDays <= 1) {
       buffer.write(' di oggi');
@@ -1042,13 +1042,13 @@ class RunIndexEngine {
     buffer.write('. ');
 
     if (decay > 0.05) {
-      buffer.write('Tolti ${decay.toStringAsFixed(1)} punti perche\' sono '
+      buffer.write('Tolti ${decay.toStringAsFixed(1)} punti perché sono '
           'passati $idleDays giorni dall\'ultima prova. ');
     }
 
     if (confidence < Estimate.low) {
-      buffer.write('Fiducia bassa: i ritmi sono volutamente larghi finche\' '
-          'non ci sono piu\' dati.');
+      buffer.write('Fiducia bassa: i ritmi sono volutamente larghi finché '
+          'non ci sono più dati.');
     } else if (confidence < Estimate.good) {
       buffer.write('Fiducia media.');
     } else {

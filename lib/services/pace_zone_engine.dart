@@ -49,7 +49,7 @@ extension TrainingZoneInfo on TrainingZone {
       case TrainingZone.marathon:
         return 'Il passo che terresti per ore. Resistenza specifica.';
       case TrainingZone.threshold:
-        return 'Il lavoro che sposta di piu\' su ogni distanza dai 5 km in su.';
+        return 'Il lavoro che sposta di più su ogni distanza dai 5 km in su.';
       case TrainingZone.tenK:
         return 'Ritmo di gara sui 10 km.';
       case TrainingZone.fiveK:

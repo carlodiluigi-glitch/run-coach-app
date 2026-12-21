@@ -12,7 +12,7 @@ import '../screens/activity_detail_screen.dart';
 import '../screens/activity_history_screen.dart';
 import '../screens/manual_run_screen.dart';
 import '../screens/fitness_screen.dart';
-import '../screens/home_screen.dart';
+import '../screens/main_shell.dart';
 import '../screens/import_screen.dart';
 import '../screens/plan_screen.dart';
 import '../screens/plan_setup_screen.dart';
@@ -131,9 +131,12 @@ class AppRoutes {
           settings: routeSettings,
         );
 
+      // La Home e' la scheda Oggi dentro le schede: si arriva sempre alle
+      // schede, e l'argomento (un numero) dice quale aprire.
       case home:
+        final Object? scheda = routeSettings.arguments;
         return MaterialPageRoute<void>(
-          builder: (_) => const HomeScreen(),
+          builder: (_) => MainShell(initialTab: scheda is int ? scheda : 0),
           settings: routeSettings,
         );
 
@@ -236,7 +239,7 @@ class AppRoutes {
         final Object? scelta = routeSettings.arguments;
         if (scelta is! PlannedSession) {
           return MaterialPageRoute<void>(
-            builder: (_) => const HomeScreen(),
+            builder: (_) => const MainShell(),
             settings: routeSettings,
           );
         }

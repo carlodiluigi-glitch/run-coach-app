@@ -17,7 +17,7 @@ void main() {
   final CoachPhrases frasi = CoachPhrases(CoachPersonality.normal);
 
   group('il giro da un chilometro', () {
-    test('non ripete il passo quando il giro e\' quello standard', () {
+    test('non ripete il passo quando il giro è quello standard', () {
       final String detto = frasi.lapFull(
         lapNumber: 3,
         distanceLabel: 'un chilometro',
@@ -30,7 +30,7 @@ void main() {
       expect(detto, isNot(contains('Passo')));
     });
 
-    test('il passo lo dice quando il giro non e\' standard', () {
+    test('il passo lo dice quando il giro non è standard', () {
       // Un parziale chiuso a mano dopo 600 metri: li' il tempo da solo non
       // dice l'andatura, e il passo serve.
       final String detto = frasi.lapFull(
@@ -45,7 +45,7 @@ void main() {
   });
 
   group('il confronto col giro prima', () {
-    test('piu\' veloce', () {
+    test('più veloce', () {
       final String detto = frasi.lapFull(
         lapNumber: 2,
         distanceLabel: 'un chilometro',
@@ -53,10 +53,10 @@ void main() {
         standardLength: true,
         deltaSeconds: -4,
       );
-      expect(detto, contains('Quattro secondi piu\' veloce'));
+      expect(detto, contains('Quattro secondi più veloce'));
     });
 
-    test('piu\' lento', () {
+    test('più lento', () {
       final String detto = frasi.lapFull(
         lapNumber: 2,
         distanceLabel: 'un chilometro',
@@ -64,7 +64,7 @@ void main() {
         standardLength: true,
         deltaSeconds: 7,
       );
-      expect(detto, contains('Sette secondi piu\' lento'));
+      expect(detto, contains('Sette secondi più lento'));
     });
 
     test('uno scarto minimo diventa "stesso passo", non un numero', () {
@@ -90,8 +90,8 @@ void main() {
         timeLabel: 'cinque minuti',
         standardLength: true,
       );
-      expect(detto, isNot(contains('piu\' veloce')));
-      expect(detto, isNot(contains('piu\' lento')));
+      expect(detto, isNot(contains('più veloce')));
+      expect(detto, isNot(contains('più lento')));
       expect(detto, isNot(contains('Stesso passo')));
     });
   });
@@ -134,7 +134,7 @@ void main() {
       );
       expect(detto, startsWith('Giro 5.'));
       expect(detto, endsWith('A fine fase mancano 400 metri.'));
-      expect(detto, contains('Quattro secondi piu\' veloce'));
+      expect(detto, contains('Quattro secondi più veloce'));
       expect(detto, contains('Cadenza 168'));
       // Nessun doppio spazio e nessun punto doppio: sono i difetti tipici di
       // una frase composta a pezzi, e si sentono tutti.
@@ -193,7 +193,7 @@ void main() {
   // quella frase e' corretta, pronunciabile e sensata. E' solo sempre quella.
   group('il coach non si ripete', () {
     for (final CoachPersonality carattere in CoachPersonality.values) {
-      test('${carattere.name}: ogni momento ha piu\' di una frase', () {
+      test('${carattere.name}: ogni momento ha più di una frase', () {
         final CoachPhrases f = CoachPhrases(carattere, athleteName: 'Carlo');
 
         // Trenta estrazioni: se l'elenco avesse una riga sola uscirebbe
@@ -211,7 +211,7 @@ void main() {
       });
     }
 
-    test('la frase finale e\' complimento piu\' coda', () {
+    test('la frase finale è complimento più coda', () {
       // Due pezzi da due elenchi: il complimento dipende dal carattere, la
       // coda no. Il senso e' avere decine di frasi diverse senza scrivere tre
       // volte le stesse cose.

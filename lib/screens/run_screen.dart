@@ -299,7 +299,7 @@ class _RunScreenState extends State<RunScreen> {
   String _gpsQualityLabel(RunningProvider run) {
     final String segnale = _gpsSignalLabel(run);
     if (!run.provaInAuto) return segnale;
-    return '$segnale\nPROVA IN AUTO: limite di velocita\' spento. '
+    return '$segnale\nPROVA IN AUTO: limite di velocità spento. '
         'Si spegne da solo alla chiusura dell\'app.';
   }
 
@@ -838,7 +838,7 @@ class _WarmupChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String testo = run.warmupVerdict?.message ??
-        'Oggi il cuore e\' stanco: ti consiglio un lento.';
+        'Oggi il cuore è stanco: ti consiglio un lento.';
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(

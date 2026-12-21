@@ -30,7 +30,7 @@ void main() {
           closeTo(38, 0.5));
     });
 
-    test('correre di piu\' fa salire il VDOT', () {
+    test('correre di più fa salire il VDOT', () {
       final double? slow = service.vdotFromPerformance(5000, mmss(25, 0));
       final double? fast = service.vdotFromPerformance(5000, mmss(20, 0));
       expect(slow, isNotNull);
@@ -120,7 +120,7 @@ void main() {
       }
     });
 
-    test('la banda del passo e\' pronta per il motore allenamenti', () {
+    test('la banda del passo è pronta per il motore allenamenti', () {
       final TrainingPaces? p = service.pacesFor(50);
       expect(p, isNotNull);
 
@@ -164,7 +164,7 @@ void main() {
 
     final DateTime now = DateTime(2026, 9, 26);
 
-    test('usa il record che vale di piu\', non il piu\' lungo', () {
+    test('usa il record che vale di più, non il più lungo', () {
       final PersonalRecords records = wrap(<DistanceRecord>[
         // 5 km scarso.
         record('5k', '5 km', 5000, mmss(27, 0), DateTime(2026, 9, 1)),
@@ -215,7 +215,7 @@ void main() {
       expect(est.predictions, isEmpty);
     });
 
-    test('la stima porta con se\' previsioni e passi', () {
+    test('la stima porta con sé previsioni e passi', () {
       final PersonalRecords records = wrap(<DistanceRecord>[
         record('5k', '5 km', 5000, mmss(19, 57), DateTime(2026, 9, 20)),
       ]);
@@ -277,20 +277,20 @@ void main() {
       });
     });
 
-    test('il lento e\' piu\' lento del medio a ogni livello', () {
+    test('il lento è più lento del medio a ogni livello', () {
       for (final double vdot in <double>[30, 36, 42, 50, 58, 65]) {
         final TrainingPaces? paces = service.pacesFor(vdot);
         expect(paces, isNotNull, reason: 'indice $vdot');
         expect(paces!.easy.fastestSecPerKm > paces.marathon.secondsPerKm,
             isTrue,
-            reason: 'indice $vdot: il lento non puo\' essere piu\' veloce '
+            reason: 'indice $vdot: il lento non può essere più veloce '
                 'del medio');
         expect(paces.easy.slowestSecPerKm > paces.easy.fastestSecPerKm, isTrue,
             reason: 'indice $vdot');
       }
     });
 
-    test('la frazione e\' la stessa a ogni livello', () {
+    test('la frazione è la stessa a ogni livello', () {
       // QUESTO TEST DICEVA IL CONTRARIO, E SBAGLIAVA.
       //
       // Chiedeva che la percentuale del massimo a cui si corre il lento
@@ -311,7 +311,7 @@ void main() {
       }
     });
 
-    test('non c\'e\' niente da estrapolare', () {
+    test('non c\'è niente da estrapolare', () {
       // Prima c'erano due rette con dei tagli agli estremi, e i tagli erano
       // la parte piu' fragile: un confronto sul valore grezzo faceva uscire
       // 0,6992999999999999 invece di 0,70. Una costante non ha estremi.

@@ -104,7 +104,7 @@ extension FeatureInfo on Feature {
         return 'Quanto vali adesso, a che passo allenarti, che tempo faresti '
             'in gara.';
       case Feature.adaptive:
-        return 'Quanto ti e\' costata una seduta, quanta ne hai nelle gambe, '
+        return 'Quanto ti è costata una seduta, quanta ne hai nelle gambe, '
             'e se oggi conviene tirare.';
     }
   }

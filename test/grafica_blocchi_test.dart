@@ -77,7 +77,7 @@ void main() {
       );
     });
 
-    test('la ripetuta e\' il blocco piu\' alto, il recupero il piu\' basso',
+    test('la ripetuta è il blocco più alto, il recupero il più basso',
         () {
       expect(WorkoutColors.heightFor(StepType.interval), 1.0);
       expect(

@@ -154,7 +154,7 @@ void main() {
     });
   });
 
-  group('quando non si puo\' dire niente, non si dice niente', () {
+  group('quando non si può dire niente, non si dice niente', () {
     test('una corsa troppo corta non ha dislivello', () {
       final ElevationSummary r =
           service.of(percorso(List<double>.filled(40, 120.0)));

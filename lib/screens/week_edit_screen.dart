@@ -61,7 +61,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
     if (plan == null || config == null || widget.weekNumber > plan.weeks.length) {
       return Scaffold(
         appBar: AppBar(title: const Text('Settimana')),
-        body: const Center(child: Text('Questa settimana non c\'e\' piu\'.')),
+        body: const Center(child: Text('Questa settimana non c\'è più.')),
       );
     }
 
@@ -193,7 +193,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
                   'Servono almeno tre giorni di corsa. Se questa settimana ne '
-                  'hai due, e\' una settimana di riposo: non c\'e\' niente da '
+                  'hai due, è una settimana di riposo: non c\'è niente da '
                   'ricalcolare.',
                   style: AppText.caption.copyWith(color: p.orange),
                 ),
@@ -216,7 +216,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
               child: Text(
                 'Cambiare una settimana non riscrive il piano: il piano viene '
                 'ricalcolato ogni volta dai parametri, e questa settimana '
-                'diventa uno di quei parametri. Per questo si puo\' tornare '
+                'diventa uno di quei parametri. Per questo si può tornare '
                 'indietro in qualunque momento senza perdere niente.',
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
@@ -234,19 +234,19 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
     required int qualityWanted,
   }) {
     if (!enoughDays) {
-      return 'Metti il tempo che hai, giorno per giorno. Il tempo e\' quello '
+      return 'Metti il tempo che hai, giorno per giorno. Il tempo è quello '
           'per correre, non il tempo libero.';
     }
 
     final String lungo = WeeklyAvailability.dayName(schedule.longDay);
     if (schedule.qualityDays.isEmpty) {
-      return 'Il lungo cade $lungo, dove hai piu\' tempo. '
-          '${qualityWanted == 0 ? 'Questa settimana non c\'e\' qualita\'.' : 'Non c\'e\' spazio per la qualita\' con questi giorni.'}';
+      return 'Il lungo cade $lungo, dove hai più tempo. '
+          '${qualityWanted == 0 ? 'Questa settimana non c\'è qualità.' : 'Non c\'è spazio per la qualità con questi giorni.'}';
     }
 
     final String qualita =
         schedule.qualityDays.map(WeeklyAvailability.dayName).join(' e ');
-    return 'Il lungo cade $lungo, dove hai piu\' tempo. La qualita\' va '
+    return 'Il lungo cade $lungo, dove hai più tempo. La qualità va '
         '$qualita: mai attaccata fra loro, mai il giorno prima del lungo.';
   }
 
@@ -275,7 +275,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
             'invece di ${WeeklyAvailability.formatMinutes(prima)}');
       }
     }
-    if (out.isEmpty) out.add('Niente: e\' identica alla settimana normale.');
+    if (out.isEmpty) out.add('Niente: è identica alla settimana normale.');
     return out;
   }
 

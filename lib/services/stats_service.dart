@@ -198,7 +198,7 @@ class StatsService {
       return ImprovementResult(
         hasEnoughData: true,
         percentChange: 0,
-        message: 'La tua forma e\' stabile: indice $a, come quattro '
+        message: 'La tua forma è stabile: indice $a, come quattro '
             'settimane fa.',
       );
     }
@@ -206,9 +206,9 @@ class StatsService {
       hasEnoughData: true,
       percentChange: punti / prima * 100.0,
       message: punti > 0
-          ? 'La tua forma e\' salita: indice da $da a $a nelle ultime '
+          ? 'La tua forma è salita: indice da $da a $a nelle ultime '
               'quattro settimane.'
-          : 'La tua forma e\' scesa: indice da $da a $a nelle ultime '
+          : 'La tua forma è scesa: indice da $da a $a nelle ultime '
               'quattro settimane. Succede dopo un periodo con poche prove '
               'tirate.',
     );
@@ -258,7 +258,7 @@ class StatsService {
     if (recentPaces.length < minSamples || previousPaces.length < minSamples) {
       return const ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono piu\' allenamenti per calcolare il trend.',
+        message: 'Servono più allenamenti per calcolare il trend.',
       );
     }
 
@@ -267,7 +267,7 @@ class StatsService {
     if (previousAvg <= 0) {
       return const ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono piu\' allenamenti per calcolare il trend.',
+        message: 'Servono più allenamenti per calcolare il trend.',
       );
     }
 
@@ -281,7 +281,7 @@ class StatsService {
         hasEnoughData: true,
         percentChange: change,
         message:
-            'Il tuo ritmo medio sui 5-10 km e\' stabile rispetto alle 4 settimane precedenti.',
+            'Il tuo ritmo medio sui 5-10 km è stabile rispetto alle 4 settimane precedenti.',
       );
     }
 
@@ -290,7 +290,7 @@ class StatsService {
         hasEnoughData: true,
         percentChange: change,
         message:
-            'Il tuo ritmo medio sui 5-10 km e\' migliorato del ${absChange.toStringAsFixed(1)}% rispetto alle 4 settimane precedenti.',
+            'Il tuo ritmo medio sui 5-10 km è migliorato del ${absChange.toStringAsFixed(1)}% rispetto alle 4 settimane precedenti.',
       );
     }
 
@@ -298,7 +298,7 @@ class StatsService {
       hasEnoughData: true,
       percentChange: change,
       message:
-          'Il tuo ritmo medio sui 5-10 km e\' peggiorato del ${absChange.toStringAsFixed(1)}% rispetto alle 4 settimane precedenti.',
+          'Il tuo ritmo medio sui 5-10 km è peggiorato del ${absChange.toStringAsFixed(1)}% rispetto alle 4 settimane precedenti.',
     );
   }
 
@@ -332,7 +332,7 @@ class StatsService {
     if (previousWeeksWithData == 0) {
       return const ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono piu\' allenamenti per calcolare il trend.',
+        message: 'Servono più allenamenti per calcolare il trend.',
       );
     }
 
@@ -340,7 +340,7 @@ class StatsService {
     if (average <= 0) {
       return const ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono piu\' allenamenti per calcolare il trend.',
+        message: 'Servono più allenamenti per calcolare il trend.',
       );
     }
 

@@ -69,7 +69,7 @@ class _ShareScreenState extends State<ShareScreen> {
     if (activity == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Condividi')),
-        body: const Center(child: Text('Questa corsa non c\'e\' piu\'.')),
+        body: const Center(child: Text('Questa corsa non c\'è più.')),
       );
     }
 
@@ -178,10 +178,10 @@ class _ShareScreenState extends State<ShareScreen> {
             const SizedBox(height: 16),
             AppCard(
               child: Text(
-                'L\'immagine e\' in formato storia (9:16): va bene per Instagram, '
+                'L\'immagine è in formato storia (9:16): va bene per Instagram, '
                 'WhatsApp e Facebook. Viene salvata nella galleria, cartella '
                 'Falcata, e poi Android ti chiede dove mandarla.\n\n'
-                'Il disegno del percorso e\' in scala relativa: si vede la '
+                'Il disegno del percorso è in scala relativa: si vede la '
                 'forma del giro, non il posto in cui l\'hai fatto. Nessuna '
                 'coordinata e nessuna mappa escono da qui.',
                 style: AppText.caption.copyWith(color: p.inkFaint),

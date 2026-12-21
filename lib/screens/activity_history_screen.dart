@@ -78,7 +78,7 @@ class ActivityHistoryScreen extends StatelessWidget {
       body: activities.isEmpty
           ? const EmptyState(
               icon: Icons.history,
-              title: 'Nessuna attivita salvata',
+              title: 'Nessuna corsa salvata',
               message:
                   'Le corse registrate compariranno qui, con lap, passo e '
                   'scarpa utilizzata. Con il + in alto puoi aggiungerne una a '
@@ -100,13 +100,44 @@ class ActivityHistoryScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'FALCATA  ·  TUTTE LE CORSE',
+                          provider.activities.length == 1
+                              ? '1 CORSA'
+                              : '${provider.activities.length} CORSE',
                           style: AppText.label.copyWith(color: p.inkSoft),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'STORICO',
+                          'LE TUE CORSE',
                           style: AppText.largeTitle.copyWith(color: p.ink),
+                        ),
+                        const SizedBox(height: 12),
+                        // Statistiche e record: prima stavano nell'elenco
+                        // della Home, adesso sono qui, dove si guardano le
+                        // corse.
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: _Scorciatoia(
+                                icon: Icons.insights_rounded,
+                                color: p.green,
+                                title: 'Statistiche',
+                                subtitle: 'Settimana, mese, anno',
+                                onTap: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.stats),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _Scorciatoia(
+                                icon: Icons.emoji_events_rounded,
+                                color: p.orange,
+                                title: 'Record',
+                                subtitle: '5 km, 10 km, mezza...',
+                                onTap: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.records),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -345,6 +376,76 @@ class _ActivityTile extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Un riquadro colorato in cima alle corse: Statistiche, Record.
+class _Scorciatoia extends StatelessWidget {
+  const _Scorciatoia({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return Material(
+      color: p.surface,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, size: 20, color: Colors.white),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.row.copyWith(
+                        color: p.ink,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(color: p.inkFaint),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

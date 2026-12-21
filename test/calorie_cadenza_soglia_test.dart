@@ -107,7 +107,7 @@ void main() {
       expect(prove.any((PerformanceSample s) => s.meters == 3000), isTrue);
     });
 
-    test('se e\' dichiarata come test, i tratti tornano a contare', () {
+    test('se è dichiarata come test, i tratti tornano a contare', () {
       final List<PerformanceSample> prove = engine.samplesFromActivities(
         <RunningActivity>[
           seduta(ActivityType.workout, dichiarata: EffortKind.timeTrial),
@@ -122,12 +122,12 @@ void main() {
   group('quando, a giorni di calendario', () {
     final DateTime sabato = DateTime(2026, 10, 31, 12, 11);
 
-    test('giovedi\' sera visto sabato a mezzogiorno e\' 2 giorni fa', () {
+    test('giovedì sera visto sabato a mezzogiorno è 2 giorni fa', () {
       expect(quandoACalendario(DateTime(2026, 10, 29, 18, 0), adesso: sabato),
           '2 giorni fa');
     });
 
-    test('venerdi\' e\' ieri, anche se sono passate meno di 24 ore', () {
+    test('venerdì è ieri, anche se sono passate meno di 24 ore', () {
       expect(quandoACalendario(DateTime(2026, 10, 30, 13, 17), adesso: sabato),
           'ieri');
       expect(
@@ -136,7 +136,7 @@ void main() {
           'ieri');
     });
 
-    test('stamattina e\' oggi', () {
+    test('stamattina è oggi', () {
       expect(quandoACalendario(DateTime(2026, 10, 31, 7, 0), adesso: sabato),
           'oggi');
     });
@@ -222,7 +222,7 @@ void main() {
       );
     });
 
-    test('se il sensore si e\' fermato, il giro dopo non ha cadenza', () {
+    test('se il sensore si è fermato, il giro dopo non ha cadenza', () {
       final List<RoutePoint> route = <RoutePoint>[
         for (int t = 0; t <= 400; t += 2)
           RoutePoint(
@@ -263,7 +263,7 @@ void main() {
           isNull);
       expect(CalorieEstimate.kcal(weightKg: 7, meters: 7000, seconds: 2400),
           isNull,
-          reason: '7 kg e\' un errore di battitura, non un peso');
+          reason: '7 kg è un errore di battitura, non un peso');
     });
 
     test('la salita costa, e il peso conta in proporzione', () {

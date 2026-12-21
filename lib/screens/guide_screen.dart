@@ -550,8 +550,8 @@ class _PaginaCorsa extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Se il telefono risparmia batteria puo\' fermare il GPS a '
-                'meta\' corsa. In Impostazioni, alla voce "Corse che si '
+                'Se il telefono risparmia batteria può fermare il GPS a '
+                'metà corsa. In Impostazioni, alla voce "Corse che si '
                 'interrompono", ti dico come evitarlo.',
                 style: AppText.caption.copyWith(color: p.inkSoft),
               ),
@@ -625,13 +625,13 @@ class _PaginaForma extends StatelessWidget {
         ),
       ),
       titolo: 'Forma e fatica',
-      testo: 'La linea spessa e\' quanto sei allenato: sale piano. Quella '
-          'sottile e\' la fatica: sale dopo una seduta dura e scende in pochi '
+      testo: 'La linea spessa è quanto sei allenato: sale piano. Quella '
+          'sottile è la fatica: sale dopo una seduta dura e scende in pochi '
           'giorni.',
       extra: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 330),
         child: Text(
-          'Se la sottile resta sopra per settimane, stai caricando piu\' di '
+          'Se la sottile resta sopra per settimane, stai caricando più di '
           'quanto il corpo riesca a smaltire.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, height: 1.5, color: p.ink),
@@ -779,8 +779,8 @@ class _PaginaPiano extends StatelessWidget {
       ),
       titolo: 'Un piano che segue i tuoi turni',
       testo: 'Dimmi in che giorni puoi correre e quanto tempo hai. Il lungo '
-          'va dove hai piu\' tempo, la qualita\' mai attaccata a un\'altra. '
-          'E la mattina ti dico se oggi e\' giornata da spingere o da '
+          'va dove hai più tempo, la qualità mai attaccata a un\'altra. '
+          'E la mattina ti dico se oggi è giornata da spingere o da '
           'tenere facile.',
     );
   }

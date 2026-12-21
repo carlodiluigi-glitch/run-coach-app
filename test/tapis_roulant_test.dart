@@ -102,7 +102,7 @@ void main() {
           ActivityTypeLabel.fromStorage('treadmill'), ActivityType.treadmill);
     });
 
-    test('solo il tapis roulant e\' scritto a mano', () {
+    test('solo il tapis roulant è scritto a mano', () {
       expect(ActivityType.treadmill.isManual, isTrue);
       expect(ActivityType.free.isManual, isFalse);
       expect(ActivityType.workout.isManual, isFalse);
@@ -127,7 +127,7 @@ void main() {
       expect(insieme.weekActivities, 2);
     });
 
-    test('possono essere la corsa piu\' lunga', () {
+    test('possono essere la corsa più lunga', () {
       // La corsa piu' lunga misura quanto hai corso, non quanto vai forte.
       final PersonalRecords r = const RecordsService().compute(
         <RunningActivity>[
@@ -140,7 +140,7 @@ void main() {
       expect(r.longestRun!.distanceMeters, closeTo(21000, 0.5));
     });
 
-    test('il carico non e\' zero solo perche\' manca il GPS', () {
+    test('il carico non è zero solo perché manca il GPS', () {
       final TrainingZones zones = const PaceZoneEngine().zonesFor(
         Estimate<double>(
           value: 45.4,
@@ -153,18 +153,18 @@ void main() {
           const TrainingLoadEngine().loadOf(tapis(), zones);
       expect(carico, isNotNull);
       expect(carico! > 0, isTrue,
-          reason: 'un\'ora di corsa e\' costata qualcosa, comunque misurata');
+          reason: 'un\'ora di corsa è costata qualcosa, comunque misurata');
     });
   });
 
-  group('la velocita\' no', () {
+  group('la velocità no', () {
     const RunIndexEngine engine = RunIndexEngine();
 
     test('non produce nessuna prestazione per l\'indice', () {
       final List<PerformanceSample> campioni =
           engine.samplesFromActivities(<RunningActivity>[tapis()], now: now);
       expect(campioni, isEmpty,
-          reason: 'la distanza la dichiara il nastro: non puo\' decidere i '
+          reason: 'la distanza la dichiara il nastro: non può decidere i '
               'passi di allenamento');
     });
 
@@ -207,8 +207,8 @@ void main() {
       final PersonalRecords r = const RecordsService()
           .compute(<RunningActivity>[tapis(metri: 10000, secondi: 2400)]);
       expect(r.byDistance, isEmpty,
-          reason: 'un 10 km in 40:00 sul nastro non e\' un primato tuo, '
-              'e\' un primato del nastro');
+          reason: 'un 10 km in 40:00 sul nastro non è un primato tuo, '
+              'è un primato del nastro');
       expect(r.activitiesWithGps, 0);
     });
 

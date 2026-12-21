@@ -81,7 +81,7 @@ void main() {
   double media(List<double> v) =>
       v.isEmpty ? 0 : v.reduce((double a, double b) => a + b) / v.length;
 
-  group('il passo misurato e\' quello vero', () {
+  group('il passo misurato è quello vero', () {
     test('corsa continua: il passo torna, con qualunque segnale', () {
       const double vera = 3.333; // 5:00/km
       const double attesa = 1000 / vera;
@@ -121,7 +121,7 @@ void main() {
         expect(forti.isNotEmpty, isTrue,
             reason: 'errore $errore m: nessuna finestra veloce trovata');
         expect(lenti.isNotEmpty, isTrue,
-            reason: 'errore $errore m: i recuperi sono spariti - e\' il modo '
+            reason: 'errore $errore m: i recuperi sono spariti - è il modo '
                 'in cui un lento viene scambiato per una seduta dura');
 
         expect(media(forti) > 200 && media(forti) < 260, isTrue,
@@ -151,7 +151,7 @@ void main() {
   });
 
   group('da dove vengono i metri', () {
-    test('con la velocita\' nel tracciato, si usa quella', () {
+    test('con la velocità nel tracciato, si usa quella', () {
       final List<RouteWindow> f = RouteWindows.of(
         tracciato(List<double>.filled(300, 3.333), erroreMetri: 5),
       );
@@ -173,7 +173,7 @@ void main() {
           reason: 'un tracciato vecchio deve restare leggibile');
     });
 
-    test('un tracciato a meta\' non si fida della velocita\'', () {
+    test('un tracciato a metà non si fida della velocità', () {
       // Meta' dei punti con la velocita' e meta' senza: sommare solo quelli
       // che ce l'hanno darebbe una distanza dimezzata. Meglio una misura
       // coerente anche se piu' rumorosa.
@@ -215,12 +215,12 @@ void main() {
       final RouteWindow assurdo =
           const RouteWindow(seconds: 20, meters: 400, fromSpeed: true);
       expect(assurdo.paceSecondsPerKm, isNull,
-          reason: '50 s/km non e\' un passo umano');
+          reason: '50 s/km non è un passo umano');
 
       final RouteWindow lentissimo =
           const RouteWindow(seconds: 20, meters: 10, fromSpeed: true);
       expect(lentissimo.paceSecondsPerKm, isNull,
-          reason: 'mezz\'ora al chilometro e\' una sosta, non un passo');
+          reason: 'mezz\'ora al chilometro è una sosta, non un passo');
     });
 
     test('un tracciato troppo corto non produce finestre', () {
@@ -234,7 +234,7 @@ void main() {
     });
   });
 
-  group('la velocita\' sopravvive al salvataggio', () {
+  group('la velocità sopravvive al salvataggio', () {
     test('andata e ritorno su disco', () {
       const RoutePoint p = RoutePoint(
         latitude: 45.1,
@@ -249,7 +249,7 @@ void main() {
       expect(riletto.elapsedSeconds, 42);
     });
 
-    test('un punto vecchio si rilegge senza velocita\'', () {
+    test('un punto vecchio si rilegge senza velocità', () {
       final RoutePoint vecchio = RoutePoint.fromJson(<String, dynamic>{
         'lat': 45.0,
         'lon': 9.0,

@@ -17,7 +17,7 @@ void main() {
       expect(secondiDaTesto('1:42:05'), 3600 + 42 * 60 + 5);
     });
 
-    test('piu\' di 59 minuti senza le ore', () {
+    test('più di 59 minuti senza le ore', () {
       expect(secondiDaTesto('95:10'), 95 * 60 + 10);
     });
 
@@ -30,7 +30,7 @@ void main() {
       expect(secondiDaTesto('45'), 45 * 60);
     });
 
-    test('rifiuta quello che non e\' un tempo', () {
+    test('rifiuta quello che non è un tempo', () {
       expect(secondiDaTesto(''), isNull);
       expect(secondiDaTesto('44:75'), isNull);
       expect(secondiDaTesto('1:75:00'), isNull);
@@ -63,7 +63,7 @@ void main() {
   });
 
   group('Guida e fumetti nelle impostazioni', () {
-    test('di partenza la guida non e\' vista e nessun fumetto e\' letto', () {
+    test('di partenza la guida non è vista e nessun fumetto è letto', () {
       const UserSettings s = UserSettings();
       expect(s.guideDone, isFalse);
       expect(s.tipsSeen, isEmpty);

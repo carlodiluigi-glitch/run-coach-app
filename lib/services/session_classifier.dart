@@ -169,7 +169,7 @@ class SessionClassifier {
           timeInZone: const <TrainingZone, double>{},
           totalMinutes: totalMinutes,
           averagePaceSecPerKm: averagePace,
-          explanation: 'Dati insufficienti per capire l\'intensita\': '
+          explanation: 'Dati insufficienti per capire l\'intensità: '
               'la seduta viene contata come facile.',
         );
       }
@@ -241,18 +241,18 @@ class SessionClassifier {
               : unoSopra;
           notaBattito = b.minutiSoglia >= 1
               ? ' Col battito: ${b.minutiSoglia.toStringAsFixed(0)} minuti '
-                  'alla soglia cardiaca o sopra, piu\' di quanto dica il '
+                  'alla soglia cardiaca o sopra, più di quanto dica il '
                   'passo (caldo, salite o stanchezza).'
-              : ' Col battito e\' stata piu\' dura di quanto dica il passo '
+              : ' Col battito è stata più dura di quanto dica il passo '
                   '(caldo, salite o stanchezza).';
         } else {
           notaBattito = sentitaFacile
-              ? ' Il battito era un po\' piu\' alto di quanto dicano il '
+              ? ' Il battito era un po\' più alto di quanto dicano il '
                   'passo e la fatica che hai segnato: conta quello che hai '
                   'sentito. Se succede spesso, scrivi il tuo massimo in '
                   'Impostazioni > Fascia cardio.'
-              : ' Il battito era un po\' piu\' alto di quanto dica il passo, '
-                  'ma la tua soglia cardiaca e\' ancora incerta: servono '
+              : ' Il battito era un po\' più alto di quanto dica il passo, '
+                  'ma la tua soglia cardiaca è ancora incerta: servono '
                   'altre corse con la fascia prima di tenerne conto.';
         }
       }
@@ -359,17 +359,17 @@ class SessionClassifier {
   }) {
     final int gap = actual.intensity.rank - planned.rank;
     if (gap >= 2) {
-      return 'Era previsto ${planned.label.toLowerCase()}, e\' stata '
+      return 'Era previsto ${planned.label.toLowerCase()}, è stata '
           '${actual.intensity.label.toLowerCase()}. La conto come seduta di '
-          'qualita\': domani serve recupero vero.';
+          'qualità: domani serve recupero vero.';
     }
     if (gap == 1) {
-      return 'Un po\' piu\' tirata del previsto '
+      return 'Un po\' più tirata del previsto '
           '(${planned.label.toLowerCase()} -> '
           '${actual.intensity.label.toLowerCase()}).';
     }
     if (gap <= -2) {
-      return 'Piu\' tranquilla del previsto: la seduta di qualita\' non e\' '
+      return 'Più tranquilla del previsto: la seduta di qualità non è '
           'stata fatta davvero.';
     }
     return null;
@@ -501,7 +501,7 @@ class SessionClassifier {
 
     if (qualityMinutes >= 1) {
       buffer.write('${qualityMinutes.toStringAsFixed(0)} minuti a soglia o '
-          'piu\' veloce');
+          'più veloce');
     } else {
       final double steady = analysis.fractionIn(TrainingZone.steady) +
           analysis.fractionIn(TrainingZone.marathon);

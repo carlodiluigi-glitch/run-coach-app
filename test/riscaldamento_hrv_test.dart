@@ -186,7 +186,7 @@ void main() {
       expect(WarmupJudge.judge(oggi, storia).kind, WarmupVerdictKind.ok);
     });
 
-    test('battito alto e variabilita\' bassa insieme: stanco', () {
+    test('battito alto e variabilità bassa insieme: stanco', () {
       final WarmupVerdict v = WarmupJudge.judge(
         _misura(giorniFa: 0, alfa: 0.82, fc: 149),
         storia,
@@ -208,7 +208,7 @@ void main() {
       );
     });
 
-    test('un riscaldamento piu\' veloce non si confronta con quelli lenti',
+    test('un riscaldamento più veloce non si confronta con quelli lenti',
         () {
       final WarmupVerdict v = WarmupJudge.judge(
         _misura(giorniFa: 0, v: 3.6, fc: 152, alfa: 0.85),
@@ -288,7 +288,7 @@ void main() {
     final TrainingLoadState vuoto = TrainingLoadState.empty(adesso);
     final int base = r.compute(load: vuoto, now: adesso).score;
     expect(r.compute(load: vuoto, now: adesso, heartDrift: -6).score, base + 3,
-        reason: 'dopo un lento e\' un buon segno');
+        reason: 'dopo un lento è un buon segno');
     final Readiness dopoRipetute = r.compute(
       load: vuoto,
       now: adesso,
