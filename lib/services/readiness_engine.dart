@@ -1,5 +1,6 @@
 import '../models/daily_checkin.dart';
 import '../models/running_activity.dart';
+import 'recupero_cuore.dart';
 import 'session_classifier.dart';
 import 'training_load_engine.dart';
 
@@ -119,6 +120,7 @@ class ReadinessEngine {
     double? heartDrift,
     bool heartDriftAfterQuality = false,
     bool warmupTired = false,
+    double? recuperoCuore,
   }) {
     final DateTime reference = now ?? DateTime.now();
     final List<String> motivi = <String>[];
@@ -268,6 +270,19 @@ class ReadinessEngine {
       );
     }
 
+    // -------------------- 7. il recupero del cuore nelle ultime ripetute
+    // Di quanto scendeva il cuore nel minuto dopo ogni ripetuta, rispetto
+    // alle tue sedute simili (RecuperoCuore). Se scende meno del solito il
+    // corpo fa fatica a staccare: si toglie qualcosa. Se scende di PIU' non
+    // si aggiunge niente: negli studi chi e' sovraccarico a volte recupera
+    // piu' in fretta, quindi non e' una prova di freschezza.
+    final double? rec = recuperoCuore;
+    if (rec != null && rec <= -RecuperoCuore.differenzaSegnale) {
+      punteggio = (punteggio - 5).clamp(0, 100);
+      motivi.add('Nelle ultime ripetute il cuore è sceso ${rec.abs().round()} '
+          'battiti meno del solito nel minuto di recupero');
+    }
+
     // ----------------------------------------------------------- 4. dolore
     final bool dolore = checkIn?.hasPain ?? false;
     if (dolore) {
@@ -289,6 +304,7 @@ class ReadinessEngine {
     if (checkIn != null) confidenza += 0.25;
     if (load.historyDays >= 14) confidenza += 0.1;
     if (heartDrift != null) confidenza += 0.05;
+    if (recuperoCuore != null) confidenza += 0.03;
     confidenza = confidenza.clamp(0.0, 0.95);
 
     if (!load.isReliable) {

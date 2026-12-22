@@ -136,6 +136,89 @@ extension RaceGoalInfo on RaceGoal {
 }
 
 /// Fase del piano.
+/// Il metodo di allenamento: COME si distribuisce il lavoro forte.
+///
+/// PERCHE' SI SCEGLIE
+/// ------------------
+/// Le fasi, i volumi, il lungo, lo scarico, le gare, la pausa e la forza sono
+/// gli stessi per tutti: quello che cambia fra le scuole e' solo che cosa si
+/// fa nei giorni di qualita', e quante volte.
+///
+/// - [classic]: a fasi, alla Daniels. Fartlek e allunghi in Costruzione,
+///   soglia e ripetute in Sviluppo, passo gara nello Specifico.
+/// - [norwegian]: il "norvegese per amatori" (Norwegian singles): due o tre
+///   sedute a settimana appena SOTTO la soglia, niente ripetute da VO2max,
+///   tutto il resto facile. Tanto lavoro, mai a tutta.
+/// - [polarized]: 80/20 (Seiler): circa l'80% molto facile e il resto
+///   davvero forte, sopra la soglia. Niente vie di mezzo.
+enum PlanMethod { classic, norwegian, polarized }
+
+extension PlanMethodInfo on PlanMethod {
+  String get label {
+    switch (this) {
+      case PlanMethod.classic:
+        return 'Classico';
+      case PlanMethod.norwegian:
+        return 'Norvegese';
+      case PlanMethod.polarized:
+        return '80/20';
+    }
+  }
+
+  /// Una riga, per la scelta.
+  String get hint {
+    switch (this) {
+      case PlanMethod.classic:
+        return 'A fasi: fartlek, soglia, ripetute, passo gara';
+      case PlanMethod.norwegian:
+        return '2-3 sedute appena sotto la soglia, il resto facile';
+      case PlanMethod.polarized:
+        return 'Quasi tutto piano, poco ma davvero forte';
+    }
+  }
+
+  /// La spiegazione lunga, sotto la scelta.
+  String get description {
+    switch (this) {
+      case PlanMethod.classic:
+        return 'Il metodo a fasi, il più usato: prima si costruisce la base '
+            'con fartlek e allunghi, poi arrivano soglia e ripetute, alla fine '
+            'il passo gara. Va bene per tutti.';
+      case PlanMethod.norwegian:
+        return 'Ispirato al metodo norvegese, nella versione per chi si allena '
+            'una volta al giorno: due o tre sedute a settimana appena più '
+            'piano della soglia, con recuperi brevi, e tutto il resto facile. '
+            'Niente ripetute a tutta. Si fatica meno per seduta, quindi se ne '
+            'fanno di più.';
+      case PlanMethod.polarized:
+        return 'L\'80% del tempo molto piano, il 20% davvero forte: ripetute '
+            'da 4 e da 8 minuti sopra la soglia. Niente vie di mezzo: i lenti '
+            'devono essere lenti sul serio, altrimenti il metodo non '
+            'funziona.';
+    }
+  }
+
+  String get storageKey {
+    switch (this) {
+      case PlanMethod.classic:
+        return 'classic';
+      case PlanMethod.norwegian:
+        return 'norwegian';
+      case PlanMethod.polarized:
+        return 'polarized';
+    }
+  }
+
+  /// Sconosciuto o assente: Classico, che e' il metodo dei piani creati
+  /// prima di questa scelta.
+  static PlanMethod fromStorage(String? key) {
+    for (final PlanMethod m in PlanMethod.values) {
+      if (m.storageKey == key) return m;
+    }
+    return PlanMethod.classic;
+  }
+}
+
 enum PlanPhase { base, build, peak, taper, recovery }
 
 extension PlanPhaseInfo on PlanPhase {
@@ -483,6 +566,7 @@ class PlanConfig {
     required this.vdot,
     this.availability,
     this.startPhase = PlanPhase.base,
+    this.method = PlanMethod.classic,
     Map<int, WeeklyAvailability>? weekOverrides,
     List<RaceEvent>? races,
     DateTime? createdAt,
@@ -519,6 +603,9 @@ class PlanConfig {
   /// Ignorato quando l'obiettivo e' [RaceGoal.fitness]: senza una data a cui
   /// arrivare in forma, le fasi non esistono.
   final PlanPhase startPhase;
+
+  /// Il metodo di allenamento (dalla 2.24). I piani di prima sono Classici.
+  final PlanMethod method;
 
   /// I giorni disponibili e il tempo che c'e' su ognuno.
   ///
@@ -626,6 +713,7 @@ class PlanConfig {
     double? vdot,
     WeeklyAvailability? availability,
     PlanPhase? startPhase,
+    PlanMethod? method,
     Map<int, WeeklyAvailability>? weekOverrides,
     List<RaceEvent>? races,
   }) =>
@@ -639,6 +727,7 @@ class PlanConfig {
         vdot: vdot ?? this.vdot,
         availability: availability ?? this.availability,
         startPhase: startPhase ?? this.startPhase,
+        method: method ?? this.method,
         // Una mappa vuota passata di proposito svuota le eccezioni: serve per
         // rimettere tutto il piano sulla settimana normale.
         weekOverrides: weekOverrides ??
@@ -661,6 +750,7 @@ class PlanConfig {
               e.key.toString(): e.value.toJson(),
           },
         'startPhase': startPhase.storageKey,
+        'method': method.storageKey,
         'startWeeklyKm': startWeeklyKm,
         'vdot': vdot,
         'createdAt': createdAt.toIso8601String(),
@@ -702,6 +792,7 @@ class PlanConfig {
       weeks: (json['weeks'] as num?)?.toInt() ?? 8,
       daysPerWeek: (json['daysPerWeek'] as num?)?.toInt() ?? 4,
       startPhase: _phaseFromStorage(json['startPhase'] as String?),
+      method: PlanMethodInfo.fromStorage(json['method'] as String?),
       availability: rawAvailability == null
           ? null
           : WeeklyAvailability.fromJson(

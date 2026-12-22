@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    COPIA AUTOMATICA DI ANDROID (fino ad Android 11)
+    ================================================
+    Android copia da solo i dati delle app sul Google Drive dell'utente, una
+    volta al giorno, col telefono in carica e in Wi-Fi. Lo spazio e' 25 MB per
+    app: se si supera, la copia si ferma del tutto.
+
+    Senza regole Android copia TUTTO, anche i riquadri della mappa tenuti in
+    "app_flutter/mappe", che non servono a niente su un telefono nuovo (si
+    riscaricano) e mangiano spazio. Quindi: dentro solo l'archivio.
+
+    "root" e' la cartella dei dati dell'app; Flutter tiene i suoi file in
+    "app_flutter" (getApplicationDocumentsDirectory).
+
+    Fuori la corsa che si sta registrando: rimessa su un altro telefono
+    farebbe comparire una corsa a meta' che non si e' mai fatta.
+
+    Le stesse regole, per Android 12 e successivi, sono in regole_estrazione.xml:
+    se ne cambi una, cambia anche l'altra.
+-->
+<full-backup-content>
+    <include domain="root" path="app_flutter/run_coach" />
+    <exclude domain="root" path="app_flutter/run_coach/corsa_in_corso.json" />
+</full-backup-content>

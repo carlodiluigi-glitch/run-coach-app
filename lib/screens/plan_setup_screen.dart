@@ -40,6 +40,10 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
   PlanPhase? _startPhaseChosen;
   bool _saving = false;
 
+  /// Il metodo di allenamento. Si riparte da quello del piano precedente:
+  /// chi l'ha scelto una volta, di solito lo rivuole.
+  PlanMethod _method = PlanMethod.classic;
+
   /// I giorni e i tempi disponibili.
   ///
   /// Si parte da quelli del piano precedente, se c'e': la settimana di chi
@@ -76,6 +80,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
         settingsForLoad.isLoaded &&
         plansForLoad.isLoaded) {
       _availabilityLoaded = true;
+      _method = plansForLoad.plan?.config.method ?? PlanMethod.classic;
       final WeeklyAvailability? salvata =
           settingsForLoad.settings.weeklyAvailability ??
               plansForLoad.plan?.config.availability;
@@ -88,8 +93,21 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
     // il caso piu' carico, quindi mostra dove finirebbero nel peggiore dei
     // casi. Ricalcolato a ogni tocco, cosi' si capisce subito l'effetto di
     // aggiungere o togliere un giorno.
-    final WeekSchedule schedule =
-        _planService.scheduleFor(_availability, qualityWanted: 2);
+    //
+    // Nel norvegese il caso piu' carico puo' essere di tre sedute: si chiede
+    // al generatore quante, con questi giorni.
+    final WeekSchedule schedule = _planService.scheduleFor(
+      _availability,
+      qualityWanted: _method == PlanMethod.norwegian
+          ? _planService.qualityWantedFor(
+              phase: PlanPhase.build,
+              dayCount: _availability.dayCount,
+              isDownWeek: false,
+              goal: _goal,
+              method: _method,
+            )
+          : 2,
+    );
 
     final PlanPhase suggerita = _suggestedStartPhase();
     final PlanPhase startPhase = _startPhaseChosen ?? suggerita;
@@ -184,6 +202,44 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                   ),
               ],
             ),
+
+            const SectionTitle('Metodo'),
+            InsetList(
+              children: <Widget>[
+                for (final PlanMethod m in PlanMethod.values)
+                  AppListRow(
+                    title: m.label,
+                    subtitle: m.hint,
+                    showChevron: false,
+                    trailing: Icon(
+                      _method == m
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      size: 22,
+                      color: _method == m ? p.accent : p.separator,
+                    ),
+                    onTap: () => setState(() => _method = m),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 8),
+              child: Text(
+                _method.description,
+                style: AppText.caption.copyWith(color: p.inkFaint),
+              ),
+            ),
+            if (metodoAvviso(_method,
+                    dayCount: _availability.dayCount, startKm: _startKm) !=
+                null)
+              Padding(
+                padding: const EdgeInsets.only(left: 4, top: 6),
+                child: Text(
+                  metodoAvviso(_method,
+                      dayCount: _availability.dayCount, startKm: _startKm)!,
+                  style: AppText.caption.copyWith(color: p.orange),
+                ),
+              ),
 
             const SectionTitle('Durata'),
             AppCard(
@@ -289,8 +345,9 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     Expanded(
                       child: Text(
                         'Il mantenimento è il piano delle gare: meno '
-                        'chilometri, ma una seduta di qualità ogni '
-                        'settimana. La forma si tiene per mesi anche '
+                        'chilometri, ma '
+                        '${_method == PlanMethod.norwegian ? 'due sedute sotto soglia' : 'una seduta di qualità'} '
+                        'ogni settimana. La forma si tiene per mesi anche '
                         'tagliando il volume di un terzo, purché '
                         'l\'intensità resti. Il volume è piatto, ogni '
                         'quarta settimana più leggera. Aggiungi le gare dal '
@@ -314,8 +371,9 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     Expanded(
                       child: Text(
                         'Senza una gara non ci sono fasi: tutte le settimane '
-                        'hanno la stessa struttura, due qualità che '
-                        'ruotano e il lungo. Ogni quarta settimana si '
+                        'hanno la stessa struttura, '
+                        '${_method == PlanMethod.norwegian ? 'due o tre sedute sotto soglia' : 'due qualità che ruotano'} '
+                        'e il lungo. Ogni quarta settimana si '
                         'scarica. Non è una versione ridotta del piano: è '
                         'che una fase serve ad arrivare in forma un giorno '
                         'preciso, e quel giorno qui non c\'è.',
@@ -483,6 +541,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
       daysPerWeek: _availability.dayCount,
       availability: _availability,
       startPhase: _startPhaseChosen ?? _suggestedStartPhase(),
+      method: _method,
       startWeeklyKm: _startKm,
       vdot: vdot,
     );
@@ -501,4 +560,25 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
     }
     Navigator.of(context).pop();
   }
+}
+
+/// L'avviso sotto la scelta del metodo, quando il metodo e' una scelta
+/// possibile ma non la migliore per quei giorni o quei chilometri. `null` se
+/// non c'e' niente da dire. Fuori dalla classe per poterlo provare.
+String? metodoAvviso(
+  PlanMethod method, {
+  required int dayCount,
+  required double startKm,
+}) {
+  if (method != PlanMethod.norwegian) return null;
+  if (dayCount <= 3) {
+    return 'Con tre giorni c\'è posto per una sola seduta sotto soglia: il '
+        'norvegese rende con almeno quattro giorni, meglio cinque.';
+  }
+  if (startKm < 30) {
+    return 'Il norvegese rende di più con tanti chilometri. Sotto i 30 a '
+        'settimana di solito porta più lontano far crescere il volume, e il '
+        'Classico lo fa meglio. Puoi sceglierlo lo stesso.';
+  }
+  return null;
 }

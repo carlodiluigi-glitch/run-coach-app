@@ -40,6 +40,12 @@ class StorageService {
   static const String coachWeeksFileName = 'settimane_coach.json';
   static const String pausaFileName = 'pausa_piano.json';
 
+  /// Scritti da altri (ForzaStore, WarmupStore) con readExtra/writeExtra: i
+  /// nomi stanno anche qui perche' la copia di sicurezza li deve conoscere.
+  /// Un test controlla che siano gli stessi.
+  static const String forzaFileName = 'forza.json';
+  static const String riscaldamentiFileName = 'riscaldamenti.json';
+
   final Directory? _overrideDirectory;
   Directory? _directory;
 
@@ -91,6 +97,24 @@ class StorageService {
     } catch (error) {
       lastError = 'Salvataggio di $name non riuscito: $error';
       return false;
+    }
+  }
+
+  /// Quanto pesa l'archivio che finisce nella copia automatica di Android,
+  /// in byte: tutta la cartella, tranne la corsa in corso. `null` se non si
+  /// riesce a leggere.
+  Future<int?> archivioBytes() async {
+    try {
+      final Directory dir = await _dir();
+      int totale = 0;
+      await for (final FileSystemEntity e in dir.list()) {
+        if (e is! File) continue;
+        if (e.path.endsWith('/$runInProgressFileName')) continue;
+        totale += await e.length();
+      }
+      return totale;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -352,6 +376,11 @@ class StorageService {
     planFileName,
     profileFileName,
     checkInsFileName,
+    // dalla 2.23: prima restavano fuori dalla copia
+    coachWeeksFileName,
+    pausaFileName,
+    forzaFileName,
+    riscaldamentiFileName,
   ];
 
   /// Marcatore in testa al file: serve a riconoscerlo e a rifiutare tutto il
@@ -502,6 +531,10 @@ class BackupReport {
       StorageService.planFileName: 'il piano',
       StorageService.profileFileName: 'il profilo',
       StorageService.checkInsFileName: 'i check-in',
+      StorageService.coachWeeksFileName: 'le settimane del coach',
+      StorageService.pausaFileName: 'la pausa',
+      StorageService.forzaFileName: 'la forza',
+      StorageService.riscaldamentiFileName: 'i controlli della forma',
     };
     final List<String> pezzi = <String>[
       for (final String f in restored)

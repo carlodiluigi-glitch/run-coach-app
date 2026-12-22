@@ -12,6 +12,7 @@ import 'cadence.dart';
 import 'elevation_service.dart';
 import 'heart_model.dart';
 import 'pace_zone_engine.dart';
+import 'recupero_cuore.dart';
 import 'session_classifier.dart';
 import 'training_load_engine.dart';
 
@@ -113,6 +114,8 @@ class CoachExport {
     final PlanConfig? config = plan?.config;
     if (config != null) {
       b.writeln('Obiettivo [dichiarato]: ${config.goal.label}.');
+      b.writeln('Metodo del piano [dichiarato]: ${config.method.label} '
+          '(${config.method.hint}).');
       final RaceEvent? gara = config.goalRace;
       if (gara != null) {
         b.writeln('Gara obiettivo [dichiarato]: ${gara.name}, '
@@ -299,6 +302,14 @@ class CoachExport {
     }
 
     _fasi(b, x);
+
+    final RecuperoSeduta? rec = RecuperoCuore.analizza(x);
+    if (rec != null) {
+      b.writeln('  [calcolato] recupero del cuore (${rec.sigla}, battiti scesi '
+          'nei ${rec.finestraSecondi} s dopo ogni ripetuta, recupero di corsa): '
+          '${rec.ripetute.map((RecuperoRipetuta r) => '${r.bpmFine}->${r.bpmDopo} (-${r.calo})').join(', ')}'
+          '${rec.giudizio == null ? '' : '; giudizio: ${rec.giudizio!.label.toLowerCase()}'}.');
+    }
 
     if (zones != null && x.route.length >= 2) {
       final SessionAnalysis a =

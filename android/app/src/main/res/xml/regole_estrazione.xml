@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    COPIA AUTOMATICA DI ANDROID (Android 12 e successivi)
+    =====================================================
+    Le stesse regole di regole_backup.xml (li' c'e' la spiegazione), in due
+    casi:
+    - cloud-backup: la copia giornaliera su Google Drive;
+    - device-transfer: il passaggio diretto da un telefono vecchio a uno
+      nuovo, col cavo o in Wi-Fi.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="root" path="app_flutter/run_coach" />
+        <exclude domain="root" path="app_flutter/run_coach/corsa_in_corso.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="app_flutter/run_coach" />
+        <exclude domain="root" path="app_flutter/run_coach/corsa_in_corso.json" />
+    </device-transfer>
+</data-extraction-rules>

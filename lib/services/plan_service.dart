@@ -143,11 +143,75 @@ class PlanService {
     }
     picked.sort();
 
+    // Con tre sedute la scelta golosa (prima il giorno con piu' tempo) puo'
+    // chiudersi la strada da sola: prende il martedi' e il giovedi' e non
+    // lascia posto alla terza, quando lunedi', mercoledi' e venerdi' ci
+    // stavano. Sette giorni sono pochi: si provano tutte le combinazioni.
+    // Con una o due sedute non serve, e il calendario resta quello di sempre.
+    if (qualityWanted >= 3 && picked.length < qualityWanted) {
+      final List<int> migliore = _bestSpread(
+        candidates: candidates,
+        wanted: qualityWanted,
+        dayAfterLong: dayAfterLong,
+        minutesOn: availability.minutesOn,
+      );
+      if (migliore.length > picked.length) {
+        return WeekSchedule(
+          runDays: runDays,
+          longDay: longDay,
+          qualityDays: migliore..sort(),
+        );
+      }
+    }
+
     return WeekSchedule(
       runDays: runDays,
       longDay: longDay,
       qualityDays: picked,
     );
+  }
+
+  /// La combinazione di giorni non attaccati fra loro con piu' sedute; a
+  /// parita', quella che evita il giorno dopo il lungo, poi quella con piu'
+  /// tempo.
+  static List<int> _bestSpread({
+    required List<int> candidates,
+    required int wanted,
+    required int dayAfterLong,
+    required int Function(int day) minutesOn,
+  }) {
+    List<int> best = <int>[];
+    int bestScore = -1;
+    final int n = candidates.length;
+    for (int mask = 1; mask < (1 << n); mask++) {
+      final List<int> giorni = <int>[
+        for (int i = 0; i < n; i++)
+          if ((mask & (1 << i)) != 0) candidates[i],
+      ];
+      if (giorni.length > wanted) continue;
+      bool ok = true;
+      for (int i = 0; i < giorni.length && ok; i++) {
+        for (int j = i + 1; j < giorni.length; j++) {
+          if (_adjacent(giorni[i], giorni[j])) {
+            ok = false;
+            break;
+          }
+        }
+      }
+      if (!ok) continue;
+      int minuti = 0;
+      for (final int d in giorni) {
+        minuti += minutesOn(d);
+      }
+      final int score = giorni.length * 1000000 +
+          (giorni.contains(dayAfterLong) ? 0 : 100000) +
+          minuti;
+      if (score > bestScore) {
+        bestScore = score;
+        best = giorni;
+      }
+    }
+    return best;
   }
 
   static int _classicRank(int weekday) {
@@ -413,12 +477,44 @@ class PlanService {
   /// Due condizioni abbassano sempre a una: tre giorni di corsa (con tre
   /// giorni, due qualita' significa correre solo forte) e la settimana di
   /// scarico (scaricare mantenendo due qualita' non e' scaricare).
+  ///
+  /// IL NORVEGESE NE VUOLE DI PIU'
+  /// -----------------------------
+  /// Le sedute sotto soglia costano poco: e' il punto del metodo. Quindi due
+  /// anche in Costruzione e nelle settimane di scarico (il volume scende da
+  /// solo, e le ripetizioni con lui), tre in Sviluppo e nello Specifico se i
+  /// giorni bastano. Con quattro giorni al massimo due, con tre una sola: la
+  /// regola dei tre giorni vale per tutti i metodi.
   int qualityWantedFor({
     required PlanPhase phase,
     required int dayCount,
     required bool isDownWeek,
     RaceGoal? goal,
+    PlanMethod method = PlanMethod.classic,
   }) {
+    if (method == PlanMethod.norwegian) {
+      int n;
+      switch (phase) {
+        case PlanPhase.base:
+          n = 2;
+          break;
+        case PlanPhase.build:
+        case PlanPhase.peak:
+          n = 3;
+          break;
+        case PlanPhase.taper:
+          n = 1;
+          break;
+        case PlanPhase.recovery:
+          n = 0;
+          break;
+      }
+      if (dayCount <= 3) n = math.min(n, 1);
+      if (dayCount == 4) n = math.min(n, 2);
+      if (isDownWeek) n = math.min(n, 2);
+      if (goal == RaceGoal.maintenance) n = math.min(n, 2);
+      return n;
+    }
     int wanted;
     switch (phase) {
       case PlanPhase.base:
@@ -464,6 +560,7 @@ class PlanService {
       dayCount: availability.dayCount,
       isDownWeek: isDownWeek,
       goal: config.goal,
+      method: config.method,
     );
 
     final WeekSchedule schedule =
@@ -508,6 +605,7 @@ class PlanService {
       final _QualitySession built = _qualitySession(
         phase: phase,
         goal: config.goal,
+        method: config.method,
         weekIndex: index,
         slot: slot,
         paces: paces,
@@ -559,7 +657,7 @@ class PlanService {
         title: 'Lento ${km.toStringAsFixed(0)} km',
         detail: 'Passo ${formatPaceWithUnit(paces.easy.slowestSecPerKm)} - '
             '${formatPaceWithUnit(paces.easy.fastestSecPerKm)}. '
-            'Se fai fatica a parlare, stai andando troppo forte.',
+            '${_easyAdvice(config.method)}',
         distanceMeters: km * 1000,
       ));
     }
@@ -598,6 +696,21 @@ class PlanService {
     );
   }
 
+  /// Il consiglio dei lenti: in tutti i metodi devono essere lenti, ma nel
+  /// norvegese e nell'80/20 e' meta' del metodo, e va detto.
+  static String _easyAdvice(PlanMethod method) {
+    switch (method) {
+      case PlanMethod.classic:
+        return 'Se fai fatica a parlare, stai andando troppo forte.';
+      case PlanMethod.norwegian:
+        return 'Piano davvero: i lenti servono ad arrivare freschi alla '
+            'prossima seduta sotto soglia. Se fai fatica a parlare, rallenta.';
+      case PlanMethod.polarized:
+        return 'Piano davvero: è l\'80% del metodo. Se fai fatica a parlare, '
+            'rallenta, anche se ti sembra troppo piano.';
+    }
+  }
+
   double _longFraction(PlanPhase phase) {
     switch (phase) {
       case PlanPhase.base:
@@ -629,6 +742,7 @@ class PlanService {
   _QualitySession _qualitySession({
     required PlanPhase phase,
     required RaceGoal goal,
+    PlanMethod method = PlanMethod.classic,
     required int weekIndex,
     required int slot,
     required TrainingPaces paces,
@@ -639,6 +753,39 @@ class PlanService {
   }) {
     final String idBase = 'plan-w$weekNumber-q$slot';
     final double easySec = paces.easy.slowestSecPerKm;
+
+    // GLI ALTRI METODI
+    //
+    // Nello Specifico la prima seduta resta al passo gara per tutti: e' quella
+    // che rende il piano "specifico", qualunque sia la scuola. Il resto cambia.
+    final bool passoGara = phase == PlanPhase.peak && slot == 0;
+    if (method == PlanMethod.norwegian &&
+        phase != PlanPhase.recovery &&
+        !passoGara) {
+      return _subThresholdSession(
+        idBase: idBase,
+        phase: phase,
+        slot: slot,
+        weekIndex: weekIndex,
+        paces: paces,
+        weekKm: weekKm,
+        budgetSeconds: budgetSeconds,
+      );
+    }
+    // L'80/20 cambia solo il lavoro vero: in Costruzione fartlek e allunghi
+    // sono gia' polarizzati (brevi e veloci), nello scarico finale i richiami
+    // pure.
+    if (method == PlanMethod.polarized &&
+        (phase == PlanPhase.build || (phase == PlanPhase.peak && !passoGara))) {
+      return _polarizedSession(
+        idBase: idBase,
+        slot: phase == PlanPhase.peak ? 1 : slot,
+        weekIndex: weekIndex,
+        paces: paces,
+        weekKm: weekKm,
+        budgetSeconds: budgetSeconds,
+      );
+    }
 
     switch (phase) {
       case PlanPhase.base:
@@ -924,6 +1071,248 @@ class PlanService {
         );
         }
     }
+  }
+
+  // ------------------------------------------------ norvegese (sotto soglia)
+  //
+  // QUANTO SOTTO LA SOGLIA
+  //
+  // Il metodo vuole stare appena sotto la soglia del lattato, non sopra:
+  // "un ritmo che in gara terresti per 45-60 minuti", ma ancora un po' piu'
+  // piano per le frazioni lunghe. Il passo di soglia di Daniels e' gia'
+  // quello da un'ora, quindi si parte da li' e si rallenta: del 2% sui mille,
+  // del 4% sui duemila, del 6% sui tremila. Recuperi brevi, un minuto:
+  // l'effetto viene dal tanto tempo passato in quella zona, non dal picco.
+  //
+  // Le tre forme ruotano nella settimana (corte, lunghe, medie), cosi' anche
+  // con tre sedute non sono mai la stessa. La quantita' di lavoro e' circa il
+  // 7,5% del volume per seduta: con tre sedute, poco piu' di un quinto della
+  // settimana, che e' quanto indicano le guide del metodo.
+  static const double subThresholdShareOfSession = 0.075;
+
+  _QualitySession _subThresholdSession({
+    required String idBase,
+    required PlanPhase phase,
+    required int slot,
+    required int weekIndex,
+    required TrainingPaces paces,
+    required double weekKm,
+    int? budgetSeconds,
+  }) {
+    // 0 = corte, 1 = lunghe, 2 = medie
+    int forma;
+    double share = subThresholdShareOfSession;
+    int? fisse;
+    switch (phase) {
+      case PlanPhase.base:
+        // In Costruzione si impara il ritmo: frazioni corte e medie, meno
+        // lavoro.
+        forma = slot == 0 ? 0 : 2;
+        share = 0.05;
+        break;
+      case PlanPhase.taper:
+        // Nello scarico una sola seduta, corta: tiene il ritmo senza stancare.
+        forma = 0;
+        fisse = 4;
+        break;
+      case PlanPhase.peak:
+        // La prima e' il passo gara: qui arrivano la seconda e la terza.
+        forma = slot == 1 ? 1 : 2;
+        break;
+      case PlanPhase.build:
+      case PlanPhase.recovery:
+        forma = const <int>[0, 1, 2][slot % 3];
+        // Ogni terza settimana le prime due si scambiano: tre mesi delle
+        // stesse due sedute il martedi' e il giovedi' smettono di allenare.
+        if (weekIndex % 3 == 2 && forma < 2) forma = 1 - forma;
+        break;
+    }
+
+    final double metri = const <double>[1000, 3000, 2000][forma];
+    final double rallenta = const <double>[1.02, 1.06, 1.04][forma];
+    final int recupero = const <int>[60, 90, 60][forma];
+    final int minimo = const <int>[4, 2, 3][forma];
+    final int massimo = const <int>[10, 4, 6][forma];
+
+    final double passo = paces.threshold.secondsPerKm * rallenta;
+    final TrainingPace pace = TrainingPace(
+      key: 'S',
+      label: 'Sotto soglia',
+      description: 'Appena più piano della soglia: impegnativo ma controllato.',
+      secondsPerKm: passo,
+      fastestSecPerKm: passo - 4,
+      slowestSecPerKm: passo + 5,
+    );
+
+    final _Fitted fit = _fit(
+      wantedReps: fisse ??
+          repsForShare(
+            weekKm: weekKm,
+            share: share,
+            fractionMeters: metri,
+            minReps: minimo,
+            maxReps: massimo,
+          ),
+      minReps: fisse == null ? minimo : 3,
+      repSeconds: metri / 1000.0 * passo + recupero,
+      warmupSeconds: 900,
+      cooldownSeconds: 600,
+      budgetSeconds: budgetSeconds,
+    );
+    final int reps = fit.reps;
+    final String nome = 'Sotto soglia $reps x ${metri.toStringAsFixed(0)} m';
+    return _QualitySession(
+      kind: SessionKind.threshold,
+      title: nome,
+      detail: 'A ${formatPaceWithUnit(passo)}, recupero $recupero secondi '
+          'di corsa piano. Più piano della soglia di proposito: alla fine '
+          'devi sentire di poterne fare ancora una o due. Se l\'ultima è più '
+          'lenta della prima, eri troppo veloce.',
+      workout: _buildWorkout(
+        id: idBase,
+        name: nome,
+        paces: paces,
+        warmupSeconds: fit.warmupSeconds,
+        repeat: reps,
+        work: _distanceStep(StepType.interval, metri, pace),
+        recovery: _timeStep(StepType.recovery, recupero, paces.easy),
+        cooldownSeconds: fit.cooldownSeconds,
+      ),
+    );
+  }
+
+  // ------------------------------------------------------- 80/20 (Seiler)
+  //
+  // Le due sedute classiche del modello polarizzato: ripetute da 4 minuti al
+  // passo da VO2max, e ripetute da 8 minuti un po' meno veloci (a meta' fra
+  // soglia e VO2max), entrambe sopra la soglia. Ogni terza settimana la
+  // seconda diventa 30 secondi veloci e 30 piano: stesso stimolo, gamba
+  // diversa. Niente soglia "di mezzo": e' la zona che il metodo evita.
+  _QualitySession _polarizedSession({
+    required String idBase,
+    required int slot,
+    required int weekIndex,
+    required TrainingPaces paces,
+    required double weekKm,
+    int? budgetSeconds,
+  }) {
+    if (slot == 0) {
+      final double ip = paces.interval.secondsPerKm;
+      final _Fitted fit = _fit(
+        wantedReps: repsForShare(
+          weekKm: weekKm,
+          share: intervalShareOfWeek,
+          fractionMeters: 240 / ip * 1000,
+          minReps: 4,
+          maxReps: 6,
+        ),
+        minReps: 3,
+        repSeconds: 240 + 180,
+        warmupSeconds: 900,
+        cooldownSeconds: 600,
+        budgetSeconds: budgetSeconds,
+      );
+      final int reps = fit.reps;
+      final String nome = 'Ripetute $reps x 4 minuti';
+      return _QualitySession(
+        kind: SessionKind.intervals,
+        title: nome,
+        detail: 'A ${formatPaceWithUnit(ip)}, recupero 3 minuti di corsa '
+            'piano. Forte davvero: è il 20% del metodo, e deve costare. Le '
+            'ultime due sono quelle che allenano.',
+        workout: _buildWorkout(
+          id: idBase,
+          name: nome,
+          paces: paces,
+          warmupSeconds: fit.warmupSeconds,
+          repeat: reps,
+          work: _timeStep(StepType.interval, 240, paces.interval),
+          recovery: _timeStep(StepType.recovery, 180, paces.easy),
+          cooldownSeconds: fit.cooldownSeconds,
+        ),
+      );
+    }
+
+    if (weekIndex % 3 == 2) {
+      final double rp = paces.repetition.secondsPerKm;
+      final _Fitted fit = _fit(
+        wantedReps: repsForShare(
+          weekKm: weekKm,
+          share: repetitionShareOfWeek,
+          fractionMeters: 30 / rp * 1000,
+          minReps: 10,
+          maxReps: 20,
+        ),
+        minReps: 8,
+        repSeconds: 60,
+        warmupSeconds: 900,
+        cooldownSeconds: 600,
+        budgetSeconds: budgetSeconds,
+      );
+      final int reps = fit.reps;
+      final String nome = 'Veloci $reps x 30 secondi';
+      return _QualitySession(
+        kind: SessionKind.repetitions,
+        title: nome,
+        detail: '30 secondi a ${formatPaceWithUnit(rp)}, 30 secondi piano, '
+            '$reps volte. Veloce ma sciolto: se perdi la forma della corsa, '
+            'fermati.',
+        workout: _buildWorkout(
+          id: idBase,
+          name: nome,
+          paces: paces,
+          warmupSeconds: fit.warmupSeconds,
+          repeat: reps,
+          work: _timeStep(StepType.interval, 30, paces.repetition),
+          recovery: _timeStep(StepType.recovery, 30, paces.easy),
+          cooldownSeconds: fit.cooldownSeconds,
+        ),
+      );
+    }
+
+    final double passo =
+        (paces.threshold.secondsPerKm + paces.interval.secondsPerKm) / 2;
+    final TrainingPace pace = TrainingPace(
+      key: 'X',
+      label: 'Sopra soglia',
+      description: 'Fra la soglia e il VO2max: forte, per otto minuti.',
+      secondsPerKm: passo,
+      fastestSecPerKm: passo - 4,
+      slowestSecPerKm: passo + 5,
+    );
+    final _Fitted fit = _fit(
+      wantedReps: repsForShare(
+        weekKm: weekKm,
+        share: thresholdShareOfWeek,
+        fractionMeters: 480 / passo * 1000,
+        minReps: 3,
+        maxReps: 5,
+      ),
+      minReps: 2,
+      repSeconds: 480 + 120,
+      warmupSeconds: 900,
+      cooldownSeconds: 600,
+      budgetSeconds: budgetSeconds,
+    );
+    final int reps = fit.reps;
+    final String nome = 'Ripetute $reps x 8 minuti';
+    return _QualitySession(
+      kind: SessionKind.intervals,
+      title: nome,
+      detail: 'A ${formatPaceWithUnit(passo)}, recupero 2 minuti di corsa '
+          'piano. Un po\' meno veloce delle ripetute da 4 minuti, ma più '
+          'lunghe: forte e regolare dalla prima all\'ultima.',
+      workout: _buildWorkout(
+        id: idBase,
+        name: nome,
+        paces: paces,
+        warmupSeconds: fit.warmupSeconds,
+        repeat: reps,
+        work: _timeStep(StepType.interval, 480, pace),
+        recovery: _timeStep(StepType.recovery, 120, paces.easy),
+        cooldownSeconds: fit.cooldownSeconds,
+      ),
+    );
   }
 
   /// Seduta al passo della gara scelta: e' quello che rende "specifica" la

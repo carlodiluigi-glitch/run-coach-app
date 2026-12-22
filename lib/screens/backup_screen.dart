@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import '../app/app.dart';
 import '../app/tokens.dart';
 import '../providers/activity_provider.dart';
+import '../providers/forza_provider.dart';
 import '../providers/plan_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/shoe_provider.dart';
 import '../providers/workout_provider.dart';
+import '../services/copia_android.dart';
 import '../services/native_bridge.dart';
 import '../services/storage_service.dart';
 import '../utils/formatters.dart';
@@ -46,6 +48,27 @@ class _BackupScreenState extends State<BackupScreen> {
   bool _lavorando = false;
   String? _esito;
   bool _esitoBuono = true;
+
+  /// La copia automatica di Android: quando e' stata fatta, quanto pesa
+  /// l'archivio. `null` finche' non si e' letto.
+  StatoCopiaAndroid? _auto;
+  int? _byteArchivio;
+
+  @override
+  void initState() {
+    super.initState();
+    _leggiAuto();
+  }
+
+  Future<void> _leggiAuto() async {
+    final StatoCopiaAndroid s = await CopiaAndroid.leggi();
+    final int? b = await _storage.archivioBytes();
+    if (!mounted) return;
+    setState(() {
+      _auto = s;
+      _byteArchivio = b;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +110,44 @@ class _BackupScreenState extends State<BackupScreen> {
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
+              ),
+            ),
+
+            const SectionTitle('Copia automatica'),
+            AppCard(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    _auto?.ferma == true
+                        ? Icons.cloud_off_outlined
+                        : Icons.cloud_done_outlined,
+                    size: 19,
+                    color: _auto?.ferma == true ? p.orange : p.green,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _auto == null
+                          ? 'Controllo...'
+                          : CopiaAndroid.racconta(
+                              _auto!,
+                              byteArchivio: _byteArchivio,
+                            ),
+                      style: AppText.body.copyWith(color: p.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 8),
+              child: Text(
+                'Android copia l\'archivio sul tuo Google Drive da solo, senza '
+                'le mappe. Su un telefono nuovo, con lo stesso account Google, '
+                'torna tutto quando installi Falcata. La copia a mano qui '
+                'sotto resta la più sicura: la metti dove vuoi tu.',
+                style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
 
@@ -283,6 +344,8 @@ class _BackupScreenState extends State<BackupScreen> {
     await context.read<WorkoutProvider>().load();
     if (!mounted) return;
     await context.read<PlanProvider>().load();
+    if (!mounted) return;
+    await context.read<ForzaProvider>().load();
     if (!mounted) return;
 
     final String quando = report.createdAt == null

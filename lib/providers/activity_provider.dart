@@ -9,6 +9,7 @@ import '../models/running_activity.dart';
 import '../services/pace_zone_engine.dart';
 import '../services/warmup_check.dart';
 import '../services/readiness_engine.dart';
+import '../services/recupero_cuore.dart';
 import '../services/heart_model.dart';
 import '../services/heart_rate.dart';
 import '../services/session_classifier.dart';
@@ -131,6 +132,7 @@ class ActivityProvider extends ChangeNotifier {
     _readinessCache = null;
     _zonesCache = null;
     _analysisCache.clear();
+    _recuperoCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -162,6 +164,53 @@ class ActivityProvider extends ChangeNotifier {
         : _classifier.analyse(a, zones, heart: heartModel);
     _analysisCache[a.id] = r;
     return r;
+  }
+
+  // ------------------------------------- il recupero del cuore (HRR60)
+  final Map<String, RecuperoSeduta?> _recuperoCache =
+      <String, RecuperoSeduta?>{};
+
+  /// Di quanto scendeva il cuore dopo ogni ripetuta di questa corsa, e il
+  /// giudizio della seduta. `null` senza fascia o senza ripetute.
+  RecuperoSeduta? recuperoDi(RunningActivity a) {
+    if (_recuperoCache.containsKey(a.id)) return _recuperoCache[a.id];
+    final RecuperoSeduta? r = RecuperoCuore.analizza(a);
+    _recuperoCache[a.id] = r;
+    return r;
+  }
+
+  /// Quanto il recupero di questa corsa si scosta dal solito (le sedute
+  /// simili dei 120 giorni PRIMA di questa), in battiti. `null` se non c'e'
+  /// abbastanza storia.
+  double? recuperoDalSolito(RunningActivity a) {
+    final RecuperoSeduta? oggi = recuperoDi(a);
+    if (oggi == null) return null;
+    final DateTime limite = a.startTime.subtract(const Duration(days: 120));
+    final List<RecuperoSeduta> prima = <RecuperoSeduta>[];
+    for (final RunningActivity b in _activities) {
+      if (!b.startTime.isBefore(a.startTime)) continue;
+      if (b.startTime.isBefore(limite)) continue;
+      if (b.heartRateSamples.isEmpty) continue;
+      final RecuperoSeduta? r = recuperoDi(b);
+      if (r != null) prima.add(r);
+    }
+    return RecuperoCuore.differenzaDalSolito(oggi, prima);
+  }
+
+  /// Il recupero dell'ultima seduta con ripetute misurate degli ultimi
+  /// quattro giorni (prima di [prima]), rispetto al solito.
+  double? _recuperoUltimaSeduta({DateTime? prima}) {
+    final DateTime limite = DateTime.now().subtract(const Duration(days: 4));
+    RunningActivity? ultima;
+    for (final RunningActivity a in _activities) {
+      if (a.heartRateSamples.isEmpty) continue;
+      if (a.startTime.isBefore(limite)) continue;
+      if (prima != null && !a.startTime.toLocal().isBefore(prima)) continue;
+      if (recuperoDi(a) == null) continue;
+      if (ultima == null || a.startTime.isAfter(ultima.startTime)) ultima = a;
+    }
+    if (ultima == null) return null;
+    return recuperoDalSolito(ultima);
   }
 
   // ------------------------------------------- il controllo nel riscaldamento
@@ -206,6 +255,7 @@ class ActivityProvider extends ChangeNotifier {
     _readinessCache = null;
     _zonesCache = null;
     _analysisCache.clear();
+    _recuperoCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -240,6 +290,7 @@ class ActivityProvider extends ChangeNotifier {
     _readinessCache = null;
     _zonesCache = null;
     _analysisCache.clear();
+    _recuperoCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -274,6 +325,7 @@ class ActivityProvider extends ChangeNotifier {
     _readinessCache = null;
     _zonesCache = null;
     _analysisCache.clear();
+    _recuperoCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -312,6 +364,7 @@ class ActivityProvider extends ChangeNotifier {
     _readinessCache = null;
     _zonesCache = null;
     _analysisCache.clear();
+    _recuperoCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -358,6 +411,7 @@ class ActivityProvider extends ChangeNotifier {
     _readinessCache = null;
     _zonesCache = null;
     _analysisCache.clear();
+    _recuperoCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -534,6 +588,7 @@ class ActivityProvider extends ChangeNotifier {
         heartDrift: _heartDrift(),
         heartDriftAfterQuality: _lastHeartRunWasQuality(),
         warmupTired: _warmupTired(),
+        recuperoCuore: _recuperoUltimaSeduta(),
       );
     }
 
@@ -557,6 +612,7 @@ class ActivityProvider extends ChangeNotifier {
       heartDrift: _heartDrift(prima: inizioGiorno),
       heartDriftAfterQuality: _lastHeartRunWasQuality(prima: inizioGiorno),
       warmupTired: _warmupTired(prima: inizioGiorno),
+      recuperoCuore: _recuperoUltimaSeduta(prima: inizioGiorno),
     );
   }
 

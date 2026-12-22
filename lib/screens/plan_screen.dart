@@ -110,7 +110,8 @@ class _PlanScreenState extends State<PlanScreen> {
             // grande: e' quello che si viene a cercare qui. Sotto, tutte le
             // settimane in una riga colorata per fase.
             Text(
-              'IL TUO PIANO · ${plan.config.goal.label.toUpperCase()}',
+              'IL TUO PIANO · ${plan.config.goal.label.toUpperCase()}'
+              '${plan.config.method == PlanMethod.classic ? '' : ' · METODO ${plan.config.method.label.toUpperCase()}'}',
               style: AppText.label.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 2),

@@ -181,6 +181,10 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
+        // Il quaderno degli errori: prima di tutto il resto, cosi' vede anche
+        // un errore che arrivasse mentre si preparano i canali.
+        RegistroErrori.installa(applicationContext)
+
         // ---------------------------------------------------- fascia cardio
         val cardio = FasciaCardio(applicationContext)
         fascia = cardio
@@ -250,6 +254,18 @@ class MainActivity : FlutterActivity() {
                     "inChiamata" -> result.success(inChiamata())
 
                     "batteria" -> result.success(livelloBatteria())
+
+                    // L'ultima chiusura per errore (RegistroErrori.kt).
+                    "ultimoErrore" -> result.success(RegistroErrori.leggi(applicationContext))
+                    "cancellaErrore" -> {
+                        RegistroErrori.cancella(applicationContext)
+                        result.success(true)
+                    }
+                    "condividiTesto" -> {
+                        val testo = call.argument<String>("testo") ?: ""
+                        val titolo = call.argument<String>("titolo") ?: "Condividi"
+                        result.success(shareText(testo, titolo))
+                    }
 
                     "setKeepScreenOn" -> {
                         val enabled = call.argument<Boolean>("enabled") ?: false
@@ -1105,14 +1121,14 @@ class MainActivity : FlutterActivity() {
     }
 
     /** Condivisione di solo testo: funziona ovunque e non chiede niente. */
-    private fun shareText(text: String): Boolean {
+    private fun shareText(text: String, titolo: String = "Condividi la corsa"): Boolean {
         if (text.isEmpty()) return false
         return try {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             }
-            startActivity(Intent.createChooser(intent, "Condividi la corsa"))
+            startActivity(Intent.createChooser(intent, titolo))
             true
         } catch (error: Exception) {
             false

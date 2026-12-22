@@ -17,6 +17,7 @@ import '../services/heart_rate.dart';
 import '../services/pace_zone_engine.dart';
 import '../services/run_profile.dart';
 import '../services/records_service.dart';
+import '../services/recupero_cuore.dart';
 import '../services/session_classifier.dart';
 import '../utils/formatters.dart';
 import '../services/warmup_check.dart';
@@ -114,6 +115,7 @@ class ActivityDetailScreen extends StatelessWidget {
 
     final SessionAnalysis? analysis = provider.analysisOf(activity);
     final WarmupReading? riscaldamento = provider.warmupFor(activity);
+    final RecuperoSeduta? recupero = provider.recuperoDi(activity);
 
     return Scaffold(
       appBar: AppBar(
@@ -372,6 +374,13 @@ class ActivityDetailScreen extends StatelessWidget {
               if (riscaldamento != null) ...<Widget>[
                 const SizedBox(height: 12),
                 _WarmupCard(reading: riscaldamento),
+              ],
+              if (recupero != null) ...<Widget>[
+                const SizedBox(height: 12),
+                _RecuperoCard(
+                  recupero: recupero,
+                  dalSolito: provider.recuperoDalSolito(activity),
+                ),
               ],
               if (tempoNelleZone != null && zoneCardio != null) ...<Widget>[
                 const SizedBox(height: 12),
@@ -1175,6 +1184,127 @@ class _WarmupCard extends StatelessWidget {
             'Misurato fra il terzo minuto e la fine del riscaldamento: quanto '
             'il battito è "ordinato" (alfa1) e quanto è alto a quel '
             'passo, confrontati con i tuoi riscaldamenti allo stesso passo.',
+            style: AppText.caption.copyWith(color: p.inkFaint),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Il recupero del cuore nelle ripetute (HRR60): di quanto scendeva dopo
+/// ognuna, e il giudizio della seduta. Si legge a fine corsa, mai durante
+/// (vedi recupero_cuore.dart).
+class _RecuperoCard extends StatelessWidget {
+  const _RecuperoCard({required this.recupero, this.dalSolito});
+
+  final RecuperoSeduta recupero;
+  final double? dalSolito;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final GiudizioSeduta? g = recupero.giudizio;
+    final Color colore;
+    switch (g) {
+      case GiudizioSeduta.bene:
+        colore = WorkoutColors.long;
+        break;
+      case GiudizioSeduta.alLimite:
+        colore = WorkoutColors.steady;
+        break;
+      case GiudizioSeduta.troppoDura:
+        colore = WorkoutColors.race;
+        break;
+      case null:
+        colore = WorkoutColors.easy;
+        break;
+    }
+    final String? confronto = RecuperoCuore.raccontaDifferenza(dalSolito);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: colore, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'RECUPERO DEL CUORE (${recupero.sigla})',
+                  style: AppText.label.copyWith(color: p.inkSoft),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            g?.label ?? 'Recupero nelle ripetute',
+            style: AppText.body.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (g != null) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              g.spiegazione,
+              style: AppText.caption.copyWith(color: p.inkSoft),
+            ),
+          ],
+          const SizedBox(height: 10),
+          for (final RecuperoRipetuta r in recupero.ripetute)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: <Widget>[
+                  SizedBox(
+                    width: 64,
+                    child: Text(
+                      'Rip. ${r.numero}',
+                      style: AppText.caption.copyWith(color: p.inkFaint),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${r.bpmFine} → ${r.bpmDopo}',
+                      style: AppText.body.copyWith(color: p.inkSoft),
+                    ),
+                  ),
+                  Text(
+                    '−${r.calo}',
+                    style: AppText.body.copyWith(
+                      color: p.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (recupero.motivi.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              '${recupero.motivi.join('. ')}.',
+              style: AppText.caption.copyWith(color: p.inkSoft),
+            ),
+          ],
+          if (confronto != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              confronto,
+              style: AppText.caption.copyWith(color: p.inkSoft),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            'Di quanti battiti scende il cuore nei ${recupero.finestraSecondi} '
+            'secondi dopo ogni ripetuta. Si confronta con te stesso: le prime '
+            'ripetute con le ultime, e questa seduta con le tue sedute '
+            'simili. Recuperando di corsa il cuore scende meno che da fermi.',
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ],

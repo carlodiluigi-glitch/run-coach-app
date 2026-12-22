@@ -42,6 +42,39 @@ class NativeBridge {
     }
   }
 
+  /// Il rapporto dell'ultima chiusura per errore (RegistroErrori.kt), o
+  /// `null` se non ce n'e' uno nuovo o il canale non risponde.
+  Future<String?> ultimoErrore() async {
+    try {
+      final String? t = await _channel.invokeMethod<String>('ultimoErrore');
+      return (t == null || t.trim().isEmpty) ? null : t;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /// Dimentica il rapporto: non verra' piu' proposto.
+  Future<void> cancellaErrore() async {
+    try {
+      await _channel.invokeMethod<bool>('cancellaErrore');
+    } catch (error) {
+      debugPrint('NativeBridge: cancellaErrore non disponibile ($error)');
+    }
+  }
+
+  /// Apre il pannello di condivisione di Android con un testo.
+  Future<bool> condividiTesto(String testo, {String titolo = 'Condividi'}) async {
+    try {
+      final bool? ok = await _channel.invokeMethod<bool>(
+        'condividiTesto',
+        <String, dynamic>{'testo': testo, 'titolo': titolo},
+      );
+      return ok ?? false;
+    } catch (error) {
+      return false;
+    }
+  }
+
   /// Impedisce allo schermo di spegnersi mentre si registra.
   Future<void> setKeepScreenOn(bool enabled) async {
     try {

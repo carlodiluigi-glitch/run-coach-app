@@ -79,6 +79,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
       dayCount: availability.dayCount,
       isDownWeek: _service.isDownWeek(widget.weekNumber - 1, week.phase),
       goal: config.goal,
+      method: config.method,
     );
     final WeekSchedule schedule = _service.scheduleFor(
       availability,

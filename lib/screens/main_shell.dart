@@ -6,6 +6,7 @@ import '../app/tokens.dart';
 import '../models/training_plan.dart';
 import '../providers/plan_provider.dart';
 import '../widgets/corridore.dart';
+import '../widgets/rapporto_errore.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart';
 import 'home_screen.dart';
@@ -57,6 +58,16 @@ class MainShellState extends State<MainShell> {
   static int _valida(int t) => t < 0 ? 0 : (t > 3 ? 3 : t);
 
   int get tab => _tab;
+
+  @override
+  void initState() {
+    super.initState();
+    // Dopo il primo disegno: se l'ultima volta l'app si e' chiusa per un
+    // errore, si chiede se mandare il rapporto (vedi rapporto_errore.dart).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) proponiRapportoErrore(context);
+    });
+  }
 
   void goTo(int tab) {
     if (tab == _tab) return;
