@@ -1474,7 +1474,7 @@ class _FoglioMetodoState extends State<_FoglioMetodo> {
     final AppPalette p = AppPalette.of(context);
     final String? avviso = metodoAvviso(
       _scelto,
-      dayCount: widget.config.availability.dayCount,
+      dayCount: widget.config.effectiveAvailability.dayCount,
       startKm: widget.config.startWeeklyKm,
     );
     final bool cambia = _scelto != widget.config.method;

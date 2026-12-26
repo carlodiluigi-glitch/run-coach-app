@@ -273,13 +273,13 @@ class ConfrontoService {
     final double? passoOggi = oggi.passoPerConfronto;
     if (passoOggi == null) return null;
     final double? passoSolito = _mediana(<double>[
-      for (final SedutaConfrontabile s in prima)
-        if (s.passoPerConfronto != null) s.passoPerConfronto!,
+      for (final SedutaConfrontabile x in prima)
+        if (x.passoPerConfronto != null) x.passoPerConfronto!,
     ]);
     if (passoSolito == null) return null;
     final double? battitoSolito = _mediana(<double>[
-      for (final SedutaConfrontabile s in prima)
-        if (s.battito != null) s.battito!,
+      for (final SedutaConfrontabile x in prima)
+        if (x.battito != null) x.battito!,
     ]);
 
     final double dp = passoOggi - passoSolito; // negativo = piu' veloce
