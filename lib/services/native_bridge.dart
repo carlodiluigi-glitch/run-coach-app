@@ -62,6 +62,16 @@ class NativeBridge {
     }
   }
 
+  /// Apre la pagina di Falcata sul Play Store (per una recensione).
+  Future<bool> apriStore() async {
+    try {
+      final bool? ok = await _channel.invokeMethod<bool>('apriStore');
+      return ok ?? false;
+    } catch (error) {
+      return false;
+    }
+  }
+
   /// Apre il pannello di condivisione di Android con un testo.
   Future<bool> condividiTesto(String testo, {String titolo = 'Condividi'}) async {
     try {

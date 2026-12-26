@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import '../models/athlete_profile.dart';
 import '../models/daily_checkin.dart';
 import '../models/run_snapshot.dart';
+import '../models/lap.dart';
 import '../models/running_activity.dart';
 import '../services/pace_zone_engine.dart';
 import '../services/warmup_check.dart';
+import '../services/confronto_sedute.dart';
 import '../services/readiness_engine.dart';
 import '../services/recupero_cuore.dart';
 import '../services/heart_model.dart';
@@ -133,6 +135,7 @@ class ActivityProvider extends ChangeNotifier {
     _zonesCache = null;
     _analysisCache.clear();
     _recuperoCache.clear();
+    _sedutaCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -164,6 +167,50 @@ class ActivityProvider extends ChangeNotifier {
         : _classifier.analyse(a, zones, heart: heartModel);
     _analysisCache[a.id] = r;
     return r;
+  }
+
+  // ------------------------------------ il confronto con le sedute uguali
+  final Map<String, SedutaConfrontabile?> _sedutaCache =
+      <String, SedutaConfrontabile?>{};
+
+  SedutaConfrontabile? _sedutaDi(RunningActivity a) {
+    if (_sedutaCache.containsKey(a.id)) return _sedutaCache[a.id];
+    final SedutaConfrontabile? s = ConfrontoService.descrivi(
+      a,
+      analisi: analysisOf(a),
+      recupero: a.heartRateSamples.isEmpty ? null : recuperoDi(a),
+    );
+    _sedutaCache[a.id] = s;
+    return s;
+  }
+
+  /// Questa corsa rispetto alle sedute uguali dell'ultimo anno (vedi
+  /// confronto_sedute.dart). `null` se non e' una seduta confrontabile o se
+  /// non ce n'e' nessuna uguale prima.
+  ConfrontoSedute? confrontoDi(RunningActivity a) {
+    final SedutaConfrontabile? oggi = _sedutaDi(a);
+    if (oggi == null) return null;
+    final DateTime limite = a.startTime.subtract(const Duration(days: 365));
+    final List<SedutaConfrontabile> candidate = <SedutaConfrontabile>[];
+    for (final RunningActivity b in _activities) {
+      if (b.id == a.id) continue;
+      if (!b.startTime.isBefore(a.startTime)) continue;
+      if (b.startTime.isBefore(limite)) continue;
+      // Un primo filtro che non costa niente, prima dei conti sul tracciato.
+      final int rip = b.laps.where((Lap l) => l.stepKind == 'interval').length;
+      if (oggi.famiglia == FamigliaSeduta.ripetute) {
+        if (rip < 2) continue;
+      } else {
+        if (rip >= 2) continue;
+        if ((b.distanceMeters - oggi.metri).abs() >
+            oggi.metri * ConfrontoService.tolleranzaLento) {
+          continue;
+        }
+      }
+      final SedutaConfrontabile? s = _sedutaDi(b);
+      if (s != null) candidate.add(s);
+    }
+    return ConfrontoService.confronta(oggi, candidate);
   }
 
   // ------------------------------------- il recupero del cuore (HRR60)
@@ -256,6 +303,7 @@ class ActivityProvider extends ChangeNotifier {
     _zonesCache = null;
     _analysisCache.clear();
     _recuperoCache.clear();
+    _sedutaCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -291,6 +339,7 @@ class ActivityProvider extends ChangeNotifier {
     _zonesCache = null;
     _analysisCache.clear();
     _recuperoCache.clear();
+    _sedutaCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -326,6 +375,7 @@ class ActivityProvider extends ChangeNotifier {
     _zonesCache = null;
     _analysisCache.clear();
     _recuperoCache.clear();
+    _sedutaCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -365,6 +415,7 @@ class ActivityProvider extends ChangeNotifier {
     _zonesCache = null;
     _analysisCache.clear();
     _recuperoCache.clear();
+    _sedutaCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;
@@ -412,6 +463,7 @@ class ActivityProvider extends ChangeNotifier {
     _zonesCache = null;
     _analysisCache.clear();
     _recuperoCache.clear();
+    _sedutaCache.clear();
     _heartBasicCache = null;
     _heartBasicReady = false;
     _heartModelCache = null;

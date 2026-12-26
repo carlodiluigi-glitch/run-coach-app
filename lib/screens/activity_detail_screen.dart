@@ -16,6 +16,7 @@ import '../services/elevation_service.dart';
 import '../services/heart_rate.dart';
 import '../services/pace_zone_engine.dart';
 import '../services/run_profile.dart';
+import '../services/confronto_sedute.dart';
 import '../services/records_service.dart';
 import '../services/recupero_cuore.dart';
 import '../services/session_classifier.dart';
@@ -116,6 +117,7 @@ class ActivityDetailScreen extends StatelessWidget {
     final SessionAnalysis? analysis = provider.analysisOf(activity);
     final WarmupReading? riscaldamento = provider.warmupFor(activity);
     final RecuperoSeduta? recupero = provider.recuperoDi(activity);
+    final ConfrontoSedute? confronto = provider.confrontoDi(activity);
 
     return Scaffold(
       appBar: AppBar(
@@ -413,6 +415,12 @@ class ActivityDetailScreen extends StatelessWidget {
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                 ),
+            ],
+
+            // ------------------------------- rispetto alle sedute uguali
+            if (confronto != null) ...<Widget>[
+              const SectionTitle('Rispetto alle sedute uguali'),
+              _ConfrontoCard(confronto: confronto),
             ],
 
             // ----------------------------------------- percorso e dislivello
@@ -1305,6 +1313,134 @@ class _RecuperoCard extends StatelessWidget {
             'secondi dopo ogni ripetuta. Si confronta con te stesso: le prime '
             'ripetute con le ultime, e questa seduta con le tue sedute '
             'simili. Recuperando di corsa il cuore scende meno che da fermi.',
+            style: AppText.caption.copyWith(color: p.inkFaint),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Questa seduta e le ultime uguali, in colonna, con una frase sopra (vedi
+/// confronto_sedute.dart). Tutto qui: niente pagine in piu'.
+class _ConfrontoCard extends StatelessWidget {
+  const _ConfrontoCard({required this.confronto});
+
+  final ConfrontoSedute confronto;
+
+  static String _giorno(DateTime d) {
+    final DateTime l = d.toLocal();
+    return '${l.day}/${l.month}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final SedutaConfrontabile oggi = confronto.oggi;
+    final bool rip = oggi.famiglia == FamigliaSeduta.ripetute;
+    final List<SedutaConfrontabile> righe = <SedutaConfrontabile>[
+      oggi,
+      ...confronto.precedenti,
+    ];
+    final TextStyle testa = AppText.caption.copyWith(color: p.inkFaint);
+
+    Widget cella(String t, {bool forte = false, bool destra = true}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            t,
+            textAlign: destra ? TextAlign.right : TextAlign.left,
+            style: AppText.body.copyWith(
+              color: forte ? p.ink : p.inkSoft,
+              fontWeight: forte ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
+        );
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            oggi.etichetta.toUpperCase(),
+            style: AppText.label.copyWith(color: p.inkSoft),
+          ),
+          if (confronto.verdetto != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              confronto.verdetto!,
+              style: AppText.body.copyWith(
+                color: p.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Table(
+            columnWidths: const <int, TableColumnWidth>{
+              0: FlexColumnWidth(1.2),
+              1: FlexColumnWidth(),
+              2: FlexColumnWidth(),
+              3: FlexColumnWidth(),
+              4: FlexColumnWidth(),
+            },
+            children: <TableRow>[
+              TableRow(
+                children: <Widget>[
+                  Text('', style: testa),
+                  Text(rip ? 'Rip.' : 'Passo',
+                      textAlign: TextAlign.right, style: testa),
+                  Text(rip ? 'Passo' : 'In piano',
+                      textAlign: TextAlign.right, style: testa),
+                  Text(rip ? 'In piano' : 'Battito',
+                      textAlign: TextAlign.right, style: testa),
+                  Text(rip ? 'Battito' : 'Salita',
+                      textAlign: TextAlign.right, style: testa),
+                ],
+              ),
+              for (final SedutaConfrontabile s in righe)
+                TableRow(
+                  children: <Widget>[
+                    cella(
+                      identical(s, oggi) ? 'Oggi' : _giorno(s.data),
+                      forte: identical(s, oggi),
+                      destra: false,
+                    ),
+                    if (rip) ...<Widget>[
+                      cella('${s.ripetute ?? '–'}', forte: identical(s, oggi)),
+                      cella(formatPace(s.passo), forte: identical(s, oggi)),
+                      cella(formatPace(s.passoInPiano),
+                          forte: identical(s, oggi)),
+                      cella(s.battito == null ? '–' : '${s.battito!.round()}',
+                          forte: identical(s, oggi)),
+                    ] else ...<Widget>[
+                      cella(formatPace(s.passo), forte: identical(s, oggi)),
+                      cella(formatPace(s.passoInPiano),
+                          forte: identical(s, oggi)),
+                      cella(s.battito == null ? '–' : '${s.battito!.round()}',
+                          forte: identical(s, oggi)),
+                      cella(
+                          s.dislivello == null
+                              ? '–'
+                              : '+${s.dislivello!.round()} m',
+                          forte: identical(s, oggi)),
+                    ],
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            rip
+                ? 'Passo e battito delle sole ripetute (il battito è quello a '
+                    'fine ripetuta). "In piano" è il passo che avresti tenuto '
+                    'su strada piatta, stimato da salite e discese: si '
+                    'confronta quello, così un giro collinare non sembra una '
+                    'giornata storta.'
+                : 'Lenti di lunghezza simile (più o meno il 20%). "In piano" '
+                    'è il passo che avresti tenuto su strada piatta, stimato '
+                    'da salite e discese: si confronta quello, così il giro '
+                    'collinare e il lungomare si possono mettere vicini.',
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ],

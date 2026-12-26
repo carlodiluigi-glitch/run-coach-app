@@ -19,6 +19,7 @@ import '../services/stats_service.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/forza_oggi.dart';
+import '../widgets/guida_veloce.dart';
 import '../widgets/metric_display.dart';
 import '../widgets/pausa_piano.dart';
 import '../widgets/workout_blocks.dart';
@@ -157,6 +158,9 @@ class HomeScreen extends StatelessWidget {
               stats: stats,
               obiettivoKm: plans.weekFor(DateTime.now())?.targetKm,
             ),
+
+            // ---------------- "ti piace Falcata?", dopo cinque corse, una volta
+            PassaparolaCard(corse: activities.activities.length),
           ],
         ),
       ),

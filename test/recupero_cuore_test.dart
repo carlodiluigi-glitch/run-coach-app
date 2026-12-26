@@ -18,6 +18,7 @@ class _Seduta {
     int recupero = 90,
     bool ultimaConDefaticamento = true,
     List<double>? passi,
+    List<double>? metriRecupero,
   }) {
     int t = 0;
     int numero = 1;
@@ -49,7 +50,7 @@ class _Seduta {
       final bool ultima = i == picchi.length - 1;
       final int dopo = ultima && ultimaConDefaticamento ? 600 : recupero;
       giro(dopo, ultima && ultimaConDefaticamento ? 'cooldown' : 'recovery',
-          metri: 200);
+          metri: metriRecupero == null ? 200 : metriRecupero[i]);
       for (int s = fine + 2; s <= t; s += 2) {
         final double f = ((s - fine) / 60).clamp(0.0, 1.0);
         campioni.add(HeartRateSample(
@@ -184,6 +185,36 @@ void main() {
       ).analizza()!;
       expect(r.giudizio, GiudizioSeduta.troppoDura);
       expect(r.motivi.join(' '), contains('passo'));
+    });
+  });
+
+  group('ripetute in crescendo e recuperi più lenti (la seduta di Carlo)', () {
+    // Ripetute sempre più veloci, battito a fine ripetuta da 149 a 156,
+    // recuperi sempre più lenti, cuore che scende di 15 ogni volta.
+    final RecuperoSeduta r = _Seduta(
+      picchi: <int>[149, 153, 155, 156, 156, 156],
+      cali: <int>[15, 13, 17, 15, 15, 14],
+      passi: <double>[240, 240, 236, 234, 230, 230],
+      metriRecupero: <double>[220, 220, 210, 200, 190, 180],
+      ultimaConDefaticamento: false,
+    ).analizza()!;
+
+    test('il giudizio resta "fatta bene"', () {
+      expect(r.giudizio, GiudizioSeduta.bene);
+    });
+
+    test('dice che era in crescendo', () {
+      expect(r.motivi.join(' '), contains('in crescendo'));
+    });
+
+    test('dice che i recuperi sono rallentati, e perché conta', () {
+      final String m = r.motivi.join(' ');
+      expect(m, contains('Nei recuperi sei andato sempre più piano'));
+      expect(m, contains('come all\'inizio'));
+    });
+
+    test('il battito che sale con il passo non è "deriva"', () {
+      expect(r.motivi.join(' '), isNot(contains('è salito')));
     });
   });
 

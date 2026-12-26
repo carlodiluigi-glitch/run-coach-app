@@ -21,6 +21,7 @@ import '../widgets/metric_display.dart';
 import '../widgets/pausa_piano.dart';
 import '../widgets/plan_week_view.dart';
 import '../widgets/workout_blocks.dart';
+import 'plan_setup_screen.dart' show metodoAvviso;
 
 /// Il piano di allenamento: settimana per settimana, seduta per seduta.
 class PlanScreen extends StatefulWidget {
@@ -225,6 +226,14 @@ class _PlanScreenState extends State<PlanScreen> {
               ),
             ),
             const SizedBox(height: 10),
+            _Scorciatoia(
+              icon: Icons.tune_rounded,
+              color: p.accent,
+              title: 'Metodo: ${plan.config.method.label}',
+              subtitle: 'Classico, Norvegese o 80/20: cambialo qui',
+              onTap: () => _cambiaMetodo(context, plans, plan.config),
+            ),
+            const SizedBox(height: 10),
             if (!plans.inPausa)
               _Scorciatoia(
                 icon: Icons.healing_rounded,
@@ -412,6 +421,32 @@ class _PlanScreenState extends State<PlanScreen> {
     );
     if (ok != true) return;
     await plans.clear();
+  }
+
+  Future<void> _cambiaMetodo(
+    BuildContext context,
+    PlanProvider plans,
+    PlanConfig config,
+  ) async {
+    final PlanMethod? scelto = await showModalBottomSheet<PlanMethod>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext ctx) => _FoglioMetodo(config: config),
+    );
+    if (scelto == null || scelto == config.method) return;
+    final bool ok = await plans.cambiaMetodo(scelto);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Piano rifatto con il metodo ${scelto.label}.'
+              : 'Non sono riuscito a cambiare il metodo.',
+        ),
+      ),
+    );
+    if (ok) setState(() => _shownWeek = null);
   }
 
   Future<void> _addRace(BuildContext context, PlanProvider plans) async {
@@ -1420,6 +1455,97 @@ class _RigaForza extends StatelessWidget {
 }
 
 /// Un riquadro colorato: Allenamenti, Una gara.
+/// La scelta del metodo per il piano in corso. Restituisce il metodo scelto
+/// quando si conferma, `null` se si chiude.
+class _FoglioMetodo extends StatefulWidget {
+  const _FoglioMetodo({required this.config});
+
+  final PlanConfig config;
+
+  @override
+  State<_FoglioMetodo> createState() => _FoglioMetodoState();
+}
+
+class _FoglioMetodoState extends State<_FoglioMetodo> {
+  late PlanMethod _scelto = widget.config.method;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final String? avviso = metodoAvviso(
+      _scelto,
+      dayCount: widget.config.availability.dayCount,
+      startKm: widget.config.startWeeklyKm,
+    );
+    final bool cambia = _scelto != widget.config.method;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              'Metodo di allenamento',
+              style: AppText.title.copyWith(color: p.ink),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Cambia solo le sedute di qualità. Giorni, gare, lunghi, '
+              'scarichi e forza restano come sono.',
+              style: AppText.caption.copyWith(color: p.inkSoft),
+            ),
+            const SizedBox(height: 12),
+            InsetList(
+              children: <Widget>[
+                for (final PlanMethod m in PlanMethod.values)
+                  AppListRow(
+                    title: m.label,
+                    subtitle: m.hint,
+                    showChevron: false,
+                    trailing: Icon(
+                      _scelto == m
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      size: 22,
+                      color: _scelto == m ? p.accent : p.separator,
+                    ),
+                    onTap: () => setState(() => _scelto = m),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              _scelto.description,
+              style: AppText.caption.copyWith(color: p.inkFaint),
+            ),
+            if (avviso != null) ...<Widget>[
+              const SizedBox(height: 6),
+              Text(avviso, style: AppText.caption.copyWith(color: p.orange)),
+            ],
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton(
+                onPressed:
+                    cambia ? () => Navigator.of(context).pop(_scelto) : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.accent,
+                  foregroundColor: p.onAccent,
+                ),
+                child: Text(
+                  cambia ? 'Usa il metodo ${_scelto.label}' : 'È già il tuo metodo',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Scorciatoia extends StatelessWidget {
   const _Scorciatoia({
     required this.icon,

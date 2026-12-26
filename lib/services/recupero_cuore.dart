@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../models/health_data.dart';
 import '../models/lap.dart';
 import '../models/running_activity.dart';
+import '../utils/formatters.dart';
 
 /// Il recupero del cuore nelle ripetute (HRR60): di quanti battiti scende il
 /// cuore nei 60 secondi dopo la fine di ogni ripetuta.
@@ -44,6 +45,7 @@ class RecuperoRipetuta {
     required this.bpmFine,
     required this.bpmDopo,
     this.passoSecKm,
+    this.passoRecuperoSecKm,
   });
 
   /// La ripetuta, da 1.
@@ -57,6 +59,12 @@ class RecuperoRipetuta {
 
   /// Il passo della ripetuta, se si sa.
   final double? passoSecKm;
+
+  /// Il passo del recupero che la segue, se si sa (non per il
+  /// defaticamento: e' un'altra cosa). Serve a capire se il cuore scendeva
+  /// uguale perche' si recuperava uguale, o perche' si andava sempre piu'
+  /// piano.
+  final double? passoRecuperoSecKm;
 
   /// Di quanti battiti e' sceso.
   int get calo => bpmFine - bpmDopo;
@@ -79,8 +87,8 @@ extension GiudizioSedutaInfo on GiudizioSeduta {
   String get spiegazione {
     switch (this) {
       case GiudizioSeduta.bene:
-        return 'Ritmo e recupero sono rimasti costanti fino all\'ultima: '
-            'l\'intensità era quella giusta.';
+        return 'Il cuore ha recuperato allo stesso modo fino all\'ultima: '
+            'l\'intensità era sostenibile.';
       case GiudizioSeduta.alLimite:
         return 'L\'hai portata a casa, ma nelle ultime il corpo faticava a '
             'tenere: la prossima volta un filo più piano, o un recupero più '
@@ -152,6 +160,16 @@ class RecuperoCuore {
   static const double calaPassoLimite = 0.03;
   static const double calaPassoTroppo = 0.04;
 
+  /// Ripetute piu' veloci alla fine di almeno il 2%: seduta "in crescendo".
+  /// Allora il battito a fine ripetuta sale per forza, e la deriva si
+  /// giudica con 4 battiti di margine in piu'.
+  static const double crescendo = 0.02;
+  static const double margineDerivaCrescendo = 4;
+
+  /// Recuperi piu' lenti alla fine di almeno l'8%: si dice, perche' spiega
+  /// un recupero del cuore che resta uguale.
+  static const double recuperoPiuLento = 0.08;
+
   /// Differenza dal solito, in battiti, che e' un segnale e non rumore.
   static const double differenzaSegnale = 6;
 
@@ -175,6 +193,7 @@ class RecuperoCuore {
     final List<Lap> fini = <Lap>[];
     final List<int> recuperi = <int>[];
     final List<int> fineRecupero = <int>[];
+    final List<double?> passiRecupero = <double?>[];
     for (int i = 0; i + 1 < giri.length; i++) {
       if (giri[i].stepKind != 'interval') continue;
       // Dopo l'ultima ripetuta spesso non c'e' un recupero ma il
@@ -184,6 +203,9 @@ class RecuperoCuore {
       fini.add(giri[i]);
       recuperi.add(giri[i + 1].durationSeconds);
       fineRecupero.add(giri[i + 1].totalTimeSeconds);
+      passiRecupero.add(
+        dopo == 'recovery' ? giri[i + 1].paceSecondsPerKm : null,
+      );
     }
     if (fini.length < 2) return null;
 
@@ -220,6 +242,7 @@ class RecuperoCuore {
         bpmFine: picco,
         bpmDopo: dopo,
         passoSecKm: fini[i].paceSecondsPerKm,
+        passoRecuperoSecKm: passiRecupero[i],
       ));
     }
     if (misure.length < 2) return null;
@@ -267,15 +290,40 @@ class RecuperoCuore {
       if (a > 0) calaPasso = (b - a) / a;
     }
 
+    // Il passo dei recuperi, primo terzo contro ultimo terzo.
+    double? passoRecA;
+    double? passoRecB;
+    final List<RecuperoRipetuta> rPrime = prime
+        .where((RecuperoRipetuta r) => r.passoRecuperoSecKm != null)
+        .toList();
+    final List<RecuperoRipetuta> rUltime = ultime
+        .where((RecuperoRipetuta r) => r.passoRecuperoSecKm != null)
+        .toList();
+    if (rPrime.isNotEmpty && rUltime.isNotEmpty) {
+      passoRecA = media(rPrime, (RecuperoRipetuta r) => r.passoRecuperoSecKm!);
+      passoRecB =
+          media(rUltime, (RecuperoRipetuta r) => r.passoRecuperoSecKm!);
+    }
+
+    final double? cp = calaPasso;
+    final bool inCrescendo = cp != null && cp <= -crescendo;
+    final double limiteDeriva = inCrescendo
+        ? derivaPiccoLimite + margineDerivaCrescendo
+        : derivaPiccoLimite;
+
+    if (cp != null && cp <= -crescendo) {
+      motivi.add('Le ultime ripetute erano più veloci delle prime del '
+          '${(-cp * 100).round()}%: una seduta in crescendo');
+    }
+
     if (caloRec >= caloRecuperoLimite) {
       motivi.add('Nelle ultime ripetute il cuore è sceso di '
           '${recUltime.round()} battiti, nelle prime di ${recPrime.round()}');
     }
-    if (deriva >= derivaPiccoLimite) {
+    if (deriva >= limiteDeriva) {
       motivi.add('A fine ripetuta il battito è salito di ${deriva.round()} '
           'dalle prime alle ultime');
     }
-    final double? cp = calaPasso;
     if (cp != null && cp >= calaPassoLimite) {
       motivi.add('Il passo è calato del ${(cp * 100).round()}% dalle prime '
           'alle ultime');
@@ -285,13 +333,29 @@ class RecuperoCuore {
         (cp != null && cp >= calaPassoTroppo && caloRec >= caloRecuperoLimite)) {
       return GiudizioSeduta.troppoDura;
     }
+    // I recuperi rallentati non cambiano il giudizio: rallentare nel
+    // recupero e' quello che si deve fare. Ma va detto, perche' spiega un
+    // cuore che scende "uguale" mentre le ripetute si fanno piu' dure.
+    final double? ra = passoRecA;
+    final double? rb = passoRecB;
+    final bool recuperiPiuLenti =
+        ra != null && rb != null && ra > 0 && (rb - ra) / ra >= recuperoPiuLento;
+    void diciRecuperi() {
+      if (!recuperiPiuLenti) return;
+      motivi.add('Nei recuperi sei andato sempre più piano (da '
+          '${formatPaceWithUnit(ra)} a ${formatPaceWithUnit(rb)}): è anche '
+          'per questo che il cuore scendeva come all\'inizio');
+    }
+
     if (caloRec >= caloRecuperoLimite ||
-        deriva >= derivaPiccoLimite ||
+        deriva >= limiteDeriva ||
         (cp != null && cp >= calaPassoLimite)) {
+      diciRecuperi();
       return GiudizioSeduta.alLimite;
     }
     motivi.add('Il cuore è sceso più o meno degli stessi battiti dalla prima '
         'all\'ultima');
+    diciRecuperi();
     return GiudizioSeduta.bene;
   }
 

@@ -100,6 +100,17 @@ class PlanProvider extends ChangeNotifier {
     return create(current.copyWith(vdot: vdot));
   }
 
+  /// Cambia il metodo di allenamento del piano in corso (Classico, Norvegese,
+  /// 80/20). Il piano si rifa' con la stessa configurazione - stessi giorni,
+  /// stesse gare, stessa durata - e cambiano solo le sedute di qualita'. Come
+  /// per i passi, e' la via per cambiarlo senza ricominciare da zero.
+  Future<bool> cambiaMetodo(PlanMethod metodo) async {
+    final PlanConfig? current = _config;
+    if (current == null) return false;
+    if (current.method == metodo) return true;
+    return create(current.copyWith(method: metodo));
+  }
+
   /// Cambia i giorni e i tempi di UNA settimana sola.
   ///
   /// PERCHE' NON CAMBIA LA SETTIMANA NORMALE

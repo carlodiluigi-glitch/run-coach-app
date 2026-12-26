@@ -255,6 +255,11 @@ class MainActivity : FlutterActivity() {
 
                     "batteria" -> result.success(livelloBatteria())
 
+                    // La pagina di Falcata sul Play Store, per lasciare una
+                    // recensione: prima l'app del Play Store, se manca il
+                    // browser.
+                    "apriStore" -> result.success(apriStore())
+
                     // L'ultima chiusura per errore (RegistroErrori.kt).
                     "ultimoErrore" -> result.success(RegistroErrori.leggi(applicationContext))
                     "cancellaErrore" -> {
@@ -1121,6 +1126,29 @@ class MainActivity : FlutterActivity() {
     }
 
     /** Condivisione di solo testo: funziona ovunque e non chiede niente. */
+    private fun apriStore(): Boolean {
+        val id = packageName
+        return try {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            true
+        } catch (e: Exception) {
+            try {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=$id")
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                true
+            } catch (e2: Exception) {
+                false
+            }
+        }
+    }
+
     private fun shareText(text: String, titolo: String = "Condividi la corsa"): Boolean {
         if (text.isEmpty()) return false
         return try {

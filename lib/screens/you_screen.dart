@@ -12,6 +12,7 @@ import '../providers/shoe_provider.dart';
 import '../services/run_index_engine.dart';
 import '../services/stats_service.dart';
 import '../widgets/corridore.dart';
+import '../widgets/guida_veloce.dart';
 import '../widgets/workout_blocks.dart';
 
 /// LA SCHEDA "TU"
@@ -191,6 +192,29 @@ class YouScreen extends StatelessWidget {
                   title: 'Falcata completa',
                   subtitle: 'Cosa è gratis e cosa no',
                   onTap: () => apri(AppRoutes.unlock),
+                ),
+                // Suggerimenti dei tester (dicembre 2026): la guida, il
+                // pulsante per la recensione e quello per consigliarla.
+                _Riquadro(
+                  icon: Icons.help_outline_rounded,
+                  color: WorkoutColors.easy,
+                  title: 'Guida veloce',
+                  subtitle: 'Dove sono le cose, in un minuto',
+                  onTap: () => mostraGuidaVeloce(context),
+                ),
+                _Riquadro(
+                  icon: Icons.star_rounded,
+                  color: WorkoutColors.steady,
+                  title: 'Valuta Falcata',
+                  subtitle: 'Una recensione sincera sul Play Store',
+                  onTap: () => valutaFalcata(),
+                ),
+                _Riquadro(
+                  icon: Icons.share_rounded,
+                  color: WorkoutColors.long,
+                  title: 'Consiglia Falcata',
+                  subtitle: 'Mandala a chi corre con te',
+                  onTap: () => consigliaFalcata(),
                 ),
               ],
             ),

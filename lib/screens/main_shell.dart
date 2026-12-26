@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../app/routes.dart';
@@ -6,6 +7,7 @@ import '../app/tokens.dart';
 import '../models/training_plan.dart';
 import '../providers/plan_provider.dart';
 import '../widgets/corridore.dart';
+import '../widgets/guida_veloce.dart';
 import '../widgets/rapporto_errore.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart';
@@ -64,9 +66,42 @@ class MainShellState extends State<MainShell> {
     super.initState();
     // Dopo il primo disegno: se l'ultima volta l'app si e' chiusa per un
     // errore, si chiede se mandare il rapporto (vedi rapporto_errore.dart).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) proponiRapportoErrore(context);
+    //
+    // Poi, una volta sola, la guida veloce (suggerimento dei tester).
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await proponiRapportoErrore(context);
+      if (!mounted) return;
+      await guidaSeMaiVista(context);
     });
+  }
+
+  /// Quando si e' premuto Indietro l'ultima volta, sulla scheda Oggi.
+  DateTime? _ultimoIndietro;
+
+  /// Il tasto Indietro di Android: dalle altre schede riporta a Oggi; da
+  /// Oggi chiede conferma (suggerimento dei tester): il primo tocco avvisa,
+  /// il secondo entro due secondi chiude.
+  void _indietro() {
+    if (_tab != MainShell.oggi) {
+      goTo(MainShell.oggi);
+      return;
+    }
+    final DateTime ora = DateTime.now();
+    final DateTime? prima = _ultimoIndietro;
+    if (prima != null && ora.difference(prima) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _ultimoIndietro = ora;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Premi di nuovo Indietro per uscire'),
+          duration: Duration(seconds: 2),
+        ),
+      );
   }
 
   void goTo(int tab) {
@@ -76,12 +111,11 @@ class MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Il tasto indietro di Android, da una scheda che non e' Oggi, riporta a
-    // Oggi invece di chiudere l'app: e' quello che ci si aspetta.
+    // Il tasto indietro di Android: vedi [_indietro].
     return PopScope(
-      canPop: _tab == MainShell.oggi,
+      canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (!didPop) goTo(MainShell.oggi);
+        if (!didPop) _indietro();
       },
       child: Scaffold(
         body: IndexedStack(
