@@ -6,6 +6,7 @@ import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../models/running_activity.dart';
 import '../models/running_shoe.dart';
+import '../models/user_settings.dart';
 import '../models/workout.dart';
 import '../models/workout_step.dart';
 import '../providers/activity_provider.dart';
