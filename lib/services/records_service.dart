@@ -213,7 +213,7 @@ class RecordsService {
         longest = activity;
       }
 
-      if (activity.type.isManual) continue;
+      if (activity.distanzaDalNastro) continue;
       if (activity.route.length < 2) continue;
       withGps++;
 

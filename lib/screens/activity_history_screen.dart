@@ -13,6 +13,7 @@ import '../utils/formatters.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/workout_blocks.dart';
 import 'stats_screen.dart';
+import '../l10n/lingua.dart';
 
 /// Storico di tutte le attivita' salvate.
 ///
@@ -220,7 +221,7 @@ class _MonthHeader extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: <Widget>[
                     Text(
-                      mese.km.toStringAsFixed(1).replaceAll('.', ','),
+                      mese.km.toStringAsFixed(1).replaceAll('.', Lingua.virgola),
                       style: AppText.number(38, color: WorkoutColors.work)
                           .copyWith(fontWeight: FontWeight.w700, height: 1.0),
                     ),

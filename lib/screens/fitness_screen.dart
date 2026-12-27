@@ -15,6 +15,7 @@ import '../widgets/fumetto.dart';
 import '../widgets/inset_list.dart';
 import '../widgets/load_chart.dart';
 import '../widgets/workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// Forma attuale: indice, zone di allenamento, previsioni di gara.
 class FitnessScreen extends StatelessWidget {
@@ -281,7 +282,7 @@ class _IndexCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            index.value.toStringAsFixed(1).replaceAll('.', ','),
+            index.value.toStringAsFixed(1).replaceAll('.', Lingua.virgola),
             style: AppText.number(88, color: WorkoutColors.work).copyWith(
               fontWeight: FontWeight.w700,
               height: 1.0,

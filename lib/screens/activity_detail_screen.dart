@@ -36,6 +36,7 @@ import '../widgets/route_map.dart';
 import '../widgets/route_shape.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart' show intensityColor;
+import '../l10n/lingua.dart';
 
 /// Dettaglio di una attivita' salvata.
 class ActivityDetailScreen extends StatelessWidget {
@@ -676,10 +677,22 @@ class ActivityDetailScreen extends StatelessWidget {
                 // "Punti GPS: 0" su una corsa inserita a mano sembra un
                 // guasto, non una scelta. Su quelle la riga sparisce e al suo
                 // posto c'e' la spiegazione, piu' sotto.
-                if (!activity.type.isManual)
+                if (!activity.distanzaDalNastro)
                   AppListRow(
                     title: 'Punti GPS registrati',
                     value: '${activity.route.length}',
+                    showChevron: false,
+                  ),
+                if (activity.tapis)
+                  AppListRow(
+                    title: tr('Sul tapis roulant'),
+                    subtitle: tr('Tempo e battito li ha misurati Falcata, la '
+                        'distanza viene dalla velocità del nastro. Questi '
+                        'chilometri contano nel volume della settimana, nel '
+                        'carico e sul consumo delle scarpe. Non contano per '
+                        "l'indice di forma, per i passi del piano e per i "
+                        'record: un nastro tarato male non si può smascherare '
+                        'da qui.'),
                     showChevron: false,
                   ),
                 if (activity.type.isManual)
@@ -1163,7 +1176,7 @@ class _WarmupCard extends StatelessWidget {
               Expanded(
                 child: _Valore(
                   label: 'ALFA1 (HRV)',
-                  value: reading.alpha1.toStringAsFixed(2).replaceAll('.', ','),
+                  value: reading.alpha1.toStringAsFixed(2).replaceAll('.', Lingua.virgola),
                 ),
               ),
               Expanded(

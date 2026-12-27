@@ -283,6 +283,10 @@ class CoachExport {
     if (x.type == ActivityType.treadmill) {
       b.writeln('  Nota: distanza dichiarata dal nastro, nessun tracciato. '
           'I nastri sbagliano del 5-10%.');
+    } else if (x.tapis) {
+      b.writeln('  Nota: corsa sul tapis roulant registrata con l\'app: tempo '
+          'e battito misurati, distanza dalla velocità del nastro, nessun '
+          'tracciato. I nastri sbagliano del 5-10%.');
     }
 
     final ElevationSummary quota = const ElevationService().of(x.route);

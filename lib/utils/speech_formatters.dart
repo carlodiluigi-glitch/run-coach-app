@@ -23,6 +23,7 @@ library;
 
 import '../models/user_settings.dart';
 import 'units.dart';
+import '../l10n/lingua.dart';
 
 /// Numeri da zero a venti scritti in lettere: la sintesi vocale li pronuncia
 /// meglio delle cifre quando sono isolati (es. "quattrocento metri").
@@ -105,7 +106,7 @@ String spokenDistance(double meters, {UnitSystem? units}) {
   // decimo, che e' come si parla ("otto virgola tre miglia").
   if (u.isImperial) {
     final double value = u.distanceFrom(meters);
-    final String text = value.toStringAsFixed(1).replaceAll('.', ',');
+    final String text = value.toStringAsFixed(1).replaceAll('.', Lingua.virgola);
     return value < 1.05 && value > 0.95 ? 'un miglio' : '$text miglia';
   }
 
@@ -153,6 +154,6 @@ String spokenSpeed(double? metersPerSecond, {UnitSystem? units}) {
   }
   final UnitSystem u = units ?? activeUnits;
   final String text =
-      u.speedFrom(metersPerSecond).toStringAsFixed(1).replaceAll('.', ',');
+      u.speedFrom(metersPerSecond).toStringAsFixed(1).replaceAll('.', Lingua.virgola);
   return '$text ${u.spokenSpeed}';
 }

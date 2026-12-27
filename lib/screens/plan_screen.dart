@@ -22,6 +22,7 @@ import '../widgets/pausa_piano.dart';
 import '../widgets/plan_week_view.dart';
 import '../widgets/workout_blocks.dart';
 import 'plan_setup_screen.dart' show metodoAvviso;
+import '../l10n/lingua.dart';
 
 /// Il piano di allenamento: settimana per settimana, seduta per seduta.
 class PlanScreen extends StatefulWidget {
@@ -1201,7 +1202,7 @@ class _RigaGiorno extends StatelessWidget {
     final String titolo =
         s == null ? (corso ? 'Corsa in più' : 'Riposo') : s.title;
     final String km = corso
-        ? '${fattiKm.toStringAsFixed(1).replaceAll('.', ',')} km'
+        ? '${fattiKm.toStringAsFixed(1).replaceAll('.', Lingua.virgola)} km'
         : (s?.distanceMeters == null
             ? ''
             : formatDistanceAuto(s!.distanceMeters!));

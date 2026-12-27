@@ -18,6 +18,7 @@ import '../services/stats_service.dart';
 import '../utils/giorni.dart';
 import '../widgets/plan_week_view.dart';
 import '../widgets/workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// Un tempo scritto a mano: "47:10" -> 2830 secondi, "1:46:20" -> 6380.
 /// `null` se non si legge (lettere, secondi oltre 59, zero).
@@ -206,15 +207,15 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     final Estimate<double>? indice = activities.runIndex.index;
     if (indice == null) {
       setState(() => _perche =
-          'Per i passi del piano mi serve un tempo recente o qualche corsa '
-          'registrata. Corri una volta con Falcata, o scrivi un tempo nel '
-          'profilo, e il piano lo crei dalla scheda Piano.');
+          tr('Per i passi del piano mi serve un tempo recente o qualche corsa '
+              'registrata. Corri una volta con Falcata, o scrivi un tempo nel profilo, e '
+              'il piano lo crei dalla scheda Piano.'));
       return;
     }
     if (_giorni.length < 3) {
       setState(() => _perche =
-          'Con meno di tre giorni a settimana non si tiene insieme un piano. '
-          'Lo crei dalla scheda Piano quando hai più giorni.');
+          tr('Con meno di tre giorni a settimana non si tiene insieme un piano. Lo crei '
+              'dalla scheda Piano quando hai più giorni.'));
       return;
     }
     setState(() => _creando = true);
@@ -242,7 +243,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
       races: gara != null && _goal.meters != null
           ? <RaceEvent>[
               RaceEvent(
-                name: 'La mia gara · ${_goal.label}',
+                name: tr('La mia gara · {label}', <String, Object?>{'label': _goal.label}),
                 date: gara,
                 meters: _goal.meters!,
                 isGoal: true,
@@ -255,7 +256,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     setState(() {
       _creando = false;
       _creato = ok;
-      if (!ok) _perche = plans.errorMessage ?? 'Il piano non si è creato.';
+      if (!ok) _perche = plans.errorMessage ?? tr('Il piano non si è creato.');
     });
   }
 
@@ -290,7 +291,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                     TextButton(
                       onPressed: _fine,
                       child: Text(
-                        'Salta',
+                        tr('Salta'),
                         style: AppText.caption.copyWith(
                           color: p.inkSoft,
                           fontWeight: FontWeight.w600,
@@ -328,7 +329,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     required String titolo,
     required String sotto,
     required List<Widget> contenuto,
-    String pulsante = 'AVANTI',
+    String? pulsante,
     VoidCallback? onAvanti,
     bool saltabile = true,
   }) {
@@ -372,7 +373,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                     ),
                   ),
                   child: Text(
-                    pulsante,
+                    pulsante ?? tr('AVANTI'),
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
@@ -393,7 +394,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                     }
                   },
                   child: Text(
-                    'Lo faccio dopo',
+                    tr('Lo faccio dopo'),
                     style: AppText.row.copyWith(
                       color: p.inkSoft,
                       fontWeight: FontWeight.w600,
@@ -492,16 +493,16 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
   Widget _paginaNome(AppPalette p) {
     return _impagina(
       p,
-      occhiello: 'BENVENUTO IN FALCATA',
-      titolo: 'COME TI CHIAMI?',
-      sotto: 'Serve solo per salutarti. Resta sul telefono.',
+      occhiello: tr('BENVENUTO IN FALCATA'),
+      titolo: tr('COME TI CHIAMI?'),
+      sotto: tr('Serve solo per salutarti. Resta sul telefono.'),
       contenuto: <Widget>[
         TextField(
           controller: _nome,
           textCapitalization: TextCapitalization.words,
           style: AppText.title.copyWith(color: p.ink),
           decoration: InputDecoration(
-            hintText: 'Il tuo nome',
+            hintText: tr('Il tuo nome'),
             filled: true,
             fillColor: p.surface,
             border: OutlineInputBorder(
@@ -514,9 +515,9 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
         Wrap(
           spacing: 8,
           children: <Widget>[
-            _pillola(p, 'Chilometri', _units == UnitSystem.metric,
+            _pillola(p, tr('Chilometri'), _units == UnitSystem.metric,
                 () => setState(() => _units = UnitSystem.metric)),
-            _pillola(p, 'Miglia', _units == UnitSystem.imperial,
+            _pillola(p, tr('Miglia'), _units == UnitSystem.imperial,
                 () => setState(() => _units = UnitSystem.imperial)),
           ],
         ),
@@ -530,17 +531,17 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     String sotto(RaceGoal g) {
       switch (g) {
         case RaceGoal.fiveK:
-          return 'veloce, per iniziare o per migliorare';
+          return tr('veloce, per iniziare o per migliorare');
         case RaceGoal.tenK:
-          return 'il classico';
+          return tr('il classico');
         case RaceGoal.half:
           return '21 km';
         case RaceGoal.marathon:
           return '42 km';
         case RaceGoal.fitness:
-          return 'più forma, meno infortuni, senza una data';
+          return tr('più forma, meno infortuni, senza una data');
         case RaceGoal.maintenance:
-          return 'tenere la forma fra una gara e l\'altra';
+          return tr("tenere la forma fra una gara e l'altra");
       }
     }
 
@@ -554,14 +555,14 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     final DateTime? gara = _dataGara;
     return _impagina(
       p,
-      occhiello: 'IL TUO OBIETTIVO',
-      titolo: 'PER COSA CORRI?',
-      sotto: 'Il piano si costruisce intorno a questo. Lo cambi quando vuoi.',
+      occhiello: tr('IL TUO OBIETTIVO'),
+      titolo: tr('PER COSA CORRI?'),
+      sotto: tr('Il piano si costruisce intorno a questo. Lo cambi quando vuoi.'),
       contenuto: <Widget>[
         for (final RaceGoal g in ordine)
           _scelta(
             p,
-            titolo: g == RaceGoal.fitness ? 'Correre meglio, senza gara' : g.label,
+            titolo: g == RaceGoal.fitness ? tr('Correre meglio, senza gara') : g.label,
             sotto: sotto(g),
             scelta: _goal == g,
             onTap: () => setState(() {
@@ -584,7 +585,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                       DateTime(oggi.year, oggi.month, oggi.day + 7 * _goal.defaultWeeks),
                   firstDate: DateTime(oggi.year, oggi.month, oggi.day + 7 * _goal.minWeeks),
                   lastDate: DateTime(oggi.year, oggi.month, oggi.day + 7 * _goal.maxWeeks),
-                  helpText: 'La data della gara',
+                  helpText: tr('La data della gara'),
                 );
                 if (scelta != null) setState(() => _dataGara = scelta);
               },
@@ -597,15 +598,14 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'C\'È UNA GARA?',
+                            tr("C'È UNA GARA?"),
                             style: AppText.label.copyWith(color: p.inkSoft),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             gara == null
-                                ? 'Nessuna data: ${_goal.defaultWeeks} settimane'
-                                : '${_giornoLungoNome(gara.weekday)} ${gara.day}/${gara.month}/${gara.year}  ·  '
-                                    '${_settimaneVerso(gara).clamp(_goal.minWeeks, _goal.maxWeeks)} settimane',
+                                ? tr('Nessuna data: {defaultWeeks} settimane', <String, Object?>{'defaultWeeks': _goal.defaultWeeks})
+                                : tr('{giornoLungoNome} {day}/{month}/{year}  ·  {settimaneVerso} settimane', <String, Object?>{'giornoLungoNome': _giornoLungoNome(gara.weekday), 'day': gara.day, 'month': gara.month, 'year': gara.year, 'settimaneVerso': _settimaneVerso(gara).clamp(_goal.minWeeks, _goal.maxWeeks)}),
                             style: AppText.row.copyWith(
                               color: p.ink,
                               fontWeight: FontWeight.w600,
@@ -615,7 +615,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                       ),
                     ),
                     Text(
-                      gara == null ? 'Scegli' : 'Cambia',
+                      gara == null ? tr('Scegli') : tr('Cambia'),
                       style: AppText.caption.copyWith(
                         color: p.blue,
                         fontWeight: FontWeight.w700,
@@ -646,16 +646,16 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
       ('25–40', 32),
       ('40+', 45),
     ];
-    const List<(String, double)> distanze = <(String, double)>[
+    final List<(String, double)> distanze = <(String, double)>[
       ('5 km', 5000),
       ('10 km', 10000),
-      ('Mezza', 21097.5),
+      (tr('Mezza'), 21097.5),
     ];
     return _impagina(
       p,
-      occhiello: 'DA DOVE PARTI',
-      titolo: 'COME CORRI ADESSO?',
-      sotto: 'Così i passi del piano sono i tuoi, non quelli di uno qualunque.',
+      occhiello: tr('DA DOVE PARTI'),
+      titolo: tr('COME CORRI ADESSO?'),
+      sotto: tr('Così i passi del piano sono i tuoi, non quelli di uno qualunque.'),
       contenuto: <Widget>[
         Container(
           padding: const EdgeInsets.all(16),
@@ -683,7 +683,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Importa le tue corse',
+                          tr('Importa le tue corse'),
                           style: AppText.row.copyWith(
                             color: WorkoutColors.cardInk,
                             fontWeight: FontWeight.w700,
@@ -691,8 +691,8 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                         ),
                         Text(
                           corse == 0
-                              ? 'Da Garmin, Strava, Coros: calcolo io il punto di partenza'
-                              : 'Ho già $corse corse: il punto di partenza lo calcolo da quelle',
+                              ? tr('Da Garmin, Strava, Coros: calcolo io il punto di partenza')
+                              : tr('Ho già {corse} corse: il punto di partenza lo calcolo da quelle', <String, Object?>{'corse': corse}),
                           style: AppText.caption.copyWith(
                             color: WorkoutColors.cardInkSoft,
                           ),
@@ -714,7 +714,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                     backgroundColor: WorkoutColors.work,
                     foregroundColor: WorkoutColors.card,
                   ),
-                  child: Text(corse == 0 ? 'Scegli i file' : 'Importane altre'),
+                  child: Text(corse == 0 ? tr('Scegli i file') : tr('Importane altre')),
                 ),
               ),
             ],
@@ -724,8 +724,8 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
         Center(
           child: Text(
             proposta != null
-                ? 'PARTI DA ${proposta.toStringAsFixed(0)} KM A SETTIMANA'
-                : 'OPPURE DIMMELO TU',
+                ? tr('PARTI DA {proposta} KM A SETTIMANA', <String, Object?>{'proposta': proposta.toStringAsFixed(0)})
+                : tr('OPPURE DIMMELO TU'),
             style: AppText.label.copyWith(color: p.inkFaint),
           ),
         ),
@@ -740,7 +740,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('KM A SETTIMANA',
+                Text(tr('KM A SETTIMANA'),
                     style: AppText.label.copyWith(color: p.inkSoft)),
                 const SizedBox(height: 8),
                 Wrap(
@@ -765,7 +765,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('UN TEMPO RECENTE (FACOLTATIVO)',
+              Text(tr('UN TEMPO RECENTE (FACOLTATIVO)'),
                   style: AppText.label.copyWith(color: p.inkSoft)),
               const SizedBox(height: 8),
               Wrap(
@@ -783,7 +783,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                 style: AppText.number(28, color: p.ink),
                 decoration: InputDecoration(
                   hintText: _metriTempo > 15000 ? '1:46:20' : '47:10',
-                  helperText: 'Gara o prova a tutta negli ultimi mesi',
+                  helperText: tr('Gara o prova a tutta negli ultimi mesi'),
                   isDense: true,
                 ),
                 onChanged: (_) => setState(() {}),
@@ -804,10 +804,10 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     }
     return _impagina(
       p,
-      occhiello: 'LA TUA SETTIMANA',
-      titolo: 'QUANDO PUOI CORRERE?',
-      sotto: 'Tocca i giorni. Se i turni cambiano, si cambia la singola '
-          'settimana dalla scheda Piano.',
+      occhiello: tr('LA TUA SETTIMANA'),
+      titolo: tr('QUANDO PUOI CORRERE?'),
+      sotto: tr('Tocca i giorni. Se i turni cambiano, si cambia la singola settimana dalla '
+                 'scheda Piano.'),
       contenuto: <Widget>[
         Row(
           children: <Widget>[
@@ -847,8 +847,8 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                                 color: WorkoutColors.long,
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: const Text(
-                                'LUNGO',
+                              child: Text(
+                                tr('LUNGO'),
                                 style: TextStyle(
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.w800,
@@ -875,7 +875,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('IL GIORNO DEL LUNGO',
+              Text(tr('IL GIORNO DEL LUNGO'),
                   style: AppText.label.copyWith(color: p.inkSoft)),
               const SizedBox(height: 8),
               Wrap(
@@ -889,14 +889,14 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                 ],
               ),
               const SizedBox(height: 14),
-              Text('TEMPO NEGLI ALTRI GIORNI',
+              Text(tr('TEMPO NEGLI ALTRI GIORNI'),
                   style: AppText.label.copyWith(color: p.inkSoft)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
                 children: <Widget>[
                   for (final int m in <int>[45, 60, 75, 90])
-                    _pillola(p, '$m min', _minutiFeriali == m,
+                    _pillola(p, tr('{m} min', <String, Object?>{'m': m}), _minutiFeriali == m,
                         () => setState(() => _minutiFeriali = m)),
                 ],
               ),
@@ -906,8 +906,8 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
         if (_giorni.length < 3) ...<Widget>[
           const SizedBox(height: 10),
           Text(
-            'Servono almeno tre giorni per un piano: il lungo e la qualità '
-            'non devono stare attaccati.',
+            tr('Servono almeno tre giorni per un piano: il lungo e la qualità non devono '
+                'stare attaccati.'),
             style: AppText.caption.copyWith(color: p.orange),
           ),
         ],
@@ -973,7 +973,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
           children: <Widget>[
             Icon(Icons.check_rounded, size: 18, color: p.green),
             Text(
-              'Fatto',
+              tr('Fatto'),
               style: AppText.caption.copyWith(
                 color: p.green,
                 fontWeight: FontWeight.w700,
@@ -993,19 +993,19 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
 
     return _impagina(
       p,
-      occhiello: 'QUASI FATTO',
-      titolo: 'COSA SERVE IN CORSA',
-      sotto: 'Te lo chiedo una volta, e ti dico perché.',
+      occhiello: tr('QUASI FATTO'),
+      titolo: tr('COSA SERVE IN CORSA'),
+      sotto: tr('Te lo chiedo una volta, e ti dico perché.'),
       contenuto: <Widget>[
         riga(
           icon: Icons.location_on_rounded,
           color: p.blue,
-          titolo: 'Posizione',
-          perche: 'Per misurare distanza e passo. Solo mentre registri, '
-              'e non esce dal telefono.',
+          titolo: tr('Posizione'),
+          perche: tr('Per misurare distanza e passo. Solo mentre registri, e non esce dal '
+                      'telefono.'),
           azione: _posizione == true
               ? fatto()
-              : bottone('Consenti', () async {
+              : bottone(tr('Consenti'), () async {
                   final GpsAvailability g =
                       await PermissionService().checkAndRequest();
                   if (mounted) {
@@ -1016,11 +1016,11 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
         riga(
           icon: Icons.notifications_rounded,
           color: p.orange,
-          titolo: 'Notifiche',
-          perche: 'Per non perdere la corsa a schermo spento.',
+          titolo: tr('Notifiche'),
+          perche: tr('Per non perdere la corsa a schermo spento.'),
           azione: _notifiche == true
               ? fatto()
-              : bottone('Consenti', () async {
+              : bottone(tr('Consenti'), () async {
                   final bool ok =
                       await NativeBridge().requestNotificationPermission();
                   if (mounted) setState(() => _notifiche = ok);
@@ -1029,19 +1029,19 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
         riga(
           icon: Icons.favorite_rounded,
           color: p.red,
-          titolo: 'Fascia cardio',
-          perche: 'Facoltativa: Polar, Garmin, Coospo, Decathlon...',
+          titolo: tr('Fascia cardio'),
+          perche: tr('Facoltativa: Polar, Garmin, Coospo, Decathlon...'),
           azione: fascia.hasStrap
               ? fatto()
-              : bottone('Cerca', () => Navigator.of(context)
+              : bottone(tr('Cerca'), () => Navigator.of(context)
                   .pushNamed(AppRoutes.fascia)),
         ),
         riga(
           icon: Icons.record_voice_over_rounded,
           color: p.orange,
-          titolo: 'La voce del coach',
-          perche: 'Ti parla a ogni km e nelle ripetute.',
-          azione: bottone('Prova',
+          titolo: tr('La voce del coach'),
+          perche: tr('Ti parla a ogni km e nelle ripetute.'),
+          azione: bottone(tr('Prova'),
               () => context.read<SettingsProvider>().testVoice()),
         ),
       ],
@@ -1077,7 +1077,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        Text('LA PRIMA SETTIMANA',
+        Text(tr('LA PRIMA SETTIMANA'),
             style: AppText.label.copyWith(color: p.inkSoft)),
         const SizedBox(height: 8),
         for (final PlannedSession s in prima.sessions)
@@ -1117,7 +1117,7 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
                 ),
                 if (s.distanceMeters != null)
                   Text(
-                    '${(s.distanceMeters! / 1000).toStringAsFixed(0)} km',
+                    tr('{s} km', <String, Object?>{'s': (s.distanceMeters! / 1000).toStringAsFixed(0)}),
                     style: AppText.number(18, color: p.ink),
                   ),
               ],
@@ -1134,8 +1134,8 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
           ),
           child: Text(
             _perche ??
-                'Il piano lo crei quando vuoi dalla scheda Piano. Intanto '
-                    'puoi correre subito con il pulsante CORRI.',
+                tr('Il piano lo crei quando vuoi dalla scheda Piano. Intanto puoi correre '
+                    'subito con il pulsante CORRI.'),
             style: AppText.body.copyWith(color: p.inkSoft),
           ),
         ),
@@ -1145,14 +1145,13 @@ class _PrimoAvvioScreenState extends State<PrimoAvvioScreen> {
     final bool conPiano = _creato && plan != null && !plan.isEmpty;
     return _impagina(
       p,
-      occhiello: conPiano ? 'PRONTO' : 'CI SIAMO',
-      titolo: conPiano ? 'ECCO IL TUO PIANO' : 'SI PARTE',
+      occhiello: conPiano ? tr('PRONTO') : tr('CI SIAMO'),
+      titolo: conPiano ? tr('ECCO IL TUO PIANO') : tr('SI PARTE'),
       sotto: conPiano
-          ? '${plan!.weeks.length} settimane verso ${plan.config.goal == RaceGoal.fitness ? 'una forma migliore' : 'il tuo ${plan.config.goal.label}'}. '
-              'Si adatta a come vanno le corse.'
-          : 'Falcata è pronta. Il primo passo è una corsa.',
+          ? tr('{plan} settimane verso {plan2}. Si adatta a come vanno le corse.', <String, Object?>{'plan': plan!.weeks.length, 'plan2': plan.config.goal == RaceGoal.fitness ? tr('una forma migliore') : tr('il tuo {label}', <String, Object?>{'label': plan.config.goal.label})})
+          : tr('Falcata è pronta. Il primo passo è una corsa.'),
       contenuto: contenuto,
-      pulsante: 'INIZIA CON FALCATA',
+      pulsante: tr('INIZIA CON FALCATA'),
       onAvanti: _creando ? () {} : _fine,
       saltabile: false,
     );

@@ -9,6 +9,7 @@ import '../providers/activity_provider.dart';
 import '../providers/settings_provider.dart';
 import '../utils/tempo_digitato.dart';
 import '../widgets/omino.dart';
+import '../l10n/lingua.dart';
 
 /// La guida del primo avvio: cinque vignette con l'omino.
 ///
@@ -75,7 +76,7 @@ class _GuideScreenState extends State<GuideScreen> {
     if (peso != null) {
       _peso.text = peso == peso.roundToDouble()
           ? peso.toStringAsFixed(0)
-          : peso.toStringAsFixed(1).replaceAll('.', ',');
+          : peso.toStringAsFixed(1).replaceAll('.', Lingua.virgola);
     }
     for (final TextEditingController c in <TextEditingController>[
       _nome,

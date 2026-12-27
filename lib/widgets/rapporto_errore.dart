@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/native_bridge.dart';
+import '../l10n/lingua.dart';
 
 /// "L'ultima volta Falcata si e' chiusa per un errore."
 ///
@@ -25,22 +26,21 @@ Future<void> proponiRapportoErrore(
   final bool? manda = await showDialog<bool>(
     context: context,
     builder: (BuildContext ctx) => AlertDialog(
-      title: const Text('Falcata si è chiusa per un errore'),
-      content: const Text(
-        'L\'ultima volta l\'app si è chiusa all\'improvviso. Se mandi il '
-        'rapporto a chi sviluppa Falcata, si può capire cosa è successo e '
-        'correggerlo.\n\n'
-        'Dentro c\'è solo l\'errore tecnico, la versione dell\'app e il '
-        'modello del telefono: niente corse, niente posizioni.',
+      title: Text(tr('Falcata si è chiusa per un errore')),
+      content: Text(
+        tr("L'ultima volta l'app si è chiusa all'improvviso. Se mandi il rapporto a "
+            'chi sviluppa Falcata, si può capire cosa è successo e '
+            "correggerlo.\n\nDentro c'è solo l'errore tecnico, la versione dell'app e il "
+            'modello del telefono: niente corse, niente posizioni.'),
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('No, grazie'),
+          child: Text(tr('No, grazie')),
         ),
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Manda il rapporto'),
+          child: Text(tr('Manda il rapporto')),
         ),
       ],
     ),
@@ -49,7 +49,7 @@ Future<void> proponiRapportoErrore(
   if (manda == true) {
     await b.condividiTesto(
       testoRapporto(rapporto),
-      titolo: 'Manda il rapporto',
+      titolo: tr('Manda il rapporto'),
     );
   }
   await b.cancellaErrore();
@@ -57,5 +57,5 @@ Future<void> proponiRapportoErrore(
 
 /// Il testo che parte: una riga che dice cos'e', poi il rapporto.
 String testoRapporto(String grezzo) =>
-    'Rapporto di errore di Falcata (puoi aggiungere qui sopra cosa stavi '
-    'facendo):\n\n${grezzo.trim()}';
+    tr('Rapporto di errore di Falcata (puoi aggiungere qui sopra cosa stavi '
+        'facendo):\n\n{grezzo}', <String, Object?>{'grezzo': grezzo.trim()});

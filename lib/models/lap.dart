@@ -51,6 +51,20 @@ class Lap {
   /// Il battito medio del giro, se c'era la fascia. `null` = non misurato.
   final int? heartRateAverage;
 
+  /// Lo stesso giro con la distanza moltiplicata per [fattore]: serve sul
+  /// tapis roulant, quando a fine corsa si corregge il totale con quello del
+  /// nastro. I tempi non cambiano: il cronometro non sbaglia.
+  Lap scalata(double fattore) => Lap(
+        number: number,
+        distanceMeters: distanceMeters * fattore,
+        durationSeconds: durationSeconds,
+        totalTimeSeconds: totalTimeSeconds,
+        manual: manual,
+        stepLabel: stepLabel,
+        stepKind: stepKind,
+        heartRateAverage: heartRateAverage,
+      );
+
   /// Passo del lap in secondi per chilometro. `null` se non calcolabile.
   double? get paceSecondsPerKm =>
       paceFromDistanceAndTime(distanceMeters, durationSeconds);

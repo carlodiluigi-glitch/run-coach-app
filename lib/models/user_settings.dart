@@ -1,3 +1,4 @@
+import '../l10n/lingua.dart';
 import 'weekly_availability.dart';
 
 /// Sistema di unita' di misura. Per ora solo metrico, ma l'enum e' gia'
@@ -8,7 +9,7 @@ enum UnitSystem { metric, imperial }
 enum CoachPersonality { normal, motivational, sergeant }
 
 extension UnitSystemLabel on UnitSystem {
-  String get label => this == UnitSystem.metric ? 'Metrico (km)' : 'Imperiale (mi)';
+  String get label => this == UnitSystem.metric ? tr('Metrico (km)') : tr('Imperiale (mi)');
 
   static UnitSystem fromStorage(String? value) =>
       value == 'imperial' ? UnitSystem.imperial : UnitSystem.metric;
@@ -18,22 +19,22 @@ extension CoachPersonalityLabel on CoachPersonality {
   String get label {
     switch (this) {
       case CoachPersonality.normal:
-        return 'Normale';
+        return tr('Normale');
       case CoachPersonality.motivational:
-        return 'Motivazionale';
+        return tr('Motivazionale');
       case CoachPersonality.sergeant:
-        return 'Sergente';
+        return tr('Sergente');
     }
   }
 
   String get description {
     switch (this) {
       case CoachPersonality.normal:
-        return 'Indicazioni essenziali e neutre.';
+        return tr('Indicazioni essenziali e neutre.');
       case CoachPersonality.motivational:
-        return 'Incoraggiamenti e rinforzo positivo.';
+        return tr('Incoraggiamenti e rinforzo positivo.');
       case CoachPersonality.sergeant:
-        return 'Tono duro e ironico, sempre rispettoso.';
+        return tr('Tono duro e ironico, sempre rispettoso.');
     }
   }
 
@@ -67,22 +68,22 @@ extension ThemeChoiceLabel on ThemeChoice {
   String get label {
     switch (this) {
       case ThemeChoice.sistema:
-        return 'Come il telefono';
+        return tr('Come il telefono');
       case ThemeChoice.chiaro:
-        return 'Chiaro';
+        return tr('Chiaro');
       case ThemeChoice.scuro:
-        return 'Scuro';
+        return tr('Scuro');
     }
   }
 
   String get description {
     switch (this) {
       case ThemeChoice.sistema:
-        return 'Segue l\'impostazione di Android.';
+        return tr("Segue l'impostazione di Android.");
       case ThemeChoice.chiaro:
-        return 'Sempre chiaro, anche di notte.';
+        return tr('Sempre chiaro, anche di notte.');
       case ThemeChoice.scuro:
-        return 'Sempre scuro. Su uno schermo OLED consuma anche meno.';
+        return tr('Sempre scuro. Su uno schermo OLED consuma anche meno.');
     }
   }
 
@@ -121,23 +122,23 @@ extension SpokenDetailLabel on SpokenDetail {
   String get label {
     switch (this) {
       case SpokenDetail.essenziale:
-        return 'Essenziale';
+        return tr('Essenziale');
       case SpokenDetail.completo:
-        return 'Completo';
+        return tr('Completo');
       case SpokenDetail.tutto:
-        return 'Tutto';
+        return tr('Tutto');
     }
   }
 
   String get description {
     switch (this) {
       case SpokenDetail.essenziale:
-        return 'Il chilometro e il suo passo, e basta.';
+        return tr('Il chilometro e il suo passo, e basta.');
       case SpokenDetail.completo:
-        return 'Aggiunge quanto sei andato più veloce o più piano del '
-            'chilometro prima, e il totale fin lì.';
+        return tr('Aggiunge quanto sei andato più veloce o più piano del chilometro prima, e '
+                   'il totale fin lì.');
       case SpokenDetail.tutto:
-        return 'Aggiunge la cadenza e, negli allenamenti, quanto manca.';
+        return tr('Aggiunge la cadenza e, negli allenamenti, quanto manca.');
     }
   }
 
@@ -174,6 +175,7 @@ class UserSettings {
     this.weeklyAvailability,
     this.guideDone = false,
     this.tipsSeen = const <String>[],
+    this.lingua = LinguaScelta.automatica,
   });
 
   /// Nome mostrato nella Home ("Ciao <nome>"). Vuoto = saluto generico.
@@ -254,6 +256,10 @@ class UserSettings {
 
   bool tipSeen(String key) => tipsSeen.contains(key);
 
+  /// La lingua dell'app: quella del telefono, oppure italiano o inglese
+  /// scelti a mano (dalla 2.27).
+  final LinguaScelta lingua;
+
   /// Mostra la mappa vera sotto al percorso delle corse.
   ///
   /// PERCHE' NASCE SPENTA
@@ -287,7 +293,9 @@ class UserSettings {
 
   bool get hasUserName => userName.trim().isNotEmpty;
 
-  String get greeting => hasUserName ? 'Ciao ${userName.trim()}' : 'Ciao!';
+  String get greeting => hasUserName
+      ? tr('Ciao {nome}', <String, Object?>{'nome': userName.trim()})
+      : tr('Ciao!');
 
   UserSettings copyWith({
     String? userName,
@@ -311,6 +319,7 @@ class UserSettings {
     WeeklyAvailability? weeklyAvailability,
     bool? guideDone,
     List<String>? tipsSeen,
+    LinguaScelta? lingua,
   }) =>
       UserSettings(
         userName: userName ?? this.userName,
@@ -337,6 +346,7 @@ class UserSettings {
         weeklyAvailability: weeklyAvailability ?? this.weeklyAvailability,
         guideDone: guideDone ?? this.guideDone,
         tipsSeen: tipsSeen ?? this.tipsSeen,
+        lingua: lingua ?? this.lingua,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -362,6 +372,7 @@ class UserSettings {
           'weeklyAvailability': weeklyAvailability!.toJson(),
         'guideDone': guideDone,
         'tipsSeen': tipsSeen,
+        'lingua': lingua.storageKey,
       };
 
   factory UserSettings.fromJson(Map<String, dynamic> json) => UserSettings(
@@ -396,5 +407,6 @@ class UserSettings {
         tipsSeen: (json['tipsSeen'] as List<dynamic>? ?? const <dynamic>[])
             .whereType<String>()
             .toList(growable: false),
+        lingua: LinguaSceltaEtichetta.fromStorage(json['lingua'] as String?),
       );
 }

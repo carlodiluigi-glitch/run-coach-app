@@ -10,6 +10,7 @@ import '../providers/settings_provider.dart';
 import '../services/map_tile_service.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
+import '../l10n/lingua.dart';
 
 /// IMPOSTAZIONI A COLPO D'OCCHIO
 /// ==============================
@@ -305,24 +306,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final String? nome = await showDialog<String>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Il tuo nome'),
+        title: Text(tr('Il tuo nome')),
         content: TextField(
           controller: _nameController,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            helperText: 'Compare nella schermata iniziale',
+          decoration: InputDecoration(
+            helperText: tr('Compare nella schermata iniziale'),
           ),
           onSubmitted: (String v) => Navigator.of(ctx).pop(v),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(_nameController.text),
-            child: const Text('Salva'),
+            child: Text(tr('Salva')),
           ),
         ],
       ),
@@ -331,7 +332,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await provider.setUserName(nome.trim());
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Nome salvato.')),
+      SnackBar(content: Text(tr('Nome salvato.'))),
     );
   }
 
@@ -345,7 +346,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final bool voce = settings.audioCoachEnabled;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Impostazioni')),
+      appBar: AppBar(title: Text(tr('Impostazioni'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -355,83 +356,103 @@ class _SettingsScreenState extends State<SettingsScreen> {
               items: <(IconData, String, String, bool)>[
                 (
                   Icons.record_voice_over_rounded,
-                  'Voce',
-                  voce ? 'Attiva' : 'Spenta',
+                  tr('Voce'),
+                  voce ? tr('Attiva') : tr('Spenta'),
                   voce,
                 ),
                 (
                   Icons.favorite_rounded,
-                  'Fascia',
-                  fascia.hasStrap ? 'Scelta' : 'Nessuna',
+                  tr('Fascia'),
+                  fascia.hasStrap ? tr('Scelta') : tr('Nessuna'),
                   fascia.hasStrap,
                 ),
                 (
                   Icons.screen_lock_portrait_rounded,
-                  'In tasca',
-                  settings.backgroundTrackingEnabled ? 'Registra' : 'Si ferma',
+                  tr('In tasca'),
+                  settings.backgroundTrackingEnabled ? tr('Registra') : tr('Si ferma'),
                   settings.backgroundTrackingEnabled,
                 ),
               ],
             ),
 
             // ---------------------------------------------------------- tu
-            const SectionTitle('Tu e l\'aspetto'),
+            SectionTitle(tr("Tu e l'aspetto")),
             InsetList(
               children: <Widget>[
                 AppListRow(
                   leading: IconSquare(icon: Icons.person_rounded, color: p.blue),
-                  title: 'Il tuo nome',
+                  title: tr('Il tuo nome'),
                   subtitle: settings.hasUserName
                       ? null
-                      : 'Per salutarti quando apri l\'app',
+                      : tr("Per salutarti quando apri l'app"),
                   value: settings.hasUserName ? settings.userName : null,
                   onTap: () => _editName(provider),
                 ),
                 _Pillole<ThemeChoice>(
                   icon: Icons.contrast_rounded,
                   color: const Color(0xFF6E5BD8),
-                  title: 'Tema',
+                  title: tr('Tema'),
                   values: ThemeChoice.values,
                   selected: settings.theme,
                   labelOf: (ThemeChoice t) => t.label,
                   descriptionOf: (ThemeChoice t) =>
-                      '${t.description} La schermata di corsa resta nera '
-                      'sempre: al sole si legge meglio.',
+                      tr('{description} La schermata di corsa resta nera sempre: al sole si legge '
+                          'meglio.', <String, Object?>{'description': t.description}),
                   onSelected: provider.setTheme,
                 ),
                 _Pillole<UnitSystem>(
                   icon: Icons.straighten_rounded,
                   color: const Color(0xFF2BB3A3),
-                  title: 'Unità di misura',
+                  title: tr('Unità di misura'),
                   values: UnitSystem.values,
                   selected: settings.units,
                   labelOf: (UnitSystem u) =>
-                      u == UnitSystem.metric ? 'Chilometri' : 'Miglia',
+                      u == UnitSystem.metric ? tr('Chilometri') : tr('Miglia'),
                   descriptionOf: (UnitSystem u) => u == UnitSystem.metric
-                      ? 'Distanze in km, passo in min/km.'
-                      : 'Distanze in mi, passo in min/mi. Le ripetute '
-                          'restano in metri.',
+                      ? tr('Distanze in km, passo in min/km.')
+                      : tr('Distanze in mi, passo in min/mi. Le ripetute restano in metri.'),
                   onSelected: provider.setUnits,
+                ),
+                _Pillole<LinguaScelta>(
+                  icon: Icons.translate_rounded,
+                  color: const Color(0xFF3E7BFA),
+                  // "Lingua · Language": chi ha l'app nella lingua sbagliata
+                  // deve riconoscere la voce anche senza capire l'altra.
+                  title: 'Lingua · Language',
+                  values: LinguaScelta.values,
+                  selected: settings.lingua,
+                  labelOf: (LinguaScelta l) => l.label,
+                  descriptionOf: (LinguaScelta l) {
+                    switch (l) {
+                      case LinguaScelta.automatica:
+                        return tr('Italiano se il telefono è in italiano, altrimenti inglese.');
+                      case LinguaScelta.italiano:
+                        return 'Falcata in italiano.';
+                      case LinguaScelta.inglese:
+                        return 'Falcata in English.';
+                    }
+                  },
+                  onSelected: provider.setLingua,
                 ),
               ],
             ),
 
             // ------------------------------------------------- coach vocale
-            const SectionTitle('Coach vocale'),
+            SectionTitle(tr('Coach vocale')),
             InsetList(
               children: <Widget>[
                 _Interruttore(
                   icon: Icons.record_voice_over_rounded,
                   color: p.orange,
-                  title: 'Voce in corsa',
-                  subtitle: 'Ti parla a ogni chilometro e nelle ripetute',
+                  title: tr('Voce in corsa'),
+                  subtitle: tr('Ti parla a ogni chilometro e nelle ripetute'),
                   value: voce,
                   onChanged: provider.setAudioCoachEnabled,
                 ),
                 _Cursore(
                   icon: Icons.volume_up_rounded,
                   color: p.orange,
-                  title: 'Volume',
+                  title: tr('Volume'),
                   valueText: '${(settings.coachVolume * 100).round()}%',
                   slider: Slider(
                     value: settings.coachVolume,
@@ -444,7 +465,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _Cursore(
                   icon: Icons.speed_rounded,
                   color: p.orange,
-                  title: 'Velocità della voce',
+                  title: tr('Velocità della voce'),
                   valueText: settings.speechRate.toStringAsFixed(1),
                   slider: Slider(
                     value: settings.speechRate,
@@ -457,7 +478,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _Pillole<CoachPersonality>(
                   icon: Icons.emoji_people_rounded,
                   color: p.orange,
-                  title: 'Carattere',
+                  title: tr('Carattere'),
                   values: CoachPersonality.values,
                   selected: settings.coachPersonality,
                   labelOf: (CoachPersonality c) => c.label,
@@ -470,7 +491,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.play_arrow_rounded,
                     color: p.green,
                   ),
-                  title: 'Prova la voce',
+                  title: tr('Prova la voce'),
                   showChevron: false,
                   onTap: voce ? provider.testVoice : null,
                 ),
@@ -479,33 +500,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.tune_rounded,
                     color: p.orange,
                   ),
-                  title: 'La voce',
-                  subtitle: 'Quale voce, quanto dice a ogni km',
+                  title: tr('La voce'),
+                  subtitle: tr('Quale voce, quanto dice a ogni km'),
                   onTap: () => Navigator.of(context).pushNamed(AppRoutes.voce),
                 ),
               ],
             ),
 
             // ------------------------------------------------ in corsa
-            const SectionTitle('In corsa'),
+            SectionTitle(tr('In corsa')),
             InsetList(
               children: <Widget>[
                 _Interruttore(
                   icon: Icons.flag_rounded,
                   color: p.blue,
-                  title: 'Lap automatico',
-                  subtitle: 'Chiude un giro alla distanza scelta',
+                  title: tr('Lap automatico'),
+                  subtitle: tr('Chiude un giro alla distanza scelta'),
                   value: settings.autoLapEnabled,
                   onChanged: provider.setAutoLapEnabled,
                 ),
                 _Pillole<double>(
                   icon: Icons.linear_scale_rounded,
                   color: p.blue,
-                  title: 'Distanza del lap',
+                  title: tr('Distanza del lap'),
                   values: const <double>[500, 1000, 2000],
                   selected: settings.autoLapDistanceMeters,
                   labelOf: (double m) => m >= 1000
-                      ? '${(m / 1000).toStringAsFixed(0)} km'
+                      ? tr('{m} km', <String, Object?>{'m': (m / 1000).toStringAsFixed(0)})
                       : '${m.round()} m',
                   enabled: settings.autoLapEnabled,
                   onSelected: provider.setAutoLapDistance,
@@ -513,15 +534,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _Interruttore(
                   icon: Icons.notifications_active_rounded,
                   color: p.red,
-                  title: 'Avvisi di ritmo',
-                  subtitle: 'Se sei fuori dal passo della fase',
+                  title: tr('Avvisi di ritmo'),
+                  subtitle: tr('Se sei fuori dal passo della fase'),
                   value: settings.paceAlertsEnabled,
                   onChanged: provider.setPaceAlertsEnabled,
                 ),
                 _Cursore(
                   icon: Icons.timer_rounded,
                   color: p.red,
-                  title: 'Pausa fra due avvisi',
+                  title: tr('Pausa fra due avvisi'),
                   valueText: '${settings.paceAlertCooldownSeconds} s',
                   slider: Slider(
                     value: settings.paceAlertCooldownSeconds.toDouble(),
@@ -538,7 +559,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
 
             // ---------------------------------------------------- sensori
-            const SectionTitle('Sensori'),
+            SectionTitle(tr('Sensori')),
             InsetList(
               children: <Widget>[
                 AppListRow(
@@ -546,10 +567,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.favorite_rounded,
                     color: p.red,
                   ),
-                  title: 'Fascia cardio',
+                  title: tr('Fascia cardio'),
                   subtitle: fascia.hasStrap
-                      ? '${fascia.strapName} · si collega da sola'
-                      : 'Polar, Garmin, Coospo, Decathlon...',
+                      ? tr('{strapName} · si collega da sola', <String, Object?>{'strapName': fascia.strapName})
+                      : tr('Polar, Garmin, Coospo, Decathlon...'),
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.fascia),
                 ),
@@ -557,7 +578,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
 
             // ------------------------------------------------- i tuoi dati
-            const SectionTitle('I tuoi dati'),
+            SectionTitle(tr('I tuoi dati')),
             InsetList(
               children: <Widget>[
                 AppListRow(
@@ -565,8 +586,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.swap_vert_rounded,
                     color: p.blue,
                   ),
-                  title: 'Importa ed esporta',
-                  subtitle: 'Da Garmin, Strava e altri · GPX, TCX, FIT, zip',
+                  title: tr('Importa ed esporta'),
+                  subtitle: tr('Da Garmin, Strava e altri · GPX, TCX, FIT, zip'),
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.importa),
                 ),
@@ -575,8 +596,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.save_rounded,
                     color: p.green,
                   ),
-                  title: 'Copia di sicurezza',
-                  subtitle: 'Le corse stanno solo in questo telefono',
+                  title: tr('Copia di sicurezza'),
+                  subtitle: tr('Le corse stanno solo in questo telefono'),
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.backup),
                 ),
@@ -585,8 +606,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.forum_rounded,
                     color: const Color(0xFF6E5BD8),
                   ),
-                  title: 'Parla col coach',
-                  subtitle: 'Le ultime due settimane, da incollare in una chat',
+                  title: tr('Parla col coach'),
+                  subtitle: tr('Le ultime due settimane, da incollare in una chat'),
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.coach),
                 ),
@@ -595,8 +616,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.menu_book_rounded,
                     color: p.orange,
                   ),
-                  title: 'Rivedi il primo avvio',
-                  subtitle: 'Obiettivo, giorni, permessi; tornano anche i fumetti',
+                  title: tr('Rivedi il primo avvio'),
+                  subtitle: tr('Obiettivo, giorni, permessi; tornano anche i fumetti'),
                   onTap: () async {
                     await context.read<SettingsProvider>().resetTips();
                     if (!context.mounted) return;
@@ -613,30 +634,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // usa internet. Se la build non ha la chiave TomTom l'interruttore
             // non compare proprio.
             if (MapTileService.disponibile) ...<Widget>[
-              const SectionTitle('Mappa'),
+              SectionTitle(tr('Mappa')),
               InsetList(
                 children: <Widget>[
                   _Interruttore(
                     icon: Icons.map_rounded,
                     color: p.blue,
-                    title: 'Mappa vera sotto il percorso',
+                    title: tr('Mappa vera sotto il percorso'),
                     subtitle: settings.mapEnabled
-                        ? 'Usa internet solo per scaricare la mappa della '
-                            'corsa. Poi resta nel telefono.'
-                        : 'Spenta: Falcata non usa internet.',
+                        ? tr('Usa internet solo per scaricare la mappa della corsa. Poi resta nel '
+                              'telefono.')
+                        : tr('Spenta: Falcata non usa internet.'),
                     value: settings.mapEnabled,
                     onChanged: provider.setMapEnabled,
                   ),
                   ListTile(
                     leading: Icon(Icons.network_check_rounded, color: p.blue),
-                    title: const Text('Prova la mappa'),
-                    subtitle: const Text(
-                        'Scarica un pezzo di mappa e dice se arriva'),
+                    title: Text(tr('Prova la mappa')),
+                    subtitle: Text(
+                        tr('Scarica un pezzo di mappa e dice se arriva')),
                     onTap: () async {
                       final ScaffoldMessengerState m =
                           ScaffoldMessenger.of(context);
-                      m.showSnackBar(const SnackBar(
-                        content: Text('Provo a scaricare la mappa…'),
+                      m.showSnackBar(SnackBar(
+                        content: Text(tr('Provo a scaricare la mappa…')),
                         duration: Duration(seconds: 2),
                       ));
                       final String esito = await const MapTileService().prova();
@@ -652,22 +673,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
 
             // ------------------------------------------------ registrazione
-            const SectionTitle('Registrazione'),
+            SectionTitle(tr('Registrazione')),
             InsetList(
               children: <Widget>[
                 _Interruttore(
                   icon: Icons.screen_lock_portrait_rounded,
                   color: p.green,
-                  title: 'Registra a schermo spento',
-                  subtitle: 'Con il telefono in tasca. C\'è una notifica.',
+                  title: tr('Registra a schermo spento'),
+                  subtitle: tr("Con il telefono in tasca. C'è una notifica."),
                   value: settings.backgroundTrackingEnabled,
                   onChanged: provider.setBackgroundTracking,
                 ),
                 _Interruttore(
                   icon: Icons.light_mode_rounded,
                   color: p.blue,
-                  title: 'Schermo sempre acceso',
-                  subtitle: 'Solo mentre registri',
+                  title: tr('Schermo sempre acceso'),
+                  subtitle: tr('Solo mentre registri'),
                   value: settings.keepScreenOn,
                   onChanged: provider.setKeepScreenOn,
                 ),
@@ -676,8 +697,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.battery_alert_rounded,
                     color: p.orange,
                   ),
-                  title: 'Corse che si interrompono',
-                  subtitle: 'Come impedire al telefono di chiudere l\'app',
+                  title: tr('Corse che si interrompono'),
+                  subtitle: tr("Come impedire al telefono di chiudere l'app"),
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.battery),
                 ),
@@ -694,8 +715,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Spenta: se esci dall\'app o spegni lo schermo, la '
-                        'corsa si interrompe.',
+                        tr("Spenta: se esci dall'app o spegni lo schermo, la corsa si interrompe."),
                         style: AppText.caption.copyWith(color: p.red),
                       ),
                     ),
@@ -704,7 +724,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
 
             // ---------------------------------------------- falcata completa
-            const SectionTitle('Falcata completa'),
+            SectionTitle(tr('Falcata completa')),
             InsetList(
               children: <Widget>[
                 AppListRow(
@@ -712,8 +732,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: Icons.workspace_premium_rounded,
                     color: p.accent,
                   ),
-                  title: 'Cosa è gratis e cosa si paga',
-                  subtitle: 'Il piano, i passi e il carico: una volta sola',
+                  title: tr('Cosa è gratis e cosa si paga'),
+                  subtitle: tr('Il piano, i passi e il carico: una volta sola'),
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.unlock),
                 ),
@@ -736,12 +756,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 children: <Widget>[
                   Text(
-                    '${RunCoachApp.appName} · versione ${RunCoachApp.version}',
+                    tr('{appName} · versione {version}', <String, Object?>{'appName': RunCoachApp.appName, 'version': RunCoachApp.version}),
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    RunCoachApp.credit,
+                    tr('Creata da Carlo Di Luigi'),
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                 ],

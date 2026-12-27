@@ -14,6 +14,7 @@ import 'activity_history_screen.dart';
 import 'home_screen.dart';
 import 'plan_screen.dart';
 import 'you_screen.dart';
+import '../l10n/lingua.dart';
 
 /// FALCATA A SCHEDE
 /// ================
@@ -97,8 +98,8 @@ class MainShellState extends State<MainShell> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Premi di nuovo Indietro per uscire'),
+        SnackBar(
+          content: Text(tr('Premi di nuovo Indietro per uscire')),
           duration: Duration(seconds: 2),
         ),
       );
@@ -167,21 +168,21 @@ class _BarraSchede extends StatelessWidget {
                 _Scheda(
                   icon: Icons.home_outlined,
                   iconOn: Icons.home_rounded,
-                  label: 'Oggi',
+                  label: tr('Oggi'),
                   on: tab == MainShell.oggi,
                   onTap: () => onTab(MainShell.oggi),
                 ),
                 _Scheda(
                   icon: Icons.calendar_month_outlined,
                   iconOn: Icons.calendar_month_rounded,
-                  label: 'Piano',
+                  label: tr('Piano'),
                   on: tab == MainShell.piano,
                   onTap: () => onTab(MainShell.piano),
                 ),
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: 'Corri',
+                    label: tr('Corri'),
                     child: InkResponse(
                       onTap: onCorri,
                       radius: 34,
@@ -203,7 +204,7 @@ class _BarraSchede extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'CORRI',
+                            tr('CORRI'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
@@ -219,14 +220,14 @@ class _BarraSchede extends StatelessWidget {
                 _Scheda(
                   icon: Icons.bar_chart_rounded,
                   iconOn: Icons.bar_chart_rounded,
-                  label: 'Corse',
+                  label: tr('Corse'),
                   on: tab == MainShell.corse,
                   onTap: () => onTab(MainShell.corse),
                 ),
                 _Scheda(
                   icon: Icons.person_outline_rounded,
                   iconOn: Icons.person_rounded,
-                  label: 'Tu',
+                  label: tr('Tu'),
                   on: tab == MainShell.tu,
                   onTap: () => onTab(MainShell.tu),
                 ),
@@ -388,7 +389,7 @@ Future<void> showCorriSheet(BuildContext context) {
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 12),
                 child: Text(
-                  'COME CORRI ADESSO?',
+                  tr('COME CORRI ADESSO?'),
                   style: AppText.label.copyWith(color: p.inkSoft),
                 ),
               ),
@@ -396,7 +397,7 @@ Future<void> showCorriSheet(BuildContext context) {
                 voce(
                   icon: Icons.flag_rounded,
                   color: WorkoutColors.work,
-                  title: 'La seduta di oggi',
+                  title: tr('La seduta di oggi'),
                   subtitle: seduta.title,
                   forte: true,
                   onTap: () =>
@@ -405,29 +406,29 @@ Future<void> showCorriSheet(BuildContext context) {
               voce(
                 icon: Icons.directions_run_rounded,
                 color: p.blue,
-                title: 'Corsa libera',
-                subtitle: 'Parti e basta: la voce ti dice passo e chilometri',
+                title: tr('Corsa libera'),
+                subtitle: tr('Parti e basta: la voce ti dice passo e chilometri'),
                 onTap: () => nav.pushNamed(AppRoutes.run),
               ),
               voce(
                 icon: Icons.repeat_rounded,
                 color: p.orange,
-                title: 'Un allenamento salvato',
-                subtitle: 'Ripetute, progressivi, i tuoi allenamenti',
+                title: tr('Un allenamento salvato'),
+                subtitle: tr('Ripetute, progressivi, i tuoi allenamenti'),
                 onTap: () => nav.pushNamed(AppRoutes.workoutLibrary),
               ),
               voce(
                 icon: Icons.fitness_center_rounded,
                 color: forzaViola,
-                title: 'Forza per correre',
-                subtitle: 'A casa, a corpo libero, guidata dalla voce',
+                title: tr('Forza per correre'),
+                subtitle: tr('A casa, a corpo libero, guidata dalla voce'),
                 onTap: () => nav.pushNamed(AppRoutes.forza),
               ),
               voce(
                 icon: Icons.edit_note_rounded,
                 color: p.inkSoft,
-                title: 'Corsa fatta senza telefono',
-                subtitle: 'Tapis roulant o uscita senza GPS: la scrivi a mano',
+                title: tr('Corsa fatta senza telefono'),
+                subtitle: tr("Per quando il telefono non c'era: la scrivi a mano. Il tapis si registra da Corri"),
                 onTap: () => nav.pushNamed(AppRoutes.manualRun),
               ),
             ],

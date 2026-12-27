@@ -1,3 +1,5 @@
+import '../l10n/lingua.dart';
+
 /// Quanto tempo hai per correre, giorno per giorno.
 ///
 /// PERCHE' SERVE
@@ -115,6 +117,18 @@ class WeeklyAvailability {
 
   /// Nome del giorno. 1 = lunedi'.
   static String dayName(int weekday) {
+    if (Lingua.inglese) {
+      const List<String> en = <String>[
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ];
+      return en[(weekday - 1).clamp(0, 6)];
+    }
     const List<String> names = <String>[
       'Lunedì',
       'Martedì',
@@ -128,6 +142,18 @@ class WeeklyAvailability {
   }
 
   static String dayShort(int weekday) {
+    if (Lingua.inglese) {
+      const List<String> en = <String>[
+        'Mon',
+        'Tue',
+        'Wed',
+        'Thu',
+        'Fri',
+        'Sat',
+        'Sun',
+      ];
+      return en[(weekday - 1).clamp(0, 6)];
+    }
     const List<String> names = <String>[
       'Lun',
       'Mar',
@@ -142,7 +168,7 @@ class WeeklyAvailability {
 
   /// Come si legge un tempo: "1:30" invece di "90 minuti".
   static String formatMinutes(int minutes) {
-    if (minutes <= 0) return 'Riposo';
+    if (minutes <= 0) return tr('Riposo');
     if (minutes < 60) return '$minutes min';
     final int h = minutes ~/ 60;
     final int m = minutes % 60;

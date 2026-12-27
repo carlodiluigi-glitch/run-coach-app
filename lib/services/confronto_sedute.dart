@@ -6,6 +6,7 @@ import 'elevation_service.dart';
 import 'recupero_cuore.dart';
 import 'route_windows.dart';
 import 'session_classifier.dart';
+import '../l10n/lingua.dart';
 
 /// Il confronto con le sedute uguali: "4 × 2000 m" con le altre 4 × 2000 m
 /// (o 3 × 2000 m), il lento di 8 km con gli altri lenti di quella lunghezza.
@@ -150,7 +151,7 @@ class ConfrontoService {
       data: a.startTime,
       famiglia: FamigliaSeduta.lento,
       chiave: 'lento',
-      etichetta: 'Lento di ${km.toStringAsFixed(1).replaceAll('.', ',')} km',
+      etichetta: 'Lento di ${km.toStringAsFixed(1).replaceAll('.', Lingua.virgola)} km',
       metri: a.distanceMeters,
       passo: a.durationSeconds / km,
       passoInPiano: PassoInPiano.di(a.route),

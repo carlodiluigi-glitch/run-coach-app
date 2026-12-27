@@ -3,6 +3,7 @@ import '../models/running_activity.dart';
 import 'recupero_cuore.dart';
 import 'session_classifier.dart';
 import 'training_load_engine.dart';
+import '../l10n/lingua.dart';
 
 /// Quanto sei pronto oggi, da 0 a 100.
 enum ReadinessBand { rest, easy, normal, ready }
@@ -11,13 +12,13 @@ extension ReadinessBandInfo on ReadinessBand {
   String get label {
     switch (this) {
       case ReadinessBand.rest:
-        return 'Riposo';
+        return tr('Riposo');
       case ReadinessBand.easy:
-        return 'Solo facile';
+        return tr('Solo facile');
       case ReadinessBand.normal:
-        return 'Normale';
+        return tr('Normale');
       case ReadinessBand.ready:
-        return 'Pronto';
+        return tr('Pronto');
     }
   }
 
@@ -51,9 +52,9 @@ class Readiness {
   final bool blockedByPain;
 
   String get confidenceLabel {
-    if (confidence >= 0.6) return 'buona';
-    if (confidence >= 0.3) return 'media';
-    return 'debole';
+    if (confidence >= 0.6) return tr('buona');
+    if (confidence >= 0.3) return tr('media');
+    return tr('debole');
   }
 }
 
@@ -134,12 +135,11 @@ class ReadinessEngine {
     if (ratio != null && load.isReliable) {
       frescoNorm = ((1.45 - ratio) / 0.7).clamp(0.0, 1.0);
       if (ratio >= 1.35) {
-        motivi.add('Il carico delle ultime settimane è molto sopra il tuo '
-            'abituale');
+        motivi.add(tr('Il carico delle ultime settimane è molto sopra il tuo abituale'));
       } else if (ratio >= 1.15) {
-        motivi.add('Stai portando più carico del solito');
+        motivi.add(tr('Stai portando più carico del solito'));
       } else if (ratio <= 0.8) {
-        motivi.add('Sei scarico: il carico recente è sotto il tuo abituale');
+        motivi.add(tr('Sei scarico: il carico recente è sotto il tuo abituale'));
       }
     }
 
@@ -148,12 +148,12 @@ class ReadinessEngine {
     if (checkIn != null) {
       checkNorm = checkIn.normalised;
       if (checkIn.legs <= 2) {
-        motivi.add('Hai dichiarato gambe pesanti');
+        motivi.add(tr('Hai dichiarato gambe pesanti'));
       } else if (checkIn.legs >= 5) {
-        motivi.add('Hai dichiarato gambe ottime');
+        motivi.add(tr('Hai dichiarato gambe ottime'));
       }
-      if (checkIn.sleep <= 2) motivi.add('Hai dormito male');
-      if (checkIn.motivation <= 2) motivi.add('Poca voglia di correre');
+      if (checkIn.sleep <= 2) motivi.add(tr('Hai dormito male'));
+      if (checkIn.motivation <= 2) motivi.add(tr('Poca voglia di correre'));
     }
 
     // --------------------------------------------------------- 3. recupero
@@ -176,11 +176,11 @@ class ReadinessEngine {
         final int giorni =
             (giornoOggi.difference(giornoQualita).inHours / 24).round();
         if (giorni <= 0) {
-          motivi.add('Oggi hai già fatto una seduta di qualità');
+          motivi.add(tr('Oggi hai già fatto una seduta di qualità'));
         } else if (giorni == 1) {
-          motivi.add('Ieri hai fatto una seduta di qualità');
+          motivi.add(tr('Ieri hai fatto una seduta di qualità'));
         } else {
-          motivi.add('La seduta dura è di due giorni fa');
+          motivi.add(tr('La seduta dura è di due giorni fa'));
         }
       }
     }
@@ -231,13 +231,13 @@ class ReadinessEngine {
         punteggio -= 10;
         motivi.insert(
           0,
-          'Nell\'ultima corsa il battito era $battiti più alto del solito '
-          'a parità di passo: stanchezza, poco sonno, caldo o un malanno',
+          tr("Nell'ultima corsa il battito era {battiti} più alto del solito a parità "
+              'di passo: stanchezza, poco sonno, caldo o un malanno', <String, Object?>{'battiti': battiti}),
         );
       } else if (deriva >= driftMildBpm) {
         punteggio -= 5;
-        motivi.add('Nell\'ultima corsa il battito era un po\' più alto del '
-            'solito a parità di passo (+$battiti)');
+        motivi.add(tr("Nell'ultima corsa il battito era un po' più alto del solito a parità di "
+                       'passo (+{battiti})', <String, Object?>{'battiti': battiti}));
       } else if (deriva <= driftLowBpm && heartDriftAfterQuality) {
         // NELLE RIPETUTE IL CUORE NON E' SALITO
         //
@@ -247,12 +247,12 @@ class ReadinessEngine {
         // Tre ripetute da 1600 "molto affaticato" a 146-149 erano proprio
         // questo. Quindi qui si toglie, non si aggiunge.
         punteggio -= 5;
-        motivi.add('Nelle ripetute dell\'ultima corsa il battito è rimasto '
-            'più basso del solito: da stanchi il cuore non sale');
+        motivi.add(tr("Nelle ripetute dell'ultima corsa il battito è rimasto più basso del "
+                       'solito: da stanchi il cuore non sale'));
       } else if (deriva <= driftLowBpm) {
         punteggio += 3;
-        motivi.add('Nell\'ultima corsa il battito era più basso del solito '
-            'a parità di passo: buon segno');
+        motivi.add(tr("Nell'ultima corsa il battito era più basso del solito a parità di passo: "
+                       'buon segno'));
       }
       punteggio = punteggio.clamp(0, 100);
     }
@@ -265,8 +265,8 @@ class ReadinessEngine {
       punteggio = (punteggio - 8).clamp(0, 100);
       motivi.insert(
         0,
-        'Nel riscaldamento dell\'ultima corsa il cuore era stanco: '
-        'variabilità bassa e battito alto a parità di passo',
+        tr("Nel riscaldamento dell'ultima corsa il cuore era stanco: variabilità "
+            'bassa e battito alto a parità di passo'),
       );
     }
 
@@ -279,8 +279,8 @@ class ReadinessEngine {
     final double? rec = recuperoCuore;
     if (rec != null && rec <= -RecuperoCuore.differenzaSegnale) {
       punteggio = (punteggio - 5).clamp(0, 100);
-      motivi.add('Nelle ultime ripetute il cuore è sceso ${rec.abs().round()} '
-          'battiti meno del solito nel minuto di recupero');
+      motivi.add(tr('Nelle ultime ripetute il cuore è sceso {rec} battiti meno del solito nel '
+                     'minuto di recupero', <String, Object?>{'rec': rec.abs().round()}));
     }
 
     // ----------------------------------------------------------- 4. dolore
@@ -289,13 +289,13 @@ class ReadinessEngine {
       punteggio = punteggio > painCeiling ? painCeiling : punteggio;
       motivi.insert(
         0,
-        'Hai dichiarato un dolore: finché c\'è, niente qualità. '
-        'Nessun altro segnale lo può compensare.',
+        tr("Hai dichiarato un dolore: finché c'è, niente qualità. Nessun altro "
+            'segnale lo può compensare.'),
       );
     }
 
     if (motivi.isEmpty) {
-      motivi.add('Niente di storto: carico, gambe e recupero sono nella norma');
+      motivi.add(tr('Niente di storto: carico, gambe e recupero sono nella norma'));
     }
 
     // ---------------------------------------------------------- confidenza
@@ -308,11 +308,11 @@ class ReadinessEngine {
     confidenza = confidenza.clamp(0.0, 0.95);
 
     if (!load.isReliable) {
-      motivi.add('So ancora poco del tuo carico abituale: servono circa '
-          'quattro settimane di corse registrate');
+      motivi.add(tr('So ancora poco del tuo carico abituale: servono circa quattro settimane '
+                     'di corse registrate'));
     }
     if (checkIn == null) {
-      motivi.add('Senza il check-in di stamattina il numero vale meno');
+      motivi.add(tr('Senza il check-in di stamattina il numero vale meno'));
     }
 
     return Readiness(

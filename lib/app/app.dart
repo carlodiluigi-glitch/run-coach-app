@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/lingua.dart';
 import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
 import 'routes.dart';
@@ -17,7 +18,7 @@ class RunCoachApp extends StatelessWidget {
   /// la prima pagina e' tutta del marchio.
   static const String credit = 'Creata da Carlo Di Luigi';
 
-  static const String version = '2.26.0';
+  static const String version = '2.27.0';
 
   /// Da quale scelta dell'utente dipende il tema.
   ///
@@ -37,20 +38,26 @@ class RunCoachApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeChoice scelta =
-        context.watch<SettingsProvider>().settings.theme;
+    final UserSettings impostazioni = context.watch<SettingsProvider>().settings;
+    final ThemeChoice scelta = impostazioni.theme;
+    // La lingua si decide qui, prima di disegnare qualsiasi cosa: tutte le
+    // frasi dell'app la leggono da Lingua.
+    Lingua.applica(impostazioni.lingua);
     return MaterialApp(
+      // Quando la lingua cambia, l'app si ricostruisce da capo: le frasi
+      // stanno anche in schermate che non si ridisegnerebbero da sole.
+      key: ValueKey<String>(Lingua.codice),
       title: appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: _modo(scelta),
 
-      // L'app e' in italiano, ma i pezzi di interfaccia che arrivano da
-      // Flutter (il calendario, i pulsanti Annulla/OK, i nomi dei mesi)
-      // parlano inglese finche' non glielo si dice. Questi tre delegati
-      // fanno parte dell'SDK: nessuna dipendenza esterna in piu'.
-      locale: const Locale('it'),
+      // I pezzi di interfaccia che arrivano da Flutter (il calendario, i
+      // pulsanti Annulla/OK, i nomi dei mesi) seguono la lingua dell'app.
+      // Questi tre delegati fanno parte dell'SDK: nessuna dipendenza
+      // esterna in piu'.
+      locale: Locale(Lingua.codice),
       supportedLocales: const <Locale>[Locale('it'), Locale('en')],
       localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
         GlobalMaterialLocalizations.delegate,

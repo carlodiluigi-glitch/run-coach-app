@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../utils/formatters.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// La copia automatica che Android fa su Google Drive.
 ///
@@ -108,7 +109,7 @@ class CopiaAndroid {
   static String peso(int byte) {
     final double mb = byte / (1024 * 1024);
     if (mb < 0.1) return 'meno di 0,1 MB';
-    return '${mb.toStringAsFixed(1).replaceAll('.', ',')} MB';
+    return '${mb.toStringAsFixed(1).replaceAll('.', Lingua.virgola)} MB';
   }
 
   /// La frase per la pagina "Copia di sicurezza".

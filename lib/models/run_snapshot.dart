@@ -38,6 +38,7 @@ class RunSnapshot {
     required this.route,
     this.workoutId,
     this.heartRateSamples = const <HeartRateSample>[],
+    this.tapis = false,
   });
 
   final DateTime startTime;
@@ -56,6 +57,9 @@ class RunSnapshot {
 
   /// Il battito annotato fin qui, se c'era la fascia.
   final List<HeartRateSample> heartRateSamples;
+
+  /// `true` se la corsa era sul tapis roulant: la distanza e' del nastro.
+  final bool tapis;
 
   /// Sotto questa soglia non vale la pena proporre il recupero: e' un avvio
   /// per sbaglio, non una corsa.
@@ -79,6 +83,7 @@ class RunSnapshot {
         heartRateSamples: List<HeartRateSample>.from(heartRateSamples),
         heartRateAverage: HeartRateStats.average(heartRateSamples),
         heartRateMax: HeartRateStats.maximum(heartRateSamples),
+        tapis: tapis,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -91,6 +96,7 @@ class RunSnapshot {
         'workoutId': workoutId,
         'laps': laps.map((Lap l) => l.toJson()).toList(),
         'route': route.map((RoutePoint p) => p.toJson()).toList(),
+        if (tapis) 'tapis': true,
         if (heartRateSamples.isNotEmpty)
           'fc': heartRateSamples
               .map((HeartRateSample s) => s.toJson())
@@ -113,6 +119,7 @@ class RunSnapshot {
       name: json['name'] as String? ?? 'Corsa recuperata',
       type: ActivityTypeLabel.fromStorage(json['type'] as String?),
       workoutId: json['workoutId'] as String?,
+      tapis: json['tapis'] as bool? ?? false,
       laps: rawLaps
           .whereType<Map<dynamic, dynamic>>()
           .map((Map<dynamic, dynamic> e) => Lap.fromJson(e.cast<String, dynamic>()))

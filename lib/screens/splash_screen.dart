@@ -9,6 +9,7 @@ import '../app/app.dart';
 import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../providers/settings_provider.dart';
+import '../l10n/lingua.dart';
 
 /// Schermata di apertura: il nome dell'app e il saluto, poi si entra.
 ///
@@ -146,7 +147,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         child: Text(
                           hasName
                               ? settings.settings.greeting
-                              : 'Allenati meglio',
+                              : tr('Allenati meglio'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 17,

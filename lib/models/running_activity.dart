@@ -208,6 +208,7 @@ class RunningActivity {
     this.feedback,
     this.plannedSessionKey,
     this.declared,
+    this.tapis = false,
     // --- Campi predisposti per il futuro (mai inventati) ---
     this.dynamics,
     this.heartRateAverage,
@@ -290,6 +291,20 @@ class RunningActivity {
   /// mentre la data no. Serve a confrontare previsto ed effettivo.
   final String? plannedSessionKey;
 
+  /// `true` se e' una corsa registrata dal vivo sul tapis roulant (dalla
+  /// 2.27): tempo, battito e passi misurati, la distanza calcolata dalla
+  /// velocita' del nastro. Vedi `services/tapis.dart`.
+  ///
+  /// Non e' un tipo a parte perche' una seduta del piano corsa sul tapis
+  /// resta una seduta a fasi, con le sue ripetute e il suo "fatto / non
+  /// fatto": cambia solo da dove viene la distanza.
+  final bool tapis;
+
+  /// `true` se la distanza l'ha data il nastro e non il GPS: sia la corsa sul
+  /// tapis scritta a mano sia quella registrata dal vivo. Vale la regola di
+  /// [ActivityTypeLabel.isManual]: i chilometri contano, la velocita' no.
+  bool get distanzaDalNastro => type.isManual || tapis;
+
   /// Gara o test, se l'atleta l'ha dichiarato. `null` = uscita normale.
   ///
   /// Non si deduce da solo e non si indovina: lo dice l'atleta dal dettaglio
@@ -340,6 +355,8 @@ class RunningActivity {
     String? plannedSessionKey,
     EffortKind? declared,
     bool clearDeclared = false,
+    double? distanceMeters,
+    List<Lap>? laps,
   }) =>
       RunningActivity(
         id: id,
@@ -347,8 +364,8 @@ class RunningActivity {
         name: name ?? this.name,
         type: type,
         durationSeconds: durationSeconds,
-        distanceMeters: distanceMeters,
-        laps: laps,
+        distanceMeters: distanceMeters ?? this.distanceMeters,
+        laps: laps ?? this.laps,
         route: route,
         shoeId: clearShoe ? null : (shoeId ?? this.shoeId),
         workoutId: workoutId,
@@ -364,6 +381,7 @@ class RunningActivity {
         feedback: feedback ?? this.feedback,
         plannedSessionKey: plannedSessionKey ?? this.plannedSessionKey,
         declared: clearDeclared ? null : (declared ?? this.declared),
+        tapis: tapis,
         dynamics: dynamics,
         heartRateAverage: heartRateAverage,
         heartRateMax: heartRateMax,
@@ -391,6 +409,7 @@ class RunningActivity {
         'feedback': feedback?.toJson(),
         'plannedSessionKey': plannedSessionKey,
         'declared': declared?.storageKey,
+        if (tapis) 'tapis': true,
         'dynamics': dynamics?.toJson(),
         'heartRateAverage': heartRateAverage,
         'heartRateMax': heartRateMax,
@@ -442,6 +461,7 @@ class RunningActivity {
           rawFeedback == null ? null : SessionFeedback.fromJson(rawFeedback),
       plannedSessionKey: json['plannedSessionKey'] as String?,
       declared: EffortKindInfo.fromStorage(json['declared'] as String?),
+      tapis: json['tapis'] as bool? ?? false,
       dynamics:
           rawDynamics == null ? null : RunningDynamics.fromJson(rawDynamics),
       heartRateAverage: (json['heartRateAverage'] as num?)?.toInt(),

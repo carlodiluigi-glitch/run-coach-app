@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/tokens.dart';
 import '../services/native_bridge.dart';
 import '../services/storage_service.dart';
+import '../l10n/lingua.dart';
 
 /// La guida veloce: cinque schermate, una per parte dell'app, saltabili.
 ///
@@ -25,38 +26,37 @@ class PaginaGuida {
   final String testo;
 }
 
-const List<PaginaGuida> pagineGuida = <PaginaGuida>[
+/// Una funzione e non una costante: le frasi seguono la lingua dell'app.
+List<PaginaGuida> get pagineGuida => <PaginaGuida>[
   PaginaGuida(
     icona: Icons.wb_sunny_rounded,
-    titolo: 'Oggi',
-    testo: 'La seduta di oggi, la tua forma e la settimana. Ogni giorno si '
-        'parte da qui.',
+    titolo: tr('Oggi'),
+    testo: tr('La seduta di oggi, la tua forma e la settimana. Ogni giorno si parte da '
+               'qui.'),
   ),
   PaginaGuida(
     icona: Icons.play_arrow_rounded,
-    titolo: 'CORRI',
-    testo: 'Il pulsante in mezzo. La seduta del piano parte già pronta e la '
-        'voce ti guida passo per passo. Da qui anche la corsa libera e la '
-        'forza a casa.',
+    titolo: tr('CORRI'),
+    testo: tr('Il pulsante in mezzo. La seduta del piano parte già pronta e la voce ti '
+               'guida passo per passo. Da qui anche la corsa libera e la forza a casa.'),
   ),
   PaginaGuida(
     icona: Icons.calendar_month_rounded,
-    titolo: 'Piano',
-    testo: 'Tutte le settimane fino alla gara. Puoi spostare i giorni, '
-        'aggiungere una gara, cambiare metodo o dire "Mi sono fermato" se '
-        'stai male.',
+    titolo: tr('Piano'),
+    testo: tr('Tutte le settimane fino alla gara. Puoi spostare i giorni, aggiungere una '
+               'gara, cambiare metodo o dire "Mi sono fermato" se stai male.'),
   ),
   PaginaGuida(
     icona: Icons.show_chart_rounded,
-    titolo: 'Storico',
-    testo: 'Ogni corsa con passo, battito e salite. Sotto trovi il recupero '
-        'del cuore e il confronto con le sedute uguali.',
+    titolo: tr('Storico'),
+    testo: tr('Ogni corsa con passo, battito e salite. Sotto trovi il recupero del cuore '
+               'e il confronto con le sedute uguali.'),
   ),
   PaginaGuida(
     icona: Icons.person_rounded,
-    titolo: 'Tu',
-    testo: 'Forma, record, scarpe, fascia cardio, copia di sicurezza e '
-        'impostazioni. Da qui puoi anche riaprire questa guida.',
+    titolo: tr('Tu'),
+    testo: tr('Forma, record, scarpe, fascia cardio, copia di sicurezza e impostazioni. '
+               'Da qui puoi anche riaprire questa guida.'),
   ),
 ];
 
@@ -122,7 +122,7 @@ class _GuidaVeloceState extends State<_GuidaVeloce> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Salta'),
+                child: Text(tr('Salta')),
               ),
             ),
             Expanded(
@@ -189,7 +189,7 @@ class _GuidaVeloceState extends State<_GuidaVeloce> {
                     backgroundColor: p.accent,
                     foregroundColor: p.onAccent,
                   ),
-                  child: Text(ultima ? 'Inizia' : 'Avanti'),
+                  child: Text(ultima ? tr('Inizia') : tr('Avanti')),
                 ),
               ),
             ),
@@ -208,13 +208,13 @@ const String linkFalcata =
 
 /// Il messaggio per consigliare Falcata a un amico.
 String testoConsiglio() =>
-    'Corro con Falcata: un coach di corsa con il piano fino alla gara, la '
-    'voce che ti guida e la fascia cardio. Prova: $linkFalcata';
+    tr('Corro con Falcata: un coach di corsa con il piano fino alla gara, la voce '
+        'che ti guida e la fascia cardio. Prova: {linkFalcata}', <String, Object?>{'linkFalcata': linkFalcata});
 
 /// Apre il pannello di condivisione con il messaggio.
 Future<void> consigliaFalcata({NativeBridge? bridge}) =>
     (bridge ?? NativeBridge())
-        .condividiTesto(testoConsiglio(), titolo: 'Consiglia Falcata');
+        .condividiTesto(testoConsiglio(), titolo: tr('Consiglia Falcata'));
 
 /// Apre Falcata sul Play Store, per una recensione. Nessun premio in cambio:
 /// Google lo vieta, e una recensione vale se e' sincera.
@@ -308,7 +308,7 @@ class _PassaparolaCardState extends State<PassaparolaCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Ti piace Falcata?',
+              tr('Ti piace Falcata?'),
               style: AppText.body.copyWith(
                 color: p.ink,
                 fontWeight: FontWeight.w700,
@@ -316,8 +316,8 @@ class _PassaparolaCardState extends State<PassaparolaCard> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Hai già fatto ${widget.corse} corse. Una recensione sincera o '
-              'un messaggio a chi corre con te aiutano Falcata a crescere.',
+              tr('Hai già fatto {corse} corse. Una recensione sincera o un messaggio a chi '
+                  'corre con te aiutano Falcata a crescere.', <String, Object?>{'corse': widget.corse}),
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 12),
@@ -335,7 +335,7 @@ class _PassaparolaCardState extends State<PassaparolaCard> {
                     foregroundColor: p.onAccent,
                   ),
                   icon: const Icon(Icons.star_rounded, size: 18),
-                  label: const Text('Valuta'),
+                  label: Text(tr('Valuta')),
                 ),
                 OutlinedButton.icon(
                   onPressed: () async {
@@ -343,13 +343,13 @@ class _PassaparolaCardState extends State<PassaparolaCard> {
                     await _segna('fatto');
                   },
                   icon: const Icon(Icons.share_rounded, size: 18),
-                  label: const Text('Consiglia'),
+                  label: Text(tr('Consiglia')),
                 ),
                 TextButton(
                   onPressed: () => _segna(
                     'dopo:${DateTime.now().millisecondsSinceEpoch}',
                   ),
-                  child: const Text('Non ora'),
+                  child: Text(tr('Non ora')),
                 ),
               ],
             ),

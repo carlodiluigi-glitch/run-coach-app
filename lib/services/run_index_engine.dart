@@ -465,7 +465,7 @@ class RunIndexEngine {
       // [ActivityTypeLabel.isManual]: in breve, i nastri sbagliano del cinque
       // o dieci per cento e da qui non c'e' modo di accorgersene. I chilometri
       // contano lo stesso - volume, carico, scarpe - ma la velocita' no.
-      if (activity.type.isManual) continue;
+      if (activity.distanzaDalNastro) continue;
 
       if (activity.route.length < 2) continue;
 

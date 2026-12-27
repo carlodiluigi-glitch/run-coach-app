@@ -1,3 +1,5 @@
+import '../l10n/lingua.dart';
+
 /// Come stai stamattina, prima di correre.
 ///
 /// PERCHE' TRE DOMANDE E NON DIECI
@@ -62,15 +64,15 @@ class DailyCheckIn {
   static String scaleLabel(int value) {
     switch (value.clamp(min, max)) {
       case 1:
-        return 'Male';
+        return tr('Male');
       case 2:
-        return 'Così così';
+        return tr('Così così');
       case 3:
-        return 'Normale';
+        return tr('Normale');
       case 4:
-        return 'Bene';
+        return tr('Bene');
       default:
-        return 'Benissimo';
+        return tr('Benissimo');
     }
   }
 

@@ -20,12 +20,15 @@ import '../services/heart_model.dart';
 import '../services/heart_rate.dart';
 import '../services/permission_service.dart';
 import '../services/storage_service.dart';
+import '../services/tapis.dart';
 import '../services/native_bridge.dart';
 import '../services/warmup_check.dart';
 import '../services/workout_engine.dart';
 import '../utils/formatters.dart';
 import '../utils/speech_formatters.dart';
+import '../utils/units.dart';
 import 'heart_strap_provider.dart';
+import '../l10n/lingua.dart';
 
 /// Stato della registrazione.
 enum RunState { idle, ready, running, paused, finished }
@@ -93,6 +96,53 @@ class RunningProvider extends ChangeNotifier {
 
   /// Dopo quanto silenzio della fascia lo si dice a voce.
   static const int heartSilenceSeconds = 20;
+
+  // --------------------------------------------------------- il tapis roulant
+  //
+  // Vedi `services/tapis.dart`. Al chiuso il GPS non serve: la distanza e'
+  // la velocita' del nastro per il tempo, e la velocita' la dice chi corre.
+  bool _tapis = false;
+  double _tapisMps = Tapis.partenzaMps;
+
+  /// Fin dove e' gia' stata contata la distanza, in millisecondi del
+  /// cronometro. Si conta sul cronometro e non sui giri del ticker: se il
+  /// telefono rallenta un giro, il tempo non si perde.
+  int _tapisContatoMs = 0;
+
+  /// `true` se questa corsa e' sul tapis roulant.
+  bool get tapis => _tapis;
+
+  /// La velocita' del nastro adesso, in metri al secondo.
+  double get tapisMps => _tapisMps;
+
+  /// Sceglie, prima dello START, se si corre sul tapis. Sul tapis il GPS di
+  /// anteprima si spegne: al chiuso consuma e basta.
+  void impostaTapis(bool attivo) {
+    if (isActive || _tapis == attivo) return;
+    _tapis = attivo;
+    if (attivo) {
+      unawaited(_stopGpsStream());
+    } else if (_gpsAvailability.isReady) {
+      unawaited(_startGpsStream());
+    }
+    notifyListeners();
+  }
+
+  /// Cambia la velocita' del nastro. I metri fatti fin qui si contano con
+  /// quella vecchia, da adesso con quella nuova.
+  void impostaVelocitaTapis(double mps) {
+    _contaTapis();
+    _tapisMps = Tapis.arrotonda(mps, activeUnits);
+    notifyListeners();
+  }
+
+  void _contaTapis() {
+    final int ora = _stopwatch.elapsedMilliseconds;
+    final int trascorsi = ora - _tapisContatoMs;
+    _tapisContatoMs = ora;
+    if (!_tapis || _state != RunState.running || trascorsi <= 0) return;
+    _distanceMeters += _tapisMps * trascorsi / 1000.0;
+  }
 
   // ------------------------------------------------------------------ stato
   RunState _state = RunState.idle;
@@ -276,6 +326,9 @@ class RunningProvider extends ChangeNotifier {
   /// Usare la finestra invece dell'ultimo singolo punto rende il valore molto
   /// piu' stabile e leggibile mentre si corre.
   double? get currentPaceSecPerKm {
+    // Sul tapis il passo e' quello del nastro, senza aspettare che la
+    // finestra si riempia: cambiata la velocita', il passo cambia subito.
+    if (_tapis) return 1000.0 / _tapisMps;
     if (_paceWindow.length < 2) return null;
     final _PaceSample first = _paceWindow.first;
     final _PaceSample last = _paceWindow.last;
@@ -313,11 +366,12 @@ class RunningProvider extends ChangeNotifier {
   ActivityType get activityType =>
       hasWorkout ? ActivityType.workout : ActivityType.free;
 
+
   String get activityName {
     if (_switchedToEasy) {
       return 'Lento (al posto di ${_switchedFrom ?? 'una seduta'})';
     }
-    return _workout?.name ?? 'Corsa libera';
+    return _workout?.name ?? (_tapis ? tr('Tapis roulant') : 'Corsa libera');
   }
 
   // ------------------------------------------- il controllo nel riscaldamento
@@ -432,11 +486,15 @@ class RunningProvider extends ChangeNotifier {
   Future<bool> start({Workout? workout, HeartModel? heart}) async {
     if (isActive) return true;
 
-    final GpsAvailability availability = await _permissions.checkAndRequest();
-    _gpsAvailability = availability;
-    if (!availability.isReady) {
-      notifyListeners();
-      return false;
+    // Sul tapis il GPS non serve: niente permesso della posizione.
+    if (!_tapis) {
+      final GpsAvailability availability =
+          await _permissions.checkAndRequest();
+      _gpsAvailability = availability;
+      if (!availability.isReady) {
+        notifyListeners();
+        return false;
+      }
     }
 
     _resetInternals();
@@ -484,10 +542,15 @@ class RunningProvider extends ChangeNotifier {
     // Lo stream passa dalla modalita' anteprima a quella di registrazione:
     // con background attivo parte il foreground service con la notifica
     // permanente, che tiene vivo il processo a schermo spento.
-    await _startGpsStream(background: _settings.backgroundTrackingEnabled);
+    // Sul tapis niente GPS, e lo schermo resta acceso sempre: il telefono
+    // sta sul leggio davanti agli occhi, e senza il servizio della posizione
+    // a schermo spento Android potrebbe fermare il conto.
+    if (!_tapis) {
+      await _startGpsStream(background: _settings.backgroundTrackingEnabled);
+    }
     _startTicker();
 
-    if (_settings.keepScreenOn) {
+    if (_settings.keepScreenOn || _tapis) {
       await _native.setKeepScreenOn(true);
     }
 
@@ -509,6 +572,7 @@ class RunningProvider extends ChangeNotifier {
   // ------------------------------------------------------------ pausa/stop
   Future<void> pause() async {
     if (_state != RunState.running) return;
+    _contaTapis();
     _state = RunState.paused;
     _stopwatch.stop();
     // Durante la pausa non si somma distanza: si "dimentica" il riferimento.
@@ -537,6 +601,7 @@ class RunningProvider extends ChangeNotifier {
   Future<RunningActivity?> finish() async {
     if (!isActive) return null;
 
+    _contaTapis();
     _stopwatch.stop();
     _stopTicker();
     await _stopGpsStream();
@@ -575,6 +640,7 @@ class RunningProvider extends ChangeNotifier {
       heartRateSamples: List<HeartRateSample>.from(battito),
       heartRateAverage: HeartRateStats.average(battito),
       heartRateMax: HeartRateStats.maximum(battito),
+      tapis: _tapis,
     );
 
     _state = RunState.finished;
@@ -597,6 +663,9 @@ class RunningProvider extends ChangeNotifier {
     _state = RunState.idle;
     _workout = null;
     _engine = null;
+    // La prossima corsa riparte all'aperto: il tapis si sceglie ogni volta.
+    // La velocita' invece si ricorda, per la prossima volta sul nastro.
+    _tapis = false;
     notifyListeners();
   }
 
@@ -637,6 +706,7 @@ class RunningProvider extends ChangeNotifier {
   }
 
   void _resetInternals() {
+    _tapisContatoMs = 0;
     _filter.reset();
     _stopwatch
       ..stop()
@@ -733,6 +803,9 @@ class RunningProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    // Sul tapis la distanza la fa il nastro: un punto GPS arrivato per
+    // sbaglio (il telefono vicino a una finestra) non deve sommarsi.
+    if (_tapis) return;
 
     // La velocita' del chip e' il dato che misura davvero la distanza: la
     // posizione serve solo a disegnare il percorso e come ripiego. Prima
@@ -808,6 +881,7 @@ class RunningProvider extends ChangeNotifier {
   void _onTick() {
     if (_state != RunState.running) return;
 
+    if (_tapis) _contaTapis();
     _pushPaceSample();
     _readSteps();
     _recordHeart();
@@ -876,12 +950,13 @@ class RunningProvider extends ChangeNotifier {
         savedAt: DateTime.now(),
         elapsedSeconds: elapsedSeconds,
         distanceMeters: _distanceMeters,
-        name: _workout?.name ?? 'Corsa libera',
+        name: activityName,
         type: _workout == null ? ActivityType.free : ActivityType.workout,
         laps: List<Lap>.from(_laps),
         route: List<RoutePoint>.from(_route),
         workoutId: _workout?.id,
         heartRateSamples: _hr.samples,
+        tapis: _tapis,
       );
 
   /// Annota il battito e si accorge se la fascia smette di mandarlo.
@@ -1030,6 +1105,8 @@ class RunningProvider extends ChangeNotifier {
   /// invece, si puo' rimediare - riaprire l'app, togliere il risparmio
   /// energetico - e almeno si sa che quel numero non e' da credere.
   void _checkGpsStall() {
+    // Sul tapis il GPS e' spento apposta: non e' un guasto da annunciare.
+    if (_tapis) return;
     final DateTime? ultimo = _lastFixAt;
     if (ultimo == null) return;
 
@@ -1336,15 +1413,19 @@ class RunningProvider extends ChangeNotifier {
           if (step == null) break;
           _coach.resetPaceAlerts();
           _paceStatus = PaceStatus.unknown;
-          unawaited(_coach.speak(
-            _coach.phrases.stepStart(
-              typeLabel: step.step.type.label,
-              goalLabel: step.step.goalLabel,
-              repetitionIndex: step.repetitionIndex,
-              repetitionTotal: step.repetitionTotal,
-            ),
-            priority: SpeechPriority.high,
-          ));
+          String frase = _coach.phrases.stepStart(
+            typeLabel: step.step.type.label,
+            goalLabel: step.step.goalLabel,
+            repetitionIndex: step.repetitionIndex,
+            repetitionTotal: step.repetitionTotal,
+          );
+          // Sul tapis la cosa che serve sapere e' dove mettere il nastro.
+          if (_tapis) {
+            final String? velocita = Tapis.fraseVelocita(
+                step.step.paceTarget?.centerSecPerKm, activeUnits);
+            if (velocita != null) frase = '$frase $velocita';
+          }
+          unawaited(_coach.speak(frase, priority: SpeechPriority.high));
           break;
         case WorkoutEventType.countdown:
           final int seconds = event.countdownSeconds ?? 0;
@@ -1358,6 +1439,9 @@ class RunningProvider extends ChangeNotifier {
           unawaited(_coach.speak(_coach.phrases.lastMeters(meters.round())));
           break;
         case WorkoutEventType.openingPace:
+          // Sul tapis il passo dei primi metri e' quello del nastro: dirlo
+          // non aggiunge niente a quello che si legge sul display.
+          if (_tapis) break;
           final String? passo = spokenPace(event.paceSecPerKm);
           if (passo == null) break;
           // L'obiettivo si ricorda solo se si e' fuori di piu' di 5 secondi

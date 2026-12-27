@@ -9,6 +9,7 @@ import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// Statistiche di running e primo indicatore di miglioramento.
 ///
@@ -270,7 +271,7 @@ class PeriodVolumeCard extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
               Text(
-                summary.km.toStringAsFixed(1).replaceAll('.', ','),
+                summary.km.toStringAsFixed(1).replaceAll('.', Lingua.virgola),
                 style: AppText.number(60, color: WorkoutColors.work).copyWith(
                   fontWeight: FontWeight.w700,
                   height: 1.0,

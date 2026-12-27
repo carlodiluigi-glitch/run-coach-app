@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../l10n/lingua.dart';
 import '../models/user_settings.dart';
 import '../models/weekly_availability.dart';
 import '../services/audio_coach_service.dart';
@@ -142,6 +143,10 @@ class SettingsProvider extends ChangeNotifier {
   /// Chiaro, scuro, o come il telefono.
   Future<void> setTheme(ThemeChoice choice) =>
       update(_settings.copyWith(theme: choice));
+
+  /// La lingua dell'app. L'app si ridisegna da capo nella nuova lingua.
+  Future<void> setLingua(LinguaScelta scelta) =>
+      update(_settings.copyWith(lingua: scelta));
 
   /// Quanto deve dire la voce a ogni chilometro.
   Future<void> setSpokenDetail(SpokenDetail detail) =>

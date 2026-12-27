@@ -25,6 +25,7 @@ import '../widgets/pausa_piano.dart';
 import '../widgets/workout_blocks.dart';
 import 'activity_history_screen.dart';
 import 'main_shell.dart';
+import '../l10n/lingua.dart';
 
 /// LA SCHEDA "OGGI"
 /// ================
@@ -91,9 +92,7 @@ class HomeScreen extends StatelessWidget {
                       if (plans.hasPlan &&
                           plans.weekFor(DateTime.now()) != null)
                         Text(
-                          'SETTIMANA ${plans.weekFor(DateTime.now())!.number}'
-                          ' DI ${plans.plan!.weeks.length}  ·  '
-                          '${plans.weekFor(DateTime.now())!.phase.labelFor(plans.plan!.config.goal).toUpperCase()}',
+                          tr('SETTIMANA {weekFor} DI {plans}  ·  {weekFor2}', <String, Object?>{'weekFor': plans.weekFor(DateTime.now())!.number, 'plans': plans.plan!.weeks.length, 'weekFor2': plans.weekFor(DateTime.now())!.phase.labelFor(plans.plan!.config.goal).toUpperCase()}),
                           style: AppText.label.copyWith(color: p.inkFaint),
                         ),
                     ],
@@ -104,7 +103,7 @@ class HomeScreen extends StatelessWidget {
                 // forma, impostazioni.
                 Semantics(
                   button: true,
-                  label: 'Tu e impostazioni',
+                  label: tr('Tu e impostazioni'),
                   child: InkResponse(
                     radius: 28,
                     onTap: () {
@@ -307,11 +306,11 @@ class _RiquadroProntezza extends StatelessWidget {
 
     if (!haCarico && oggi == null) {
       return _Riquadro(
-        label: 'PRONTEZZA',
+        label: tr('PRONTEZZA'),
         icon: Icons.favorite_rounded,
         iconColor: p.green,
         value: '--',
-        sub: 'Fai il check-in di stamattina',
+        sub: tr('Fai il check-in di stamattina'),
         subColor: p.accent,
         onTap: apri,
       );
@@ -319,12 +318,12 @@ class _RiquadroProntezza extends StatelessWidget {
     final Readiness r = activities.readiness;
     final Color c = coloreBanda(r.band, p);
     return _Riquadro(
-      label: 'PRONTEZZA',
+      label: tr('PRONTEZZA'),
       icon: Icons.favorite_rounded,
       iconColor: c,
       value: '${r.score}',
       sub: oggi == null
-          ? '${r.band.label} · fai il check-in'
+          ? tr('{label} · fai il check-in', <String, Object?>{'label': r.band.label})
           : r.band.label,
       subColor: c,
       onTap: apri,
@@ -345,11 +344,11 @@ class _RiquadroUltima extends StatelessWidget {
 
     if (last == null) {
       return _Riquadro(
-        label: 'ULTIMA CORSA',
+        label: tr('ULTIMA CORSA'),
         icon: Icons.show_chart_rounded,
         iconColor: p.blue,
         value: '--',
-        sub: 'Nessuna corsa: premi CORRI',
+        sub: tr('Nessuna corsa: premi CORRI'),
       );
     }
     final SessionIntensity? intensita =
@@ -382,11 +381,11 @@ class _RiquadroPassi extends StatelessWidget {
 
     if (!steps.available) {
       return _Riquadro(
-        label: 'PASSI',
+        label: tr('PASSI'),
         icon: Icons.directions_walk_rounded,
         iconColor: verde,
         value: '--',
-        sub: 'Tocca per dare il permesso al contapassi',
+        sub: tr('Tocca per dare il permesso al contapassi'),
         subColor: p.accent,
         onTap: () => steps.askPermission(),
       );
@@ -396,15 +395,15 @@ class _RiquadroPassi extends StatelessWidget {
     final DaySteps? diIeri =
         steps.stepsOn(DateTime(oggi.year, oggi.month, oggi.day - 1));
     return _Riquadro(
-      label: 'PASSI',
+      label: tr('PASSI'),
       icon: Icons.directions_walk_rounded,
       iconColor: verde,
       value: diOggi == null ? '--' : formatThousands(diOggi.steps),
       sub: diOggi == null
-          ? 'Il conto parte da adesso'
+          ? tr('Il conto parte da adesso')
           : diIeri == null
-              ? 'oggi'
-              : 'ieri ${formatThousands(diIeri.steps)}',
+              ? tr('oggi')
+              : tr('ieri {formatThousands}', <String, Object?>{'formatThousands': formatThousands(diIeri.steps)}),
       onTap: () => steps.refresh(),
     );
   }
@@ -424,19 +423,17 @@ class _RiquadroForma extends StatelessWidget {
     const Color viola = Color(0xFF6E5BD8);
 
     return _Riquadro(
-      label: 'FORMA',
+      label: tr('FORMA'),
       icon: Icons.speed_rounded,
       iconColor: viola,
       value: indice == null
           ? '--'
-          : indice.toStringAsFixed(1).replaceAll('.', ','),
+          : indice.toStringAsFixed(1).replaceAll('.', Lingua.virgola),
       sub: indice == null
-          ? 'Servono ancora un po\' di corse'
+          ? tr("Servono ancora un po' di corse")
           : cambio == null
-              ? 'indice di forma'
-              : '${cambio >= 0 ? '▲' : '▼'} '
-                  '${cambio.abs().toStringAsFixed(1).replaceAll('.', ',')}% '
-                  'indice di forma',
+              ? tr('indice di forma')
+              : tr('{cambio} {cambio2}% indice di forma', <String, Object?>{'cambio': cambio >= 0 ? '▲' : '▼', 'cambio2': cambio.abs().toStringAsFixed(1).replaceAll('.', Lingua.virgola)}),
       subColor: cambio == null ? null : (cambio >= 0 ? p.green : p.red),
       onTap: () => Navigator.of(context).pushNamed(AppRoutes.fitness),
     );
@@ -479,7 +476,7 @@ class _RecoveryCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Ho trovato una corsa interrotta',
+                    tr('Ho trovato una corsa interrotta'),
                     style: AppText.title.copyWith(color: p.ink, fontSize: 17),
                   ),
                 ),
@@ -494,9 +491,9 @@ class _RecoveryCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'L\'app si è chiusa mentre registravi. Questo è quello che '
-              'era stato misurato fino a quel momento: gli ultimi secondi '
-              'prima della chiusura non ci sono.',
+              tr("L'app si è chiusa mentre registravi. Questo è quello che era stato "
+                  'misurato fino a quel momento: gli ultimi secondi prima della chiusura non '
+                  'ci sono.'),
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 14),
@@ -511,7 +508,7 @@ class _RecoveryCard extends StatelessWidget {
                         backgroundColor: p.accent,
                         foregroundColor: p.onAccent,
                       ),
-                      child: const Text('Salvala'),
+                      child: Text(tr('Salvala')),
                     ),
                   ),
                 ),
@@ -521,7 +518,7 @@ class _RecoveryCard extends StatelessWidget {
                   child: TextButton(
                     onPressed: () => activities.discardRecovered(),
                     child: Text(
-                      'Butta',
+                      tr('Butta'),
                       style: TextStyle(color: p.inkFaint),
                     ),
                   ),
@@ -600,7 +597,7 @@ class _OggiCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 9),
                   Text(
-                    conPiano ? 'Riposo' : 'Non hai un piano',
+                    conPiano ? tr('Riposo') : tr('Non hai un piano'),
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                 ],
@@ -608,12 +605,11 @@ class _OggiCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 conPiano
-                    ? 'Il riposo è quando il corpo trasforma in allenamento '
-                        'quello che hai corso. Saltarlo non ti rende più '
-                        'allenato: ti rende più stanco alla prossima seduta.'
-                    : 'Falcata può scriverti le settimane sui giorni e sul '
-                        'tempo che hai davvero, con i passi calcolati sulla tua '
-                        'forma di adesso.',
+                    ? tr('Il riposo è quando il corpo trasforma in allenamento quello che hai '
+                          'corso. Saltarlo non ti rende più allenato: ti rende più stanco alla '
+                          'prossima seduta.')
+                    : tr('Falcata può scriverti le settimane sui giorni e sul tempo che hai '
+                          'davvero, con i passi calcolati sulla tua forma di adesso.'),
                 style: AppText.body.copyWith(color: p.inkSoft),
               ),
               if (!conPiano) ...<Widget>[
@@ -628,7 +624,7 @@ class _OggiCard extends StatelessWidget {
                       foregroundColor: p.onAccent,
                     ),
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('Crea un piano'),
+                    label: Text(tr('Crea un piano')),
                   ),
                 ),
               ],
@@ -663,7 +659,7 @@ class _OggiIntestazione extends StatelessWidget {
 
     return Row(
       children: <Widget>[
-        Text('OGGI', style: AppText.label.copyWith(color: p.inkFaint)),
+        Text(tr('OGGI'), style: AppText.label.copyWith(color: p.inkFaint)),
         const Spacer(),
         if (mostraProntezza)
           GestureDetector(
@@ -751,19 +747,18 @@ class _WeekCard extends StatelessWidget {
       ratio = stats.weekKm / bersaglio;
       final double restano = bersaglio - stats.weekKm;
       note = restano <= 0.5
-          ? 'Settimana completata: ${bersaglio.toStringAsFixed(0)} km fatti'
-          : 'di ${bersaglio.toStringAsFixed(0)} km previsti  ·  '
-              'restano ${restano.toStringAsFixed(0)}';
+          ? tr('Settimana completata: {bersaglio} km fatti', <String, Object?>{'bersaglio': bersaglio.toStringAsFixed(0)})
+          : tr('di {bersaglio} km previsti  ·  restano {restano}', <String, Object?>{'bersaglio': bersaglio.toStringAsFixed(0), 'restano': restano.toStringAsFixed(0)});
     } else if (hasHistory) {
       ratio = stats.weekKm / riferimento;
       note = stats.weekKm >= riferimento
-          ? 'Sopra le tue ${riferimento.toStringAsFixed(0)} km di solito'
-          : 'Di solito fai ${riferimento.toStringAsFixed(0)} km a settimana';
+          ? tr('Sopra le tue {riferimento} km di solito', <String, Object?>{'riferimento': riferimento.toStringAsFixed(0)})
+          : tr('Di solito fai {riferimento} km a settimana', <String, Object?>{'riferimento': riferimento.toStringAsFixed(0)});
     } else {
       ratio = stats.weekKm > 0 ? 1.0 : 0.0;
       note = stats.weekKm > 0
-          ? 'Ancora poche settimane per un confronto'
-          : 'La prima corsa della settimana la decidi tu';
+          ? tr('Ancora poche settimane per un confronto')
+          : tr('La prima corsa della settimana la decidi tu');
     }
 
     return AppCard(
@@ -784,7 +779,7 @@ class _WeekCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  'QUESTA SETTIMANA',
+                  tr('QUESTA SETTIMANA'),
                   style: AppText.label.copyWith(color: p.inkFaint),
                 ),
                 const SizedBox(height: 7),
@@ -808,8 +803,8 @@ class _WeekCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Text(
                       stats.weekActivities == 1
-                          ? '1 uscita'
-                          : '${stats.weekActivities} uscite',
+                          ? tr('1 uscita')
+                          : tr('{weekActivities} uscite', <String, Object?>{'weekActivities': stats.weekActivities}),
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),
                   ],
@@ -851,15 +846,14 @@ class _TodayCard extends StatelessWidget {
     final Readiness r = context.watch<ActivityProvider>().readiness;
 
     if (r.blockedByPain) {
-      return 'Hai dichiarato un dolore. Oggi era in programma una seduta di '
-          'qualità: falla diventare un lento, o riposa. Le ripetute su un '
-          'fastidio fanno un danno che nessun allenamento ripaga.';
+      return tr('Hai dichiarato un dolore. Oggi era in programma una seduta di qualità: '
+                 'falla diventare un lento, o riposa. Le ripetute su un fastidio fanno un '
+                 'danno che nessun allenamento ripaga.');
     }
     if (!r.band.allowsQuality) {
-      return 'Prontezza ${r.score} su 100: ${r.reasons.first.toLowerCase()}. '
-          'Se puoi, sposta questa seduta a domani e oggi corri facile: un '
-          'giorno di ritardo non cambia niente, una qualità fatta male '
-          'costa una settimana.';
+      return tr('Prontezza {score} su 100: {toLowerCase}. Se puoi, sposta questa seduta a '
+                 'domani e oggi corri facile: un giorno di ritardo non cambia niente, una '
+                 'qualità fatta male costa una settimana.', <String, Object?>{'score': r.score, 'toLowerCase': r.reasons.first.toLowerCase()});
     }
     return null;
   }
@@ -882,7 +876,7 @@ class _TodayCard extends StatelessWidget {
         session.durationSeconds ?? session.workout?.estimatedSeconds;
     final List<String> meta = <String>[
       if (metri != null) formatDistanceWithUnit(metri, decimals: 1),
-      if (secondi != null) 'circa ${(secondi / 60).round()} min',
+      if (secondi != null) tr('circa {secondi} min', <String, Object?>{'secondi': (secondi / 60).round()}),
     ];
 
     // LA SCHEDA SCURA
@@ -995,10 +989,8 @@ class _TodayCard extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Fatto: ${fatta.name}, '
-                            '${formatDistanceWithUnit(fatta.distanceMeters)} in '
-                            '${formatDuration(fatta.duration)}. Adesso recupera: '
-                            'la fatica di oggi entra nella prontezza di domani.',
+                            tr('Fatto: {name}, {formatDistanceWithUnit} in {formatDuration}. Adesso '
+                                'recupera: la fatica di oggi entra nella prontezza di domani.', <String, Object?>{'name': fatta.name, 'formatDistanceWithUnit': formatDistanceWithUnit(fatta.distanceMeters), 'formatDuration': formatDuration(fatta.duration)}),
                             style: AppText.caption.copyWith(
                               color: WorkoutColors.cardInk,
                               height: 1.35,
@@ -1079,7 +1071,7 @@ class _TodayCard extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('INIZIA'),
+                    label: Text(tr('INIZIA')),
                   ),
                 ),
               ],

@@ -2,6 +2,7 @@ import 'weekly_availability.dart';
 import 'workout.dart';
 import '../utils/id_generator.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// Obiettivo del piano.
 /// `maintenance` e' il piano d'estate: si gareggia spesso, si tiene la forma
@@ -12,17 +13,17 @@ extension RaceGoalInfo on RaceGoal {
   String get label {
     switch (this) {
       case RaceGoal.fitness:
-        return 'Restare in forma';
+        return tr('Restare in forma');
       case RaceGoal.fiveK:
-        return '5 km';
+        return tr('5 km');
       case RaceGoal.tenK:
-        return '10 km';
+        return tr('10 km');
       case RaceGoal.half:
-        return 'Mezza maratona';
+        return tr('Mezza maratona');
       case RaceGoal.marathon:
-        return 'Maratona';
+        return tr('Maratona');
       case RaceGoal.maintenance:
-        return 'Mantenimento';
+        return tr('Mantenimento');
     }
   }
 
@@ -157,9 +158,9 @@ extension PlanMethodInfo on PlanMethod {
   String get label {
     switch (this) {
       case PlanMethod.classic:
-        return 'Classico';
+        return tr('Classico');
       case PlanMethod.norwegian:
-        return 'Norvegese';
+        return tr('Norvegese');
       case PlanMethod.polarized:
         return '80/20';
     }
@@ -169,11 +170,11 @@ extension PlanMethodInfo on PlanMethod {
   String get hint {
     switch (this) {
       case PlanMethod.classic:
-        return 'A fasi: fartlek, soglia, ripetute, passo gara';
+        return tr('A fasi: fartlek, soglia, ripetute, passo gara');
       case PlanMethod.norwegian:
-        return '2-3 sedute appena sotto la soglia, il resto facile';
+        return tr('2-3 sedute appena sotto la soglia, il resto facile');
       case PlanMethod.polarized:
-        return 'Quasi tutto piano, poco ma davvero forte';
+        return tr('Quasi tutto piano, poco ma davvero forte');
     }
   }
 
@@ -181,20 +182,18 @@ extension PlanMethodInfo on PlanMethod {
   String get description {
     switch (this) {
       case PlanMethod.classic:
-        return 'Il metodo a fasi, il più usato: prima si costruisce la base '
-            'con fartlek e allunghi, poi arrivano soglia e ripetute, alla fine '
-            'il passo gara. Va bene per tutti.';
+        return tr('Il metodo a fasi, il più usato: prima si costruisce la base con fartlek e '
+                   'allunghi, poi arrivano soglia e ripetute, alla fine il passo gara. Va '
+                   'bene per tutti.');
       case PlanMethod.norwegian:
-        return 'Ispirato al metodo norvegese, nella versione per chi si allena '
-            'una volta al giorno: due o tre sedute a settimana appena più '
-            'piano della soglia, con recuperi brevi, e tutto il resto facile. '
-            'Niente ripetute a tutta. Si fatica meno per seduta, quindi se ne '
-            'fanno di più.';
+        return tr('Ispirato al metodo norvegese, nella versione per chi si allena una volta '
+                   'al giorno: due o tre sedute a settimana appena più piano della soglia, '
+                   'con recuperi brevi, e tutto il resto facile. Niente ripetute a tutta. Si '
+                   'fatica meno per seduta, quindi se ne fanno di più.');
       case PlanMethod.polarized:
-        return 'L\'80% del tempo molto piano, il 20% davvero forte: ripetute '
-            'da 4 e da 8 minuti sopra la soglia. Niente vie di mezzo: i lenti '
-            'devono essere lenti sul serio, altrimenti il metodo non '
-            'funziona.';
+        return tr("L'80% del tempo molto piano, il 20% davvero forte: ripetute da 4 e da 8 "
+                   'minuti sopra la soglia. Niente vie di mezzo: i lenti devono essere lenti '
+                   'sul serio, altrimenti il metodo non funziona.');
     }
   }
 
@@ -225,15 +224,15 @@ extension PlanPhaseInfo on PlanPhase {
   String get label {
     switch (this) {
       case PlanPhase.base:
-        return 'Costruzione';
+        return tr('Costruzione');
       case PlanPhase.build:
-        return 'Sviluppo';
+        return tr('Sviluppo');
       case PlanPhase.peak:
-        return 'Specifico';
+        return tr('Specifico');
       case PlanPhase.taper:
-        return 'Scarico';
+        return tr('Scarico');
       case PlanPhase.recovery:
-        return 'Recupero';
+        return tr('Recupero');
     }
   }
 
@@ -241,7 +240,7 @@ extension PlanPhaseInfo on PlanPhase {
   /// mantenimento le settimane di lavoro si chiamano per quello che sono.
   String labelFor(RaceGoal goal) {
     if (goal == RaceGoal.maintenance && this == PlanPhase.build) {
-      return 'Mantenimento';
+      return tr('Mantenimento');
     }
     return label;
   }
@@ -276,14 +275,13 @@ extension PlanPhaseInfo on PlanPhase {
   String get startHint {
     switch (this) {
       case PlanPhase.base:
-        return 'Se torni a correre, se vieni da uno stop, o se vuoi '
-            'rifare le fondamenta con calma.';
+        return tr('Se torni a correre, se vieni da uno stop, o se vuoi rifare le fondamenta '
+                   'con calma.');
       case PlanPhase.build:
-        return 'Se corri già con continuità: la base ce l\'hai, si '
-            'entra subito nel lavoro che sposta i tempi.';
+        return tr("Se corri già con continuità: la base ce l'hai, si entra subito nel lavoro "
+                   'che sposta i tempi.');
       case PlanPhase.peak:
-        return 'Se sei già in forma e manca poco alla gara: tutto sul '
-            'passo di gara.';
+        return tr('Se sei già in forma e manca poco alla gara: tutto sul passo di gara.');
 
       // Scarico e recupero non sono punti di partenza (vedi [startable]), ma
       // vanno scritti lo stesso: da Dart 3 uno switch su un enum deve coprire
@@ -297,15 +295,15 @@ extension PlanPhaseInfo on PlanPhase {
   String get description {
     switch (this) {
       case PlanPhase.base:
-        return 'Si costruisce il motore: molto lento, poca qualità.';
+        return tr('Si costruisce il motore: molto lento, poca qualità.');
       case PlanPhase.build:
-        return 'Entra il lavoro sulla soglia e sulle ripetute.';
+        return tr('Entra il lavoro sulla soglia e sulle ripetute.');
       case PlanPhase.peak:
-        return 'Si lavora al passo della gara che hai scelto.';
+        return tr('Si lavora al passo della gara che hai scelto.');
       case PlanPhase.taper:
-        return 'Si riduce il volume e si tiene l\'intensità: arrivi fresco.';
+        return tr("Si riduce il volume e si tiene l'intensità: arrivi fresco.");
       case PlanPhase.recovery:
-        return 'Dopo una gara il corpo ripara: solo corsa lenta.';
+        return tr('Dopo una gara il corpo ripara: solo corsa lenta.');
     }
   }
 }
@@ -326,21 +324,21 @@ extension SessionKindInfo on SessionKind {
   String get label {
     switch (this) {
       case SessionKind.easy:
-        return 'Lento';
+        return tr('Lento');
       case SessionKind.long:
-        return 'Lungo';
+        return tr('Lungo');
       case SessionKind.threshold:
-        return 'Soglia';
+        return tr('Soglia');
       case SessionKind.intervals:
-        return 'Ripetute';
+        return tr('Ripetute');
       case SessionKind.repetitions:
-        return 'Veloci';
+        return tr('Veloci');
       case SessionKind.racePace:
-        return 'Passo gara';
+        return tr('Passo gara');
       case SessionKind.fartlek:
-        return 'Fartlek';
+        return tr('Fartlek');
       case SessionKind.race:
-        return 'Gara';
+        return tr('Gara');
     }
   }
 

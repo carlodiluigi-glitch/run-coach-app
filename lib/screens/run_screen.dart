@@ -15,8 +15,11 @@ import '../providers/running_provider.dart';
 import '../providers/shoe_provider.dart';
 import '../services/heart_rate.dart';
 import '../services/permission_service.dart';
+import '../services/tapis.dart';
 import '../services/workout_engine.dart';
 import '../utils/formatters.dart';
+import '../utils/units.dart';
+import '../l10n/lingua.dart';
 import '../widgets/app_card.dart';
 import '../widgets/effort_sheet.dart';
 import '../widgets/heart_zones_view.dart';
@@ -95,7 +98,9 @@ class _RunScreenState extends State<RunScreen> {
   Widget _buildPreStart(BuildContext context, RunningProvider run) {
     final AppPalette p = AppPalette.of(context);
     final GpsAvailability availability = run.gpsAvailability;
-    final bool ready = availability.isReady;
+    // Sul tapis il GPS non serve: si parte anche senza.
+    final bool ready = availability.isReady || run.tapis;
+    final bool gpsPronto = availability.isReady;
     final Workout? workout = widget.workout;
 
     return ListView(
@@ -116,15 +121,24 @@ class _RunScreenState extends State<RunScreen> {
         // da quel momento ogni corsa accetterebbe come buona qualunque
         // velocita' il chip riporti - compresi gli errori. Tenere premuto non
         // si fa per sbaglio, e il riquadro poi lo dice a chiare lettere.
+        // IL TAPIS ROULANT
+        //
+        // In cima, prima del GPS: chi e' in palestra deve vederlo subito, e
+        // acceso toglie di mezzo tutto quello che riguarda il segnale.
+        _TapisScelta(run: run),
+        const SizedBox(height: 12),
+        if (run.tapis)
+          _TapisVelocita(run: run, palette: p)
+        else
         GestureDetector(
           onLongPress: () => run.impostaProvaInAuto(!run.provaInAuto),
           child: AppCard(
             child: Row(
               children: <Widget>[
                 Icon(
-                  ready ? Icons.gps_fixed_rounded : Icons.gps_off_rounded,
+                  gpsPronto ? Icons.gps_fixed_rounded : Icons.gps_off_rounded,
                   size: 28,
-                  color: ready ? p.green : p.red,
+                  color: gpsPronto ? p.green : p.red,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -132,15 +146,15 @@ class _RunScreenState extends State<RunScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        ready ? 'Stato GPS' : 'GPS non disponibile',
+                        gpsPronto ? 'Stato GPS' : 'GPS non disponibile',
                         style: AppText.title.copyWith(
-                          color: ready ? p.ink : p.red,
+                          color: gpsPronto ? p.ink : p.red,
                           fontSize: 17,
                         ),
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        ready ? _gpsQualityLabel(run) : availability.message,
+                        gpsPronto ? _gpsQualityLabel(run) : availability.message,
                         style: AppText.body.copyWith(color: p.inkSoft),
                       ),
                     ],
@@ -179,7 +193,7 @@ class _RunScreenState extends State<RunScreen> {
               label: const Text('Concedi il permesso posizione'),
             ),
         ],
-        if (run.gpsError != null) ...<Widget>[
+        if (run.gpsError != null && !run.tapis) ...<Widget>[
           const SizedBox(height: 12),
           Text(
             run.gpsError!,
@@ -273,16 +287,22 @@ class _RunScreenState extends State<RunScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Icon(
-              run.backgroundTrackingRequested
-                  ? Icons.phone_android
-                  : Icons.screen_lock_portrait,
+              run.tapis
+                  ? Icons.light_mode_outlined
+                  : run.backgroundTrackingRequested
+                      ? Icons.phone_android
+                      : Icons.screen_lock_portrait,
               size: 17,
               color: p.inkFaint,
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                run.backgroundTrackingRequested
+                run.tapis
+                    ? tr('Sul tapis lo schermo resta acceso: appoggia il telefono '
+                        'sul leggio. Quando cambi la velocità del nastro, cambiala '
+                        'anche qui con + e −.')
+                    : run.backgroundTrackingRequested
                     ? 'Puoi mettere il telefono in tasca e spegnere lo schermo: '
                         'la corsa continua a registrarsi e resta una notifica attiva.'
                     : 'Registrazione in background disattivata: tieni l\'app aperta '
@@ -350,6 +370,15 @@ class _RunScreenState extends State<RunScreen> {
               if (engine != null && !engine.isEmpty) ...<Widget>[
                 _StepProgress(run: run, engine: engine),
                 const SizedBox(height: 22),
+              ],
+
+              // LA VELOCITA' DEL NASTRO
+              //
+              // Sul tapis e' la cosa da toccare: sta sopra al passo, grande,
+              // con i tasti come quelli del nastro.
+              if (run.tapis) ...<Widget>[
+                _TapisVelocita(run: run, palette: p),
+                const SizedBox(height: 18),
               ],
 
               // IL NUMERO GRANDE
@@ -469,7 +498,7 @@ class _RunScreenState extends State<RunScreen> {
                     ],
                   ),
                 ),
-              ] else if (!run.hasGpsFix) ...<Widget>[
+              ] else if (!run.hasGpsFix && !run.tapis) ...<Widget>[
                 const SizedBox(height: 18),
                 Row(
                   children: <Widget>[
@@ -627,7 +656,7 @@ class _RunScreenState extends State<RunScreen> {
     // nel caso in cui serviva.
     if (!mounted) return;
     final ActivityProvider activities = context.read<ActivityProvider>();
-    final RunningActivity appenaFinita = activity.copyWith(
+    RunningActivity appenaFinita = activity.copyWith(
       plannedSessionKey: _plannedSessionKey(context),
     );
     final bool saved = await activities.add(appenaFinita);
@@ -654,6 +683,28 @@ class _RunScreenState extends State<RunScreen> {
     }
 
     // --------------------------------- adesso si puo' chiedere con calma
+    // Sul tapis per prima cosa la distanza del nastro, finche' il display la
+    // mostra ancora: se c'e', vince lei.
+    if (appenaFinita.tapis) {
+      if (!mounted) return;
+      final double? metriNastro = await _chiediDistanzaNastro(
+        context,
+        appenaFinita.distanceMeters,
+      );
+      final RunningActivity? corretta = metriNastro == null
+          ? null
+          : Tapis.correggi(appenaFinita, metriNastro);
+      if (corretta != null) {
+        await activities.update(corretta);
+        appenaFinita = corretta;
+      } else if (metriNastro != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Quella distanza è troppo diversa da quella '
+              'calcolata: forse un errore di battitura, ho tenuto la mia.')),
+        ));
+      }
+    }
+
     if (!mounted) return;
     final String? shoeId = await _askShoe(context);
 
@@ -687,6 +738,58 @@ class _RunScreenState extends State<RunScreen> {
       AppRoutes.activityDetail,
       arguments: appenaFinita.id,
     );
+  }
+
+  /// Chiede la distanza che segna il nastro. `null` se non la si scrive.
+  Future<double?> _chiediDistanzaNastro(
+    BuildContext context,
+    double calcolati,
+  ) async {
+    final UnitSystem unita = activeUnits;
+    final TextEditingController campo = TextEditingController();
+    final String? scritto = await showDialog<String>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(tr('Quanto segna il tapis?')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(tr('Io ho calcolato {distanza}. Se il display del nastro dice '
+                'altro, scrivilo: vince il nastro.', <String, Object?>{
+              'distanza': formatDistanceWithUnit(calcolati, decimals: 2),
+            })),
+            const SizedBox(height: 12),
+            TextField(
+              controller: campo,
+              autofocus: true,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                suffixText: unita.distanceUnit,
+                hintText: formatDistance(calcolati, decimals: 2),
+              ),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(tr('Va bene così')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(campo.text),
+            child: Text(tr('Correggi')),
+          ),
+        ],
+      ),
+    );
+    // Il campo non si chiude qui: la finestra sta ancora sparendo e lo usa.
+    if (scritto == null) return null;
+    final double? valore =
+        double.tryParse(scritto.trim().replaceAll(',', '.'));
+    if (valore == null || valore <= 0) return null;
+    return unita.distanceToMeters(valore);
   }
 
   /// A quale seduta del piano corrisponde la corsa appena finita.
@@ -796,18 +899,27 @@ class _TopBar extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        Icon(
-          run.hasGpsFix ? Icons.gps_fixed_rounded : Icons.gps_off_rounded,
-          size: 15,
-          color: run.hasGpsFix ? p.green : p.orange,
-        ),
-        const SizedBox(width: 6),
-        Text(
-          _signalLabel(run),
-          style: AppText.label.copyWith(
+        if (run.tapis) ...<Widget>[
+          Icon(Icons.directions_run_rounded, size: 15, color: p.green),
+          const SizedBox(width: 6),
+          Text(
+            tr('TAPIS'),
+            style: AppText.label.copyWith(color: p.green),
+          ),
+        ] else ...<Widget>[
+          Icon(
+            run.hasGpsFix ? Icons.gps_fixed_rounded : Icons.gps_off_rounded,
+            size: 15,
             color: run.hasGpsFix ? p.green : p.orange,
           ),
-        ),
+          const SizedBox(width: 6),
+          Text(
+            _signalLabel(run),
+            style: AppText.label.copyWith(
+              color: run.hasGpsFix ? p.green : p.orange,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -1186,6 +1298,120 @@ class _StrapCard extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Text(testo, style: AppText.body.copyWith(color: colore)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// "Corri sul tapis roulant": l'interruttore prima dello START.
+class _TapisScelta extends StatelessWidget {
+  const _TapisScelta({required this.run});
+
+  final RunningProvider run;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.directions_run_rounded, size: 26, color: p.inkSoft),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  tr('Sul tapis roulant'),
+                  style: AppText.title.copyWith(color: p.ink, fontSize: 17),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tr('Al chiuso, senza GPS: la distanza viene dalla velocità '
+                      'del nastro.'),
+                  style: AppText.caption.copyWith(color: p.inkFaint),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: run.tapis,
+            onChanged: run.impostaTapis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La velocita' del nastro, con i tasti per cambiarla: 0,1 e 0,5 alla
+/// volta, come sul tapis.
+class _TapisVelocita extends StatelessWidget {
+  const _TapisVelocita({required this.run, required this.palette});
+
+  final RunningProvider run;
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = palette;
+    final UnitSystem unita = activeUnits;
+
+    Widget tasto(String testo, int tocchi) => Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: OutlinedButton(
+              onPressed: () => run.impostaVelocitaTapis(
+                  Tapis.cambia(run.tapisMps, tocchi, unita)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: p.ink,
+                side: BorderSide(color: p.separator),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              child: Text(
+                testo,
+                style: AppText.title.copyWith(color: p.ink, fontSize: 17),
+              ),
+            ),
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: p.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.small + 6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            tr('VELOCITÀ DEL NASTRO'),
+            textAlign: TextAlign.center,
+            style: AppText.label.copyWith(color: p.inkFaint),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            Tapis.etichetta(run.tapisMps, unita),
+            textAlign: TextAlign.center,
+            style: AppText.title.copyWith(
+              color: p.ink,
+              fontSize: 40,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              tasto(Lingua.inglese ? '−0.5' : '−0,5', -5),
+              tasto(Lingua.inglese ? '−0.1' : '−0,1', -1),
+              tasto(Lingua.inglese ? '+0.1' : '+0,1', 1),
+              tasto(Lingua.inglese ? '+0.5' : '+0,5', 5),
+            ],
           ),
         ],
       ),

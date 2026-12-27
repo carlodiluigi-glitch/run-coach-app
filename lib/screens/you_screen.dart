@@ -14,6 +14,7 @@ import '../services/stats_service.dart';
 import '../widgets/corridore.dart';
 import '../widgets/guida_veloce.dart';
 import '../widgets/workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// LA SCHEDA "TU"
 /// ==============
@@ -37,7 +38,7 @@ class YouScreen extends StatelessWidget {
 
     final String nome = settings.settings.hasUserName
         ? settings.settings.userName.trim()
-        : 'Tu';
+        : tr('Tu');
     final int corse = activities.activities.length;
     final int scarpe = shoes.activeShoes.length;
     final bool voce = settings.settings.audioCoachEnabled;
@@ -87,7 +88,7 @@ class YouScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        corse == 1 ? '1 corsa registrata' : '$corse corse registrate',
+                        corse == 1 ? tr('1 corsa registrata') : tr('{corse} corse registrate', <String, Object?>{'corse': corse}),
                         style: AppText.caption.copyWith(color: p.inkSoft),
                       ),
                     ],
@@ -111,86 +112,86 @@ class YouScreen extends StatelessWidget {
                 _Riquadro(
                   icon: Icons.fitness_center_rounded,
                   color: forzaViola,
-                  title: 'Potenziamento',
+                  title: tr('Potenziamento'),
                   subtitle: forza.attiva
-                      ? 'Nel piano · ${forza.fatteNegliUltimi(28)} in 4 settimane'
-                      : 'Fuori dal piano',
+                      ? tr('Nel piano · {fatteNegliUltimi} in 4 settimane', <String, Object?>{'fatteNegliUltimi': forza.fatteNegliUltimi(28)})
+                      : tr('Fuori dal piano'),
                   onTap: () => apri(AppRoutes.forza),
                 ),
                 _Riquadro(
                   icon: Icons.person_rounded,
                   color: p.green,
-                  title: 'Profilo',
-                  subtitle: 'Età, peso, i tuoi personali',
+                  title: tr('Profilo'),
+                  subtitle: tr('Età, peso, i tuoi personali'),
                   onTap: () => apri(AppRoutes.profile),
                 ),
                 _Riquadro(
                   icon: Icons.emoji_events_rounded,
                   color: p.orange,
-                  title: 'Record',
-                  subtitle: 'Quelli misurati in corsa',
+                  title: tr('Record'),
+                  subtitle: tr('Quelli misurati in corsa'),
                   onTap: () => apri(AppRoutes.records),
                 ),
                 _Riquadro(
                   icon: Icons.directions_walk_rounded,
                   color: const Color(0xFF2BB3A3),
-                  title: 'Scarpe',
+                  title: tr('Scarpe'),
                   subtitle: scarpe == 0
-                      ? 'Aggiungi le tue scarpe'
+                      ? tr('Aggiungi le tue scarpe')
                       : scarpe == 1
-                          ? '1 paio in uso'
-                          : '$scarpe paia in uso',
+                          ? tr('1 paio in uso')
+                          : tr('{scarpe} paia in uso', <String, Object?>{'scarpe': scarpe}),
                   onTap: () => apri(AppRoutes.shoes),
                 ),
                 _Riquadro(
                   icon: Icons.favorite_rounded,
                   color: p.red,
-                  title: 'Fascia cardio',
+                  title: tr('Fascia cardio'),
                   subtitle: fascia.hasStrap
-                      ? (fascia.strapName ?? 'Scelta')
-                      : 'Nessuna scelta',
+                      ? (fascia.strapName ?? tr('Scelta'))
+                      : tr('Nessuna scelta'),
                   onTap: () => apri(AppRoutes.fascia),
                 ),
                 _Riquadro(
                   icon: Icons.record_voice_over_rounded,
                   color: p.orange,
-                  title: 'Voce del coach',
-                  subtitle: voce ? 'Attiva' : 'Spenta',
+                  title: tr('Voce del coach'),
+                  subtitle: voce ? tr('Attiva') : tr('Spenta'),
                   onTap: () => apri(AppRoutes.voce),
                 ),
                 _Riquadro(
                   icon: Icons.forum_rounded,
                   color: const Color(0xFF6E5BD8),
-                  title: 'Parla col coach',
-                  subtitle: 'Le ultime settimane per una chat',
+                  title: tr('Parla col coach'),
+                  subtitle: tr('Le ultime settimane per una chat'),
                   onTap: () => apri(AppRoutes.coach),
                 ),
                 _Riquadro(
                   icon: Icons.swap_vert_rounded,
                   color: p.blue,
-                  title: 'Importa ed esporta',
-                  subtitle: 'Garmin, Strava, GPX, FIT',
+                  title: tr('Importa ed esporta'),
+                  subtitle: tr('Garmin, Strava, GPX, FIT'),
                   onTap: () => apri(AppRoutes.importa),
                 ),
                 _Riquadro(
                   icon: Icons.save_rounded,
                   color: p.green,
-                  title: 'Copia di sicurezza',
-                  subtitle: 'Per non perdere le corse',
+                  title: tr('Copia di sicurezza'),
+                  subtitle: tr('Per non perdere le corse'),
                   onTap: () => apri(AppRoutes.backup),
                 ),
                 _Riquadro(
                   icon: Icons.settings_rounded,
                   color: p.inkSoft,
-                  title: 'Impostazioni',
-                  subtitle: 'Tema, unità, registrazione',
+                  title: tr('Impostazioni'),
+                  subtitle: tr('Tema, unità, registrazione'),
                   onTap: () => apri(AppRoutes.settings),
                 ),
                 _Riquadro(
                   icon: Icons.workspace_premium_rounded,
                   color: WorkoutColors.work,
-                  title: 'Falcata completa',
-                  subtitle: 'Cosa è gratis e cosa no',
+                  title: tr('Falcata completa'),
+                  subtitle: tr('Cosa è gratis e cosa no'),
                   onTap: () => apri(AppRoutes.unlock),
                 ),
                 // Suggerimenti dei tester (dicembre 2026): la guida, il
@@ -198,22 +199,22 @@ class YouScreen extends StatelessWidget {
                 _Riquadro(
                   icon: Icons.help_outline_rounded,
                   color: WorkoutColors.easy,
-                  title: 'Guida veloce',
-                  subtitle: 'Dove sono le cose, in un minuto',
+                  title: tr('Guida veloce'),
+                  subtitle: tr('Dove sono le cose, in un minuto'),
                   onTap: () => mostraGuidaVeloce(context),
                 ),
                 _Riquadro(
                   icon: Icons.star_rounded,
                   color: WorkoutColors.steady,
-                  title: 'Valuta Falcata',
-                  subtitle: 'Una recensione sincera sul Play Store',
+                  title: tr('Valuta Falcata'),
+                  subtitle: tr('Una recensione sincera sul Play Store'),
                   onTap: () => valutaFalcata(),
                 ),
                 _Riquadro(
                   icon: Icons.share_rounded,
                   color: WorkoutColors.long,
-                  title: 'Consiglia Falcata',
-                  subtitle: 'Mandala a chi corre con te',
+                  title: tr('Consiglia Falcata'),
+                  subtitle: tr('Mandala a chi corre con te'),
                   onTap: () => consigliaFalcata(),
                 ),
               ],
@@ -260,9 +261,9 @@ class _FormaCard extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'FORMA E PREVISIONI',
+                      tr('FORMA E PREVISIONI'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -280,8 +281,8 @@ class _FormaCard extends StatelessWidget {
               const SizedBox(height: 6),
               if (index == null)
                 Text(
-                  'Ancora qualche corsa e qui compare il tuo indice di forma, '
-                  'con i tempi che puoi fare in gara.',
+                  tr('Ancora qualche corsa e qui compare il tuo indice di forma, con i tempi '
+                      'che puoi fare in gara.'),
                   style: AppText.body.copyWith(color: WorkoutColors.cardInkSoft),
                 )
               else
@@ -290,7 +291,7 @@ class _FormaCard extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: <Widget>[
                     Text(
-                      index.value.toStringAsFixed(1).replaceAll('.', ','),
+                      index.value.toStringAsFixed(1).replaceAll('.', Lingua.virgola),
                       style: AppText.number(52, color: WorkoutColors.work)
                           .copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -298,18 +299,16 @@ class _FormaCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         cambio == null
-                            ? 'indice di forma'
-                            : 'indice di forma  ·  '
-                                '${cambio >= 0 ? '▲' : '▼'} '
-                                '${cambio.abs().toStringAsFixed(1).replaceAll('.', ',')}%',
+                            ? tr('indice di forma')
+                            : tr('indice di forma  ·  {cambio} {cambio2}%', <String, Object?>{'cambio': cambio >= 0 ? '▲' : '▼', 'cambio2': cambio.abs().toStringAsFixed(1).replaceAll('.', Lingua.virgola)}),
                         style: AppText.caption.copyWith(color: coloreCambio),
                       ),
                     ),
                   ],
                 ),
               const SizedBox(height: 4),
-              const Text(
-                'Passi di allenamento e tempi di gara',
+              Text(
+                tr('Passi di allenamento e tempi di gara'),
                 style: TextStyle(fontSize: 13, color: WorkoutColors.cardInkSoft),
               ),
             ],

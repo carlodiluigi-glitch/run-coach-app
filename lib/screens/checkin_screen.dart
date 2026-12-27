@@ -6,6 +6,7 @@ import '../models/daily_checkin.dart';
 import '../providers/activity_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
+import '../l10n/lingua.dart';
 
 /// Il check-in del mattino: tre domande e il dolore.
 ///
@@ -51,7 +52,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
     final DailyCheckIn c = _checkIn!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Come stai oggi')),
+      appBar: AppBar(title: Text(tr('Come stai oggi'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -63,21 +64,21 @@ class _CheckInScreenState extends State<CheckInScreen> {
           children: <Widget>[
             AppCard(
               child: Text(
-                'Dieci secondi, ogni mattina. Serve al motore per decidere '
-                'cosa farti fare oggi: gli stessi chilometri costano diverso '
-                'a seconda di come sei messo, e il GPS questo non lo vede.',
+                tr('Dieci secondi, ogni mattina. Serve al motore per decidere cosa farti fare '
+                    'oggi: gli stessi chilometri costano diverso a seconda di come sei messo, '
+                    'e il GPS questo non lo vede.'),
                 style: AppText.body.copyWith(color: p.inkSoft),
               ),
             ),
 
-            const SectionTitle('Come hai dormito'),
+            SectionTitle(tr('Come hai dormito')),
             _ScaleRow(
               value: c.sleep,
               onChanged: (int v) =>
                   setState(() => _checkIn = c.copyWith(sleep: v)),
             ),
 
-            const SectionTitle('Come sono le gambe'),
+            SectionTitle(tr('Come sono le gambe')),
             _ScaleRow(
               value: c.legs,
               onChanged: (int v) =>
@@ -86,26 +87,26 @@ class _CheckInScreenState extends State<CheckInScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 6),
               child: Text(
-                'Questa pesa doppio: si corre bene anche dopo una notte '
-                'storta, molto meno con le gambe piene.',
+                tr('Questa pesa doppio: si corre bene anche dopo una notte storta, molto meno '
+                    'con le gambe piene.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
 
-            const SectionTitle('Quanta voglia hai di correre'),
+            SectionTitle(tr('Quanta voglia hai di correre')),
             _ScaleRow(
               value: c.motivation,
               onChanged: (int v) =>
                   setState(() => _checkIn = c.copyWith(motivation: v)),
             ),
 
-            const SectionTitle('Dolori o fastidi'),
+            SectionTitle(tr('Dolori o fastidi')),
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Ho un dolore o un fastidio',
-                  subtitle: 'Finché c\'è, il motore non ti manda a fare '
-                      'qualità. Nessun altro segnale lo può compensare.',
+                  title: tr('Ho un dolore o un fastidio'),
+                  subtitle: tr("Finché c'è, il motore non ti manda a fare qualità. Nessun altro segnale "
+                                'lo può compensare.'),
                   showChevron: false,
                   trailing: Switch(
                     value: c.hasPain,
@@ -121,9 +122,9 @@ class _CheckInScreenState extends State<CheckInScreen> {
               AppCard(
                 child: TextField(
                   controller: _painNote,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText: 'Dove? (ginocchio, tendine, polpaccio...)',
+                    hintText: tr('Dove? (ginocchio, tendine, polpaccio...)'),
                   ),
                   textCapitalization: TextCapitalization.sentences,
                 ),
@@ -140,7 +141,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   foregroundColor: p.onAccent,
                   disabledBackgroundColor: p.separator,
                 ),
-                child: const Text('Salva'),
+                child: Text(tr('Salva')),
               ),
             ),
           ],

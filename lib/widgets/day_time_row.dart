@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/tokens.dart';
 import '../models/weekly_availability.dart';
+import '../l10n/lingua.dart';
 
 /// Una riga: il giorno e quanto tempo hai.
 ///
@@ -44,9 +45,9 @@ class DayTimeRow extends StatelessWidget {
 
     String? ruolo;
     if (isLong) {
-      ruolo = 'lungo';
+      ruolo = tr('lungo');
     } else if (isQuality) {
-      ruolo = 'qualità';
+      ruolo = tr('qualità');
     }
 
     return SizedBox(
