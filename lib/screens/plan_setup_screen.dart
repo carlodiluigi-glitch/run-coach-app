@@ -14,6 +14,7 @@ import '../services/stats_service.dart';
 import '../widgets/app_card.dart';
 import '../widgets/day_time_row.dart';
 import '../widgets/inset_list.dart';
+import '../l10n/lingua.dart';
 
 /// Impostazione di un nuovo piano: obiettivo, durata, giorni, punto di
 /// partenza.
@@ -145,7 +146,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
     final bool ready = indice != null && enoughDays;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nuovo piano')),
+      appBar: AppBar(title: Text(tr('Nuovo piano'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -174,19 +175,17 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
               const SizedBox(height: 8),
             ],
 
-            const SectionTitle('Obiettivo'),
+            SectionTitle(tr('Obiettivo')),
             InsetList(
               children: <Widget>[
                 for (final RaceGoal goal in RaceGoal.values)
                   AppListRow(
                     title: goal.label,
                     subtitle: goal == RaceGoal.fitness
-                        ? 'Senza gara: niente fasi, cicli di quattro '
-                            'settimane che crescono'
+                        ? tr('Senza gara: niente fasi, cicli di quattro settimane che crescono')
                         : goal == RaceGoal.maintenance
-                            ? 'Tra una gara e l\'altra: meno km, stessa '
-                                'intensità, da 4 a 12 settimane'
-                            : 'Consigliate ${goal.defaultWeeks} settimane',
+                            ? tr("Tra una gara e l'altra: meno km, stessa intensità, da 4 a 12 settimane")
+                            : tr('Consigliate {defaultWeeks} settimane', <String, Object?>{'defaultWeeks': goal.defaultWeeks}),
                     showChevron: false,
                     trailing: Icon(
                       _goal == goal
@@ -203,7 +202,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
               ],
             ),
 
-            const SectionTitle('Metodo'),
+            SectionTitle(tr('Metodo')),
             InsetList(
               children: <Widget>[
                 for (final PlanMethod m in PlanMethod.values)
@@ -241,7 +240,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                 ),
               ),
 
-            const SectionTitle('Durata'),
+            SectionTitle(tr('Durata')),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,12 +249,12 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          '$_weeks settimane',
+                          tr('{weeks} settimane', <String, Object?>{'weeks': _weeks}),
                           style: AppText.title.copyWith(color: p.ink),
                         ),
                       ),
                       Text(
-                        'min ${_goal.minWeeks}',
+                        tr('min {minWeeks}', <String, Object?>{'minWeeks': _goal.minWeeks}),
                         style: AppText.caption.copyWith(color: p.inkFaint),
                       ),
                     ],
@@ -276,7 +275,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
               ),
             ),
 
-            const SectionTitle('Quando puoi correre'),
+            SectionTitle(tr('Quando puoi correre')),
             AppCard(
               padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
               child: Column(
@@ -305,7 +304,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
 
             if (_goal != RaceGoal.fitness &&
                 _goal != RaceGoal.maintenance) ...<Widget>[
-              const SectionTitle('Da dove parti'),
+              SectionTitle(tr('Da dove parti')),
               InsetList(
                 children: <Widget>[
                   for (final PlanPhase phase in PlanPhaseInfo.startable)
@@ -344,14 +343,11 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Il mantenimento è il piano delle gare: meno '
-                        'chilometri, ma '
-                        '${_method == PlanMethod.norwegian ? 'due sedute sotto soglia' : 'una seduta di qualità'} '
-                        'ogni settimana. La forma si tiene per mesi anche '
-                        'tagliando il volume di un terzo, purché '
-                        'l\'intensità resti. Il volume è piatto, ogni '
-                        'quarta settimana più leggera. Aggiungi le gare dal '
-                        'piano: prima di ognuna lo scarico si mette da solo.',
+                        tr('Il mantenimento è il piano delle gare: meno chilometri, ma {method} ogni '
+                            'settimana. La forma si tiene per mesi anche tagliando il volume di un '
+                            "terzo, purché l'intensità resti. Il volume è piatto, ogni quarta "
+                            'settimana più leggera. Aggiungi le gare dal piano: prima di ognuna lo '
+                            'scarico si mette da solo.', <String, Object?>{'method': _method == PlanMethod.norwegian ? tr('due sedute sotto soglia') : tr('una seduta di qualità')}),
                         style: AppText.caption.copyWith(color: p.inkFaint),
                       ),
                     ),
@@ -370,13 +366,10 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Senza una gara non ci sono fasi: tutte le settimane '
-                        'hanno la stessa struttura, '
-                        '${_method == PlanMethod.norwegian ? 'due o tre sedute sotto soglia' : 'due qualità che ruotano'} '
-                        'e il lungo. Ogni quarta settimana si '
-                        'scarica. Non è una versione ridotta del piano: è '
-                        'che una fase serve ad arrivare in forma un giorno '
-                        'preciso, e quel giorno qui non c\'è.',
+                        tr('Senza una gara non ci sono fasi: tutte le settimane hanno la stessa '
+                            'struttura, {method} e il lungo. Ogni quarta settimana si scarica. Non è '
+                            'una versione ridotta del piano: è che una fase serve ad arrivare in forma '
+                            "un giorno preciso, e quel giorno qui non c'è.", <String, Object?>{'method': _method == PlanMethod.norwegian ? tr('due o tre sedute sotto soglia') : tr('due qualità che ruotano')}),
                         style: AppText.caption.copyWith(color: p.inkFaint),
                       ),
                     ),
@@ -385,14 +378,13 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
               ),
             ],
 
-            const SectionTitle('Da quanti km parti'),
+            SectionTitle(tr('Da quanti km parti')),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    '${_startKm.clamp(10.0, 80.0).toStringAsFixed(0)} km '
-                    'a settimana',
+                    tr('{clamp} km a settimana', <String, Object?>{'clamp': _startKm.clamp(10.0, 80.0).toStringAsFixed(0)}),
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                   Slider(
@@ -400,7 +392,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                     min: 10,
                     max: 80,
                     divisions: 70,
-                    label: '${_startKm.toStringAsFixed(0)} km',
+                    label: tr('{startKm} km', <String, Object?>{'startKm': _startKm.toStringAsFixed(0)}),
                     activeColor: p.accent,
                     onChanged: (double value) => setState(() {
                       _startKmTouched = true;
@@ -409,21 +401,16 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                   ),
                   Text(
                     archivioCorto
-                        ? 'Non ho abbastanza settimane registrate per '
-                            'proporti un numero, quindi mettilo tu: quanti '
-                            'km corri di solito in una settimana. Da questo '
-                            'nascono il volume del piano e quanto lavoro '
-                            'forte ci sta dentro, quindi vale la pena '
-                            'pensarci un secondo.'
+                        ? tr('Non ho abbastanza settimane registrate per proporti un numero, quindi '
+                              'mettilo tu: quanti km corri di solito in una settimana. Da questo nascono '
+                              'il volume del piano e quanto lavoro forte ci sta dentro, quindi vale la '
+                              'pena pensarci un secondo.')
                         : _goal == RaceGoal.maintenance
-                            ? 'Proposto: circa due terzi delle tue settimane '
-                                'registrate. Nel mantenimento il volume '
-                                'resta questo, non cresce. Il carico lo '
-                                'decidi tu.'
-                            : 'Proposto dalle tue settimane registrate. Il piano '
-                            'cresce da qui, al massimo del 55% fino al picco. '
-                            'Metti quello che fai davvero adesso, non quello '
-                            'che vorresti fare.',
+                            ? tr('Proposto: circa due terzi delle tue settimane registrate. Nel '
+                                  'mantenimento il volume resta questo, non cresce. Il carico lo decidi tu.')
+                            : tr('Proposto dalle tue settimane registrate. Il piano cresce da qui, al '
+                                  'massimo del 55% fino al picco. Metti quello che fai davvero adesso, non '
+                                  'quello che vorresti fare.'),
                     style: AppText.caption.copyWith(
                       color: archivioCorto ? p.orange : p.inkFaint,
                     ),
@@ -445,25 +432,23 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
                   disabledBackgroundColor: p.separator,
                   disabledForegroundColor: p.inkFaint,
                 ),
-                child: const Text('Crea il piano'),
+                child: Text(tr('Crea il piano')),
               ),
             ),
             if (!enoughDays) ...<Widget>[
               const SizedBox(height: 10),
               Text(
-                'Servono almeno tre giorni con del tempo sopra. Con due non '
-                'si tiene insieme un piano: il lungo e la qualità '
-                'finirebbero attaccati.',
+                tr('Servono almeno tre giorni con del tempo sopra. Con due non si tiene '
+                    'insieme un piano: il lungo e la qualità finirebbero attaccati.'),
                 style: AppText.caption.copyWith(color: p.orange),
               ),
             ],
             if (ready) ...<Widget>[
               const SizedBox(height: 10),
               Text(
-                'Le sedute useranno i passi del tuo indice di forma '
-                '${indice!.value.toStringAsFixed(1)} (fiducia '
-                '${indice.confidenceLabel}). Se migliori, potrai rifare il '
-                'piano con i passi aggiornati.',
+                tr('Le sedute useranno i passi del tuo indice di forma {indice} (fiducia '
+                    '{confidenceLabel}). Se migliori, potrai rifare il piano con i passi '
+                    'aggiornati.', <String, Object?>{'indice': indice!.value.toStringAsFixed(1), 'confidenceLabel': indice.confidenceLabel}),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ],
@@ -485,19 +470,18 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
 
   String _startPhaseNote(PlanPhase suggerita, PlanPhase scelta) {
     if (scelta == PlanPhase.base) {
-      return 'La Costruzione serve a costruire il motore e la tolleranza al '
-          'volume. Se quella base ce l\'hai già, è tempo tolto al lavoro '
-          'che sposta i tempi.';
+      return tr('La Costruzione serve a costruire il motore e la tolleranza al volume. Se '
+                 "quella base ce l'hai già, è tempo tolto al lavoro che sposta i tempi.");
     }
     if (scelta == PlanPhase.build) {
       final String perche = suggerita == PlanPhase.build
-          ? 'Con i chilometri che fai, la base ce l\'hai. '
+          ? tr("Con i chilometri che fai, la base ce l'hai. ")
           : '';
-      return '${perche}Le settimane di Costruzione non si perdono: vanno a '
-          'Sviluppo, cioè a soglia e ripetute.';
+      return tr('{perche}Le settimane di Costruzione non si perdono: vanno a Sviluppo, '
+                 'cioè a soglia e ripetute.', <String, Object?>{'perche': perche});
     }
-    return 'Tutto sul passo della gara, con lo scarico finale. Ha senso solo '
-        'se sei già in forma: qui non si costruisce niente, si affila.';
+    return tr('Tutto sul passo della gara, con lo scarico finale. Ha senso solo se sei '
+               'già in forma: qui non si costruisce niente, si affila.');
   }
 
   /// Spiega, in una riga, dove cadranno le sedute con i giorni scelti.
@@ -507,20 +491,20 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
   /// il piu' e il meno, la regola si capisce senza spiegarla.
   String _scheduleExplanation(WeekSchedule schedule) {
     if (schedule.runDays.length < 3) {
-      return 'Metti il tempo che hai, giorno per giorno. Il tempo è quello '
-          'per correre, non il tempo libero.';
+      return tr('Metti il tempo che hai, giorno per giorno. Il tempo è quello per correre, '
+                 'non il tempo libero.');
     }
 
     final String lungo = WeeklyAvailability.dayName(schedule.longDay);
     final String qualita = schedule.qualityDays.isEmpty
-        ? 'nessun giorno'
+        ? tr('nessun giorno')
         : schedule.qualityDays
             .map(WeeklyAvailability.dayName)
-            .join(' e ');
+            .join(tr(' e '));
 
-    return 'Il lungo cade $lungo, dove hai più tempo. La qualità va '
-        '$qualita: mai attaccata fra loro, mai il giorno prima del lungo. '
-        'Gli altri giorni sono lenti, lunghi in proporzione al tempo che hai.';
+    return tr('Il lungo cade {lungo}, dove hai più tempo. La qualità va {qualita}: mai '
+               'attaccata fra loro, mai il giorno prima del lungo. Gli altri giorni sono '
+               'lenti, lunghi in proporzione al tempo che hai.', <String, Object?>{'lungo': lungo, 'qualita': qualita});
   }
 
   Future<void> _create(double vdot) async {
@@ -553,7 +537,7 @@ class _PlanSetupScreenState extends State<PlanSetupScreen> {
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(plans.errorMessage ?? 'Creazione non riuscita.'),
+          content: Text(plans.errorMessage ?? tr('Creazione non riuscita.')),
         ),
       );
       return;
@@ -572,13 +556,13 @@ String? metodoAvviso(
 }) {
   if (method != PlanMethod.norwegian) return null;
   if (dayCount <= 3) {
-    return 'Con tre giorni c\'è posto per una sola seduta sotto soglia: il '
-        'norvegese rende con almeno quattro giorni, meglio cinque.';
+    return tr("Con tre giorni c'è posto per una sola seduta sotto soglia: il norvegese "
+               'rende con almeno quattro giorni, meglio cinque.');
   }
   if (startKm < 30) {
-    return 'Il norvegese rende di più con tanti chilometri. Sotto i 30 a '
-        'settimana di solito porta più lontano far crescere il volume, e il '
-        'Classico lo fa meglio. Puoi sceglierlo lo stesso.';
+    return tr('Il norvegese rende di più con tanti chilometri. Sotto i 30 a settimana di '
+               'solito porta più lontano far crescere il volume, e il Classico lo fa '
+               'meglio. Puoi sceglierlo lo stesso.');
   }
   return null;
 }

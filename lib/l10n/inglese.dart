@@ -1,4 +1,5 @@
 import 'en_corsa.dart';
+import 'en_piano.dart';
 import 'en_principale.dart';
 
 /// Tutte le frasi inglesi, unite in una mappa sola.
@@ -10,4 +11,5 @@ import 'en_principale.dart';
 final Map<String, String> testiInglesi = <String, String>{
   ...inglesePrincipale,
   ...ingleseCorsa,
+  ...inglesePiano,
 };

@@ -1,5 +1,6 @@
 import '../models/training_plan.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// LA PAUSA DEL PIANO E IL RIENTRO
 /// ===============================
@@ -37,11 +38,11 @@ extension MotivoPausaInfo on MotivoPausa {
   String get nome {
     switch (this) {
       case MotivoPausa.malattia:
-        return 'Malattia';
+        return tr('Malattia');
       case MotivoPausa.infortunio:
-        return 'Infortunio';
+        return tr('Infortunio');
       case MotivoPausa.altro:
-        return 'Altro';
+        return tr('Altro');
     }
   }
 
@@ -203,8 +204,8 @@ class RientroService {
       for (final PlannedSession s in w.sessions) {
         if (ferma(s.date)) {
           nota = al == null
-              ? 'Piano in pausa (${p.motivo.nome.toLowerCase()})'
-              : 'Ferma per ${p.motivo.nome.toLowerCase()}: $stop giorni';
+              ? tr('Piano in pausa ({toLowerCase})', <String, Object?>{'toLowerCase': p.motivo.nome.toLowerCase()})
+              : tr('Ferma per {toLowerCase}: {stop} giorni', <String, Object?>{'toLowerCase': p.motivo.nome.toLowerCase(), 'stop': stop});
           continue;
         }
         final int? r = al == null ? null : _indice(al, s.date, rientro.length);
@@ -213,9 +214,8 @@ class RientroService {
           continue;
         }
         final SettimanaRientro sr = rientro[r];
-        nota = 'Rientro dopo $stop giorni di stop · settimana ${r + 1} '
-            'di ${rientro.length} · ${(sr.volume * 100).round()}%'
-            '${sr.qualita == 0 ? ', niente qualità' : ''}';
+        nota = tr('Rientro dopo {stop} giorni di stop · settimana {r} di {rientro} · '
+                   '{sr}%{sr2}', <String, Object?>{'stop': stop, 'r': r + 1, 'rientro': rientro.length, 'sr': (sr.volume * 100).round(), 'sr2': sr.qualita == 0 ? tr(', niente qualità') : ''});
         if (s.kind == SessionKind.race) {
           sedute.add(s);
           continue;
@@ -252,7 +252,7 @@ class RientroService {
     return s.copyWith(
       distanceMeters: m == null ? null : (m * f / 100).round() * 100.0,
       durationSeconds: sec == null ? null : (sec * f / 60).round() * 60,
-      detail: 'Rientro: ${(f * 100).round()}% del previsto. ${s.detail}',
+      detail: tr('Rientro: {f}% del previsto. {detail}', <String, Object?>{'f': (f * 100).round(), 'detail': s.detail}),
       clearWorkout: true,
     );
   }
@@ -265,9 +265,9 @@ class RientroService {
     return PlannedSession(
       date: s.date,
       kind: SessionKind.easy,
-      title: 'Lento di rientro ${secondi ~/ 60} minuti',
-      detail: 'Al posto di "${s.title}": nel rientro il veloce aspetta. '
-          'Tutto facile, devi poter parlare.',
+      title: tr('Lento di rientro {secondi} minuti', <String, Object?>{'secondi': secondi ~/ 60}),
+      detail: tr('Al posto di "{title}": nel rientro il veloce aspetta. Tutto facile, devi '
+                  'poter parlare.', <String, Object?>{'title': s.title}),
       durationSeconds: secondi,
     );
   }

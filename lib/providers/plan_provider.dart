@@ -10,6 +10,7 @@ import '../services/rientro_service.dart';
 import '../services/scambio_sedute.dart';
 import '../services/storage_service.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// Stato del piano di allenamento attivo.
 ///
@@ -63,8 +64,8 @@ class PlanProvider extends ChangeNotifier {
     final TrainingPlan? generated = _service.generate(config);
     if (generated == null) {
       _errorMessage =
-          'Serve prima una stima della forma: registra una corsa tirata di '
-          'almeno 3 km.';
+          tr('Serve prima una stima della forma: registra una corsa tirata di almeno 3 '
+              'km.');
       notifyListeners();
       return false;
     }
@@ -187,6 +188,14 @@ class PlanProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     await _storage.deletePlanConfig();
+  }
+
+  /// Ricalcola il piano dalle sue regole, senza cambiare niente: serve
+  /// quando cambia la lingua, perche' titoli e spiegazioni delle sedute
+  /// nascono nella lingua del momento.
+  void ricalcola() {
+    _recompute();
+    notifyListeners();
   }
 
   void _recompute() {
@@ -331,8 +340,7 @@ class PlanProvider extends ChangeNotifier {
           a.date.compareTo(b.date));
       settimane.add(w.copyWith(
         sessions: sedute,
-        note: 'Concordata col coach (${nota.decisionLabel.toLowerCase()})'
-            '${nota.reason.isEmpty ? '' : ': ${nota.reason}'}',
+        note: tr('Concordata col coach ({toLowerCase}){nota}', <String, Object?>{'toLowerCase': nota.decisionLabel.toLowerCase(), 'nota': nota.reason.isEmpty ? '' : ': ${nota.reason}'}),
       ));
     }
     return TrainingPlan(config: piano.config, weeks: settimane);

@@ -7,6 +7,7 @@ import '../models/estimate.dart';
 import '../models/forza.dart';
 import '../models/running_activity.dart';
 import '../models/training_plan.dart';
+import '../models/weekly_availability.dart';
 import '../providers/activity_provider.dart';
 import '../providers/forza_provider.dart';
 import '../providers/plan_provider.dart';
@@ -47,13 +48,13 @@ class _PlanScreenState extends State<PlanScreen> {
 
     if (plan == null || plan.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Piano')),
+        appBar: AppBar(title: Text(tr('Piano'))),
         body: EmptyState(
           icon: Icons.calendar_month_outlined,
-          title: 'Nessun piano attivo',
-          message: 'Un piano ti dice cosa fare ogni giorno, con i passi '
-              'calcolati sulla tua forma di adesso.',
-          actionLabel: 'Crea un piano',
+          title: tr('Nessun piano attivo'),
+          message: tr('Un piano ti dice cosa fare ogni giorno, con i passi calcolati sulla tua '
+                       'forma di adesso.'),
+          actionLabel: tr('Crea un piano'),
           onAction: () => Navigator.of(context).pushNamed(AppRoutes.planSetup),
         ),
       );
@@ -78,19 +79,19 @@ class _PlanScreenState extends State<PlanScreen> {
             fumetto: Fumetti.piano,
             builder: (BuildContext _, GlobalKey bersaglio) => IconButton(
               key: bersaglio,
-              tooltip: 'Parla col coach',
+              tooltip: tr('Parla col coach'),
               icon: Icon(Icons.forum_outlined, color: p.blue),
               onPressed: () =>
                   Navigator.of(context).pushNamed(AppRoutes.coach),
             ),
           ),
           IconButton(
-            tooltip: 'Aggiungi una gara',
+            tooltip: tr('Aggiungi una gara'),
             icon: Icon(Icons.flag_outlined, color: p.blue),
             onPressed: () => _addRace(context, plans),
           ),
           IconButton(
-            tooltip: 'Elimina il piano',
+            tooltip: tr('Elimina il piano'),
             icon: Icon(Icons.delete_outline, color: p.red),
             onPressed: () => _confirmDelete(context, plans),
           ),
@@ -112,22 +113,27 @@ class _PlanScreenState extends State<PlanScreen> {
             // grande: e' quello che si viene a cercare qui. Sotto, tutte le
             // settimane in una riga colorata per fase.
             Text(
-              'IL TUO PIANO · ${plan.config.goal.label.toUpperCase()}'
-              '${plan.config.method == PlanMethod.classic ? '' : ' · METODO ${plan.config.method.label.toUpperCase()}'}',
+              plan.config.method == PlanMethod.classic
+                  ? tr('IL TUO PIANO · {obiettivo}', <String, Object?>{
+                      'obiettivo': plan.config.goal.label.toUpperCase(),
+                    })
+                  : tr('IL TUO PIANO · {obiettivo} · METODO {metodo}',
+                      <String, Object?>{
+                        'obiettivo': plan.config.goal.label.toUpperCase(),
+                        'metodo': plan.config.method.label.toUpperCase(),
+                      }),
               style: AppText.label.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 2),
             Text(
-              'SETTIMANA $currentNumber',
+              tr('SETTIMANA {currentNumber}', <String, Object?>{'currentNumber': currentNumber}),
               style: AppText.number(52, color: p.ink).copyWith(
                 fontWeight: FontWeight.w700,
                 height: 1.0,
               ),
             ),
             Text(
-              'di ${plan.weeks.length}  ·  '
-              '${plan.config.daysPerWeek} giorni a settimana  ·  '
-              '${plan.weeks[(currentNumber - 1).clamp(0, plan.weeks.length - 1)].phase.labelFor(plan.config.goal)}',
+              tr('di {plan}  ·  {daysPerWeek} giorni a settimana  ·  {plan2}', <String, Object?>{'plan': plan.weeks.length, 'daysPerWeek': plan.config.daysPerWeek, 'plan2': plan.weeks[(currentNumber - 1).clamp(0, plan.weeks.length - 1)].phase.labelFor(plan.config.goal)}),
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 12),
@@ -207,8 +213,8 @@ class _PlanScreenState extends State<PlanScreen> {
                     child: _Scorciatoia(
                       icon: Icons.repeat_rounded,
                       color: p.blue,
-                      title: 'Allenamenti',
-                      subtitle: 'Ripetute e sedute salvate',
+                      title: tr('Allenamenti'),
+                      subtitle: tr('Ripetute e sedute salvate'),
                       onTap: () => Navigator.of(context)
                           .pushNamed(AppRoutes.workoutLibrary),
                     ),
@@ -218,8 +224,8 @@ class _PlanScreenState extends State<PlanScreen> {
                     child: _Scorciatoia(
                       icon: Icons.flag_rounded,
                       color: p.orange,
-                      title: 'Una gara',
-                      subtitle: 'Mettila in calendario',
+                      title: tr('Una gara'),
+                      subtitle: tr('Mettila in calendario'),
                       onTap: () => _addRace(context, plans),
                     ),
                   ),
@@ -230,8 +236,8 @@ class _PlanScreenState extends State<PlanScreen> {
             _Scorciatoia(
               icon: Icons.tune_rounded,
               color: p.accent,
-              title: 'Metodo: ${plan.config.method.label}',
-              subtitle: 'Classico, Norvegese o 80/20: cambialo qui',
+              title: tr('Metodo: {label}', <String, Object?>{'label': plan.config.method.label}),
+              subtitle: tr('Classico, Norvegese o 80/20: cambialo qui'),
               onTap: () => _cambiaMetodo(context, plans, plan.config),
             ),
             const SizedBox(height: 10),
@@ -239,16 +245,15 @@ class _PlanScreenState extends State<PlanScreen> {
               _Scorciatoia(
                 icon: Icons.healing_rounded,
                 color: p.red,
-                title: 'Mi sono fermato',
-                subtitle: 'Malattia o infortunio: il piano aspetta, poi rientri '
-                    'piano',
+                title: tr('Mi sono fermato'),
+                subtitle: tr('Malattia o infortunio: il piano aspetta, poi rientri piano'),
                 onTap: () => apriPausa(context),
               ),
             const PausaCard(),
             const SizedBox(height: 4),
 
             if (plan.config.races.isNotEmpty) ...<Widget>[
-              const SectionTitle('Gare in calendario'),
+              SectionTitle(tr('Gare in calendario')),
               InsetList(
                 children: <Widget>[
                   for (final RaceEvent race in plan.config.races)
@@ -258,7 +263,7 @@ class _PlanScreenState extends State<PlanScreen> {
                           '${formatDistanceAuto(race.meters)}  ·  ${formatDateShort(race.date)}',
                       showChevron: false,
                       trailing: IconButton(
-                        tooltip: 'Togli',
+                        tooltip: tr('Togli'),
                         icon: Icon(Icons.close, size: 18, color: p.inkFaint),
                         onPressed: () => plans.removeRace(race.id),
                       ),
@@ -272,7 +277,7 @@ class _PlanScreenState extends State<PlanScreen> {
             // Dodici o sedici righe bianche in fondo alla pagina si leggevano
             // male e allungavano tutto. Adesso sono chiuse: la barra delle
             // fasi in alto basta per orientarsi, e l'elenco si apre se serve.
-            const SectionTitle('Tutto il piano'),
+            SectionTitle(tr('Tutto il piano')),
             Material(
               color: p.surface,
               borderRadius: BorderRadius.circular(AppRadius.card),
@@ -285,13 +290,12 @@ class _PlanScreenState extends State<PlanScreen> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          '${plan.weeks.length} settimane  ·  '
-                          '${plan.totalKm.toStringAsFixed(0)} km in tutto',
+                          tr('{plan} settimane  ·  {plan2} km in tutto', <String, Object?>{'plan': plan.weeks.length, 'plan2': plan.totalKm.toStringAsFixed(0)}),
                           style: AppText.row.copyWith(color: p.ink),
                         ),
                       ),
                       Text(
-                        _tutte ? 'Chiudi' : 'Apri',
+                        _tutte ? tr('Chiudi') : tr('Apri'),
                         style: AppText.caption.copyWith(
                           color: p.blue,
                           fontWeight: FontWeight.w600,
@@ -314,10 +318,9 @@ class _PlanScreenState extends State<PlanScreen> {
                 children: <Widget>[
                   for (final PlanWeek w in plan.weeks)
                     AppListRow(
-                      title: 'Settimana ${w.number}  ·  ${w.phase.labelFor(plan.config.goal)}',
+                      title: tr('Settimana {number}  ·  {labelFor}', <String, Object?>{'number': w.number, 'labelFor': w.phase.labelFor(plan.config.goal)}),
                       subtitle: w.note ??
-                          '${w.sessions.length} sedute, '
-                              '${w.qualityCount} di qualità',
+                          tr('{w} sedute, {qualityCount} di qualità', <String, Object?>{'w': w.sessions.length, 'qualityCount': w.qualityCount}),
                       value: w.plannedKm.toStringAsFixed(0),
                       valueColor:
                           w.number == currentNumber ? p.accent : p.inkSoft,
@@ -328,8 +331,8 @@ class _PlanScreenState extends State<PlanScreen> {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
-                  'I numeri a destra sono i chilometri della settimana. '
-                  'Totale del piano: ${plan.totalKm.toStringAsFixed(0)} km.',
+                  tr('I numeri a destra sono i chilometri della settimana. Totale del piano: '
+                      '{plan} km.', <String, Object?>{'plan': plan.totalKm.toStringAsFixed(0)}),
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
@@ -346,16 +349,15 @@ class _PlanScreenState extends State<PlanScreen> {
                     Expanded(
                       child: Text(
                         plan.config.changedWeekCount == 1
-                            ? 'Una settimana ha giorni cambiati a mano.'
-                            : '${plan.config.changedWeekCount} settimane hanno '
-                                'giorni cambiati a mano.',
+                            ? tr('Una settimana ha giorni cambiati a mano.')
+                            : tr('{changedWeekCount} settimane hanno giorni cambiati a mano.', <String, Object?>{'changedWeekCount': plan.config.changedWeekCount}),
                         style: AppText.caption.copyWith(color: p.inkSoft),
                       ),
                     ),
                     TextButton(
                       onPressed: () => plans.resetAllWeeks(),
                       child: Text(
-                        'Rimetti tutte',
+                        tr('Rimetti tutte'),
                         style: AppText.caption.copyWith(
                           color: p.blue,
                           fontWeight: FontWeight.w600,
@@ -376,12 +378,10 @@ class _PlanScreenState extends State<PlanScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Il piano è un\'ipotesi scritta il '
-                      '${formatDateShort(plan.config.createdAt)}: va corretto '
-                      'in corsa. Se una seduta ti trova stanco, spostala o '
-                      'accorciala. Se salta fuori una gara, aggiungila con la '
-                      'bandierina qui sopra: il piano alleggerisce prima e '
-                      'recupera dopo.',
+                      tr("Il piano è un'ipotesi scritta il {formatDateShort}: va corretto in corsa. "
+                          'Se una seduta ti trova stanco, spostala o accorciala. Se salta fuori una '
+                          'gara, aggiungila con la bandierina qui sopra: il piano alleggerisce prima '
+                          'e recupera dopo.', <String, Object?>{'formatDateShort': formatDateShort(plan.config.createdAt)}),
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),
                   ),
@@ -404,18 +404,17 @@ class _PlanScreenState extends State<PlanScreen> {
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Eliminare il piano?'),
-        content: const Text(
-            'Le corse che hai già registrato restano: si cancella solo il '
-            'programma.'),
+        title: Text(tr('Eliminare il piano?')),
+        content: Text(
+            tr('Le corse che hai già registrato restano: si cancella solo il programma.')),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Elimina'),
+            child: Text(tr('Elimina')),
           ),
         ],
       ),
@@ -442,8 +441,8 @@ class _PlanScreenState extends State<PlanScreen> {
       SnackBar(
         content: Text(
           ok
-              ? 'Piano rifatto con il metodo ${scelto.label}.'
-              : 'Non sono riuscito a cambiare il metodo.',
+              ? tr('Piano rifatto con il metodo {label}.', <String, Object?>{'label': scelto.label})
+              : tr('Non sono riuscito a cambiare il metodo.'),
         ),
       ),
     );
@@ -514,12 +513,8 @@ class _PaceUpdateCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     salito
-                        ? 'Adesso vali ${adesso.value.toStringAsFixed(1)}, il '
-                            'piano è costruito su '
-                            '${vecchio.toStringAsFixed(1)}.'
-                        : 'Il tuo indice è sceso a '
-                            '${adesso.value.toStringAsFixed(1)}: il piano è '
-                            'costruito su ${vecchio.toStringAsFixed(1)}.',
+                        ? tr('Adesso vali {adesso}, il piano è costruito su {vecchio}.', <String, Object?>{'adesso': adesso.value.toStringAsFixed(1), 'vecchio': vecchio.toStringAsFixed(1)})
+                        : tr('Il tuo indice è sceso a {adesso}: il piano è costruito su {vecchio}.', <String, Object?>{'adesso': adesso.value.toStringAsFixed(1), 'vecchio': vecchio.toStringAsFixed(1)}),
                     style: AppText.body.copyWith(color: p.ink),
                   ),
                 ),
@@ -528,13 +523,12 @@ class _PaceUpdateCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               salito
-                  ? 'Le sedute stanno ancora usando i passi di allora. '
-                      'Aggiornandoli il calendario non cambia: stessi giorni, '
-                      'stesse settimane, stessa progressione. Cambiano i '
-                      'ritmi e il numero di ripetizioni.'
-                  : 'Puoi allineare i passi a quello che vali adesso. Se lo '
-                      'scarto viene da un periodo storto più che da un calo '
-                      'vero, lascia stare: il piano non scende da solo.',
+                  ? tr('Le sedute stanno ancora usando i passi di allora. Aggiornandoli il '
+                        'calendario non cambia: stessi giorni, stesse settimane, stessa '
+                        'progressione. Cambiano i ritmi e il numero di ripetizioni.')
+                  : tr('Puoi allineare i passi a quello che vali adesso. Se lo scarto viene da un '
+                        'periodo storto più che da un calo vero, lascia stare: il piano non scende '
+                        'da solo.'),
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 12),
@@ -547,7 +541,7 @@ class _PaceUpdateCard extends StatelessWidget {
                       backgroundColor: p.accent,
                       foregroundColor: p.onAccent,
                     ),
-                    child: const Text('Aggiorna i ritmi'),
+                    child: Text(tr('Aggiorna i ritmi')),
                   ),
                 ),
               ],
@@ -565,8 +559,8 @@ class _PaceUpdateCard extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text(ok
-            ? 'Ritmi aggiornati su indice ${vdot.toStringAsFixed(1)}.'
-            : plans.errorMessage ?? 'Aggiornamento non riuscito.'),
+            ? tr('Ritmi aggiornati su indice {vdot}.', <String, Object?>{'vdot': vdot.toStringAsFixed(1)})
+            : plans.errorMessage ?? tr('Aggiornamento non riuscito.')),
       ),
     );
   }
@@ -617,14 +611,13 @@ class _WeekHeader extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       isCurrent
-                          ? 'Questa settimana'
-                          : 'Settimana ${week.number} di $total',
+                          ? tr('Questa settimana')
+                          : tr('Settimana {number} di {total}', <String, Object?>{'number': week.number, 'total': total}),
                       style: AppText.title.copyWith(color: p.ink, fontSize: 17),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${week.phase.labelFor(goal)}  ·  '
-                      '${week.plannedKm.toStringAsFixed(0)} km',
+                      tr('{labelFor}  ·  {week} km', <String, Object?>{'labelFor': week.phase.labelFor(goal), 'week': week.plannedKm.toStringAsFixed(0)}),
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),
                   ],
@@ -674,8 +667,8 @@ class _WeekHeader extends StatelessWidget {
                   ),
                   label: Text(
                     isChanged
-                        ? 'Giorni cambiati - rivedi'
-                        : 'Cambia i giorni di questa settimana',
+                        ? tr('Giorni cambiati - rivedi')
+                        : tr('Cambia i giorni di questa settimana'),
                     style: AppText.caption.copyWith(
                       color: p.blue,
                       fontWeight: FontWeight.w600,
@@ -710,15 +703,11 @@ class _SessionCard extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onStart;
 
-  static const List<String> _weekdays = <String>[
-    'LUN',
-    'MAR',
-    'MER',
-    'GIO',
-    'VEN',
-    'SAB',
-    'DOM',
-  ];
+  /// I nomi dei giorni nella lingua dell'app (LUN, MON...).
+  static List<String> get _weekdays => <String>[
+        for (int d = 1; d <= 7; d++)
+          WeeklyAvailability.dayShort(d).toUpperCase(),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -808,7 +797,7 @@ class _SessionCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(AppRadius.pill),
                           ),
                           child: Text(
-                            'OGGI',
+                            tr('OGGI'),
                             style: AppText.label.copyWith(
                               color: WorkoutColors.card,
                             ),
@@ -867,8 +856,8 @@ class _SessionCard extends StatelessWidget {
                           ),
                           label: Text(
                             session.hasWorkout
-                                ? 'Esegui questa seduta'
-                                : 'Parti con una corsa libera',
+                                ? tr('Esegui questa seduta')
+                                : tr('Parti con una corsa libera'),
                           ),
                         )
                       : OutlinedButton.icon(
@@ -881,8 +870,8 @@ class _SessionCard extends StatelessWidget {
                           ),
                           label: Text(
                             session.hasWorkout
-                                ? 'Esegui questa seduta'
-                                : 'Parti con una corsa libera',
+                                ? tr('Esegui questa seduta')
+                                : tr('Parti con una corsa libera'),
                           ),
                         ),
                 ),
@@ -944,7 +933,7 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
     final double? metri = _metriScelti;
 
     return AlertDialog(
-      title: const Text('Aggiungi una gara'),
+      title: Text(tr('Aggiungi una gara')),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -953,13 +942,13 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Nome della gara',
-                hintText: 'es. Corrida di paese',
+              decoration: InputDecoration(
+                labelText: tr('Nome della gara'),
+                hintText: tr('es. Corrida di paese'),
               ),
             ),
             const SizedBox(height: 18),
-            Text('Distanza', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('Distanza'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -975,7 +964,7 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
                     }),
                   ),
                 ChoiceChip(
-                  label: const Text('Altra'),
+                  label: Text(tr('Altra')),
                   selected: _altraDistanza,
                   onSelected: (_) => setState(() => _altraDistanza = true),
                 ),
@@ -989,18 +978,18 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: 'Chilometri',
-                  hintText: 'es. 8 oppure 12,5',
+                  labelText: tr('Chilometri'),
+                  hintText: tr('es. 8 oppure 12,5'),
                   suffixText: 'km',
                   errorText: _altra.text.trim().isNotEmpty && _metriAltra == null
-                      ? 'Fra 1 e 100 km'
+                      ? tr('Fra 1 e 100 km')
                       : null,
                 ),
                 onChanged: (_) => setState(() {}),
               ),
             ],
             const SizedBox(height: 18),
-            Text('Data', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('Data'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 6),
             OutlinedButton.icon(
               onPressed: _pickDate,
@@ -1013,7 +1002,7 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(tr('Annulla')),
         ),
         FilledButton(
           onPressed: metri == null
@@ -1021,13 +1010,13 @@ class _AddRaceDialogState extends State<_AddRaceDialog> {
               : () => Navigator.of(context).pop(
                     RaceEvent(
                       name: _name.text.trim().isEmpty
-                          ? 'Gara ${formatDistanceAuto(metri)}'
+                          ? tr('Gara {formatDistanceAuto}', <String, Object?>{'formatDistanceAuto': formatDistanceAuto(metri)})
                           : _name.text.trim(),
                       date: _date,
                       meters: metri,
                     ),
                   ),
-          child: const Text('Aggiungi'),
+          child: Text(tr('Aggiungi')),
         ),
       ],
     );
@@ -1186,9 +1175,10 @@ class _RigaGiorno extends StatelessWidget {
   final bool forzaFatta;
   final VoidCallback? onForza;
 
-  static const List<String> _nomi = <String>[
-    'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom',
-  ];
+  /// I nomi dei giorni nella lingua dell'app.
+  static List<String> get _nomi => <String>[
+        for (int d = 1; d <= 7; d++) WeeklyAvailability.dayShort(d),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -1200,9 +1190,9 @@ class _RigaGiorno extends StatelessWidget {
         ? (corso ? WorkoutColors.easy : p.separator)
         : WorkoutColors.forKind(s.kind);
     final String titolo =
-        s == null ? (corso ? 'Corsa in più' : 'Riposo') : s.title;
+        s == null ? (corso ? tr('Corsa in più') : tr('Riposo')) : s.title;
     final String km = corso
-        ? '${fattiKm.toStringAsFixed(1).replaceAll('.', Lingua.virgola)} km'
+        ? tr('{fattiKm} km', <String, Object?>{'fattiKm': fattiKm.toStringAsFixed(1).replaceAll('.', Lingua.virgola)})
         : (s?.distanceMeters == null
             ? ''
             : formatDistanceAuto(s!.distanceMeters!));
@@ -1287,7 +1277,7 @@ class _RigaGiorno extends StatelessWidget {
                           borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
                         child: Text(
-                          forzaFatta ? '✓ FORZA' : '+ FORZA',
+                          forzaFatta ? tr('✓ FORZA') : tr('+ FORZA'),
                           style: AppText.label.copyWith(
                             color: forzaFatta
                                 ? WorkoutColors.card
@@ -1309,7 +1299,7 @@ class _RigaGiorno extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Text(
-                        'OGGI',
+                        tr('OGGI'),
                         style: AppText.label.copyWith(
                           color: WorkoutColors.card,
                           fontSize: 10,
@@ -1369,9 +1359,10 @@ class _RigaForza extends StatelessWidget {
   final bool oggi;
   final bool dopoLaCorsa;
 
-  static const List<String> _nomi = <String>[
-    'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom',
-  ];
+  /// I nomi dei giorni nella lingua dell'app.
+  static List<String> get _nomi => <String>[
+        for (int d = 1; d <= 7; d++) WeeklyAvailability.dayShort(d),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -1425,8 +1416,11 @@ class _RigaForza extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    '${dopoLaCorsa ? 'Dopo la corsa: ' : ''}'
-                    'Forza per correre · ${slot.tipo.nome}',
+                    dopoLaCorsa
+                        ? tr('Dopo la corsa: Forza per correre · {nome}',
+                            <String, Object?>{'nome': slot.tipo.nome})
+                        : tr('Forza per correre · {nome}',
+                            <String, Object?>{'nome': slot.tipo.nome}),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.row.copyWith(
@@ -1440,7 +1434,7 @@ class _RigaForza extends StatelessWidget {
                       size: 20, color: forzaViola)
                 else
                   Text(
-                    '${const ForzaService().seduta(slot.tipo, slot.livello, corta: slot.corta).minuti} min',
+                    tr('{const} min', <String, Object?>{'const': const ForzaService().seduta(slot.tipo, slot.livello, corta: slot.corta).minuti}),
                     style: AppText.number(
                       18,
                       color: oggi ? WorkoutColors.cardInk : p.inkSoft,
@@ -1487,13 +1481,13 @@ class _FoglioMetodoState extends State<_FoglioMetodo> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
-              'Metodo di allenamento',
+              tr('Metodo di allenamento'),
               style: AppText.title.copyWith(color: p.ink),
             ),
             const SizedBox(height: 6),
             Text(
-              'Cambia solo le sedute di qualità. Giorni, gare, lunghi, '
-              'scarichi e forza restano come sono.',
+              tr('Cambia solo le sedute di qualità. Giorni, gare, lunghi, scarichi e forza '
+                  'restano come sono.'),
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 12),
@@ -1536,7 +1530,7 @@ class _FoglioMetodoState extends State<_FoglioMetodo> {
                   foregroundColor: p.onAccent,
                 ),
                 child: Text(
-                  cambia ? 'Usa il metodo ${_scelto.label}' : 'È già il tuo metodo',
+                  cambia ? tr('Usa il metodo {label}', <String, Object?>{'label': _scelto.label}) : tr('È già il tuo metodo'),
                 ),
               ),
             ),

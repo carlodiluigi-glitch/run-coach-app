@@ -9,6 +9,7 @@ import '../services/plan_service.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/day_time_row.dart';
+import '../l10n/lingua.dart';
 
 /// Cambia i giorni e i tempi di UNA settimana sola.
 ///
@@ -60,8 +61,8 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
 
     if (plan == null || config == null || widget.weekNumber > plan.weeks.length) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Settimana')),
-        body: const Center(child: Text('Questa settimana non c\'è più.')),
+        appBar: AppBar(title: Text(tr('Settimana'))),
+        body: Center(child: Text(tr("Questa settimana non c'è più."))),
       );
     }
 
@@ -87,7 +88,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text('Settimana ${week.number}')),
+      appBar: AppBar(title: Text(tr('Settimana {number}', <String, Object?>{'number': week.number}))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -102,29 +103,26 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Dal ${formatDateShort(week.startDate)} '
-                    'al ${formatDateShort(week.endDate)}',
+                    tr('Dal {formatDateShort} al {formatDateShort2}', <String, Object?>{'formatDateShort': formatDateShort(week.startDate), 'formatDateShort2': formatDateShort(week.endDate)}),
                     style: AppText.title.copyWith(color: p.ink, fontSize: 17),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${week.phase.labelFor(config.goal)}  ·  '
-                    '${week.targetKm.toStringAsFixed(0)} km previsti',
+                    tr('{labelFor}  ·  {week} km previsti', <String, Object?>{'labelFor': week.phase.labelFor(config.goal), 'week': week.targetKm.toStringAsFixed(0)}),
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Se questa settimana hai turni diversi, cambia qui i '
-                    'giorni e i tempi. Vale solo per questa settimana: le '
-                    'altre non si muovono, e la fase e il volume restano '
-                    'quelli della progressione.',
+                    tr('Se questa settimana hai turni diversi, cambia qui i giorni e i tempi. '
+                        'Vale solo per questa settimana: le altre non si muovono, e la fase e il '
+                        'volume restano quelli della progressione.'),
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
               ),
             ),
 
-            const SectionTitle('Questa settimana'),
+            SectionTitle(tr('Questa settimana')),
             AppCard(
               padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
               child: Column(
@@ -156,7 +154,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
             ),
 
             if (changed) ...<Widget>[
-              const SectionTitle('Rispetto alla settimana normale'),
+              SectionTitle(tr('Rispetto alla settimana normale')),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +184,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
                   foregroundColor: p.onAccent,
                 ),
                 child: Text(
-                  _saving ? 'Ricalcolo...' : 'Applica a questa settimana',
+                  _saving ? tr('Ricalcolo...') : tr('Applica a questa settimana'),
                 ),
               ),
             ),
@@ -194,9 +192,8 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
-                  'Servono almeno tre giorni di corsa. Se questa settimana ne '
-                  'hai due, è una settimana di riposo: non c\'è niente da '
-                  'ricalcolare.',
+                  tr('Servono almeno tre giorni di corsa. Se questa settimana ne hai due, è una '
+                      "settimana di riposo: non c'è niente da ricalcolare."),
                   style: AppText.caption.copyWith(color: p.orange),
                 ),
               ),
@@ -208,7 +205,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _saving ? null : () => _reset(plans),
                   icon: const Icon(Icons.undo, size: 18),
-                  label: const Text('Rimetti come le altre settimane'),
+                  label: Text(tr('Rimetti come le altre settimane')),
                 ),
               ),
             ],
@@ -216,10 +213,10 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
             const SizedBox(height: 20),
             AppCard(
               child: Text(
-                'Cambiare una settimana non riscrive il piano: il piano viene '
-                'ricalcolato ogni volta dai parametri, e questa settimana '
-                'diventa uno di quei parametri. Per questo si può tornare '
-                'indietro in qualunque momento senza perdere niente.',
+                tr('Cambiare una settimana non riscrive il piano: il piano viene ricalcolato '
+                    'ogni volta dai parametri, e questa settimana diventa uno di quei '
+                    'parametri. Per questo si può tornare indietro in qualunque momento senza '
+                    'perdere niente.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -236,20 +233,19 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
     required int qualityWanted,
   }) {
     if (!enoughDays) {
-      return 'Metti il tempo che hai, giorno per giorno. Il tempo è quello '
-          'per correre, non il tempo libero.';
+      return tr('Metti il tempo che hai, giorno per giorno. Il tempo è quello per correre, '
+                 'non il tempo libero.');
     }
 
     final String lungo = WeeklyAvailability.dayName(schedule.longDay);
     if (schedule.qualityDays.isEmpty) {
-      return 'Il lungo cade $lungo, dove hai più tempo. '
-          '${qualityWanted == 0 ? 'Questa settimana non c\'è qualità.' : 'Non c\'è spazio per la qualità con questi giorni.'}';
+      return tr('Il lungo cade {lungo}, dove hai più tempo. {qualityWanted}', <String, Object?>{'lungo': lungo, 'qualityWanted': qualityWanted == 0 ? tr('Questa settimana non c\'è qualità.') : tr('Non c\'è spazio per la qualità con questi giorni.')});
     }
 
     final String qualita =
-        schedule.qualityDays.map(WeeklyAvailability.dayName).join(' e ');
-    return 'Il lungo cade $lungo, dove hai più tempo. La qualità va '
-        '$qualita: mai attaccata fra loro, mai il giorno prima del lungo.';
+        schedule.qualityDays.map(WeeklyAvailability.dayName).join(tr(' e '));
+    return tr('Il lungo cade {lungo}, dove hai più tempo. La qualità va {qualita}: mai '
+               'attaccata fra loro, mai il giorno prima del lungo.', <String, Object?>{'lungo': lungo, 'qualita': qualita});
   }
 
   /// Cosa cambia rispetto alla settimana normale, giorno per giorno.
@@ -267,17 +263,14 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
       if (prima == adesso) continue;
       final String nome = WeeklyAvailability.dayName(d);
       if (prima < WeeklyAvailability.minUsefulMinutes) {
-        out.add('$nome: si aggiunge '
-            '${WeeklyAvailability.formatMinutes(adesso)}');
+        out.add(tr('{nome}: si aggiunge {formatMinutes}', <String, Object?>{'nome': nome, 'formatMinutes': WeeklyAvailability.formatMinutes(adesso)}));
       } else if (adesso < WeeklyAvailability.minUsefulMinutes) {
-        out.add('$nome: riposo invece di '
-            '${WeeklyAvailability.formatMinutes(prima)}');
+        out.add(tr('{nome}: riposo invece di {formatMinutes}', <String, Object?>{'nome': nome, 'formatMinutes': WeeklyAvailability.formatMinutes(prima)}));
       } else {
-        out.add('$nome: ${WeeklyAvailability.formatMinutes(adesso)} '
-            'invece di ${WeeklyAvailability.formatMinutes(prima)}');
+        out.add(tr('{nome}: {formatMinutes} invece di {formatMinutes2}', <String, Object?>{'nome': nome, 'formatMinutes': WeeklyAvailability.formatMinutes(adesso), 'formatMinutes2': WeeklyAvailability.formatMinutes(prima)}));
       }
     }
-    if (out.isEmpty) out.add('Niente: è identica alla settimana normale.');
+    if (out.isEmpty) out.add(tr('Niente: è identica alla settimana normale.'));
     return out;
   }
 
@@ -295,7 +288,7 @@ class _WeekEditScreenState extends State<WeekEditScreen> {
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(plans.errorMessage ?? 'Non salvata.'),
+          content: Text(plans.errorMessage ?? tr('Non salvata.')),
         ),
       );
       return;

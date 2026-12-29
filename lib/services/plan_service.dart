@@ -7,6 +7,7 @@ import '../models/workout_step.dart';
 import '../utils/formatters.dart';
 import 'fitness_service.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// Il calendario di una settimana: dove va il lungo, dove va la qualita'.
 class WeekSchedule {
@@ -664,10 +665,8 @@ class PlanService {
       sessions.add(PlannedSession(
         date: _dateOf(weekStart, day),
         kind: SessionKind.easy,
-        title: 'Lento ${km.toStringAsFixed(0)} km',
-        detail: 'Passo ${formatPaceWithUnit(paces.easy.slowestSecPerKm)} - '
-            '${formatPaceWithUnit(paces.easy.fastestSecPerKm)}. '
-            '${_easyAdvice(config.method)}',
+        title: tr('Lento {km} km', <String, Object?>{'km': km.toStringAsFixed(0)}),
+        detail: tr('Passo {formatPaceWithUnit} - {formatPaceWithUnit2}. {easyAdvice}', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.easy.slowestSecPerKm), 'formatPaceWithUnit2': formatPaceWithUnit(paces.easy.fastestSecPerKm), 'easyAdvice': _easyAdvice(config.method)}),
         distanceMeters: km * 1000,
       ));
     }
@@ -676,7 +675,7 @@ class PlanService {
     sessions.add(PlannedSession(
       date: _dateOf(weekStart, longDay),
       kind: SessionKind.long,
-      title: 'Lungo ${longKm.toStringAsFixed(0)} km',
+      title: tr('Lungo {longKm} km', <String, Object?>{'longKm': longKm.toStringAsFixed(0)}),
       detail: _longDetail(phase, config.goal, paces),
       distanceMeters: longKm * 1000,
     ));
@@ -686,14 +685,13 @@ class PlanService {
 
     final List<String> note = <String>[];
     if (daysChangedByHand) {
-      note.add('Giorni cambiati solo per questa settimana');
+      note.add(tr('Giorni cambiati solo per questa settimana'));
     }
     if (isDownWeek) {
-      note.add('Settimana di scarico: il volume scende del 25%');
+      note.add(tr('Settimana di scarico: il volume scende del 25%'));
     }
     if (volumeLimitedByTime) {
-      note.add('Volume tenuto a ${weekKm.toStringAsFixed(0)} km: è quanto '
-          'ci sta nel tempo che hai dichiarato');
+      note.add(tr('Volume tenuto a {weekKm} km: è quanto ci sta nel tempo che hai dichiarato', <String, Object?>{'weekKm': weekKm.toStringAsFixed(0)}));
     }
 
     return PlanWeek(
@@ -711,13 +709,13 @@ class PlanService {
   static String _easyAdvice(PlanMethod method) {
     switch (method) {
       case PlanMethod.classic:
-        return 'Se fai fatica a parlare, stai andando troppo forte.';
+        return tr('Se fai fatica a parlare, stai andando troppo forte.');
       case PlanMethod.norwegian:
-        return 'Piano davvero: i lenti servono ad arrivare freschi alla '
-            'prossima seduta sotto soglia. Se fai fatica a parlare, rallenta.';
+        return tr('Piano davvero: i lenti servono ad arrivare freschi alla prossima seduta '
+                   'sotto soglia. Se fai fatica a parlare, rallenta.');
       case PlanMethod.polarized:
-        return 'Piano davvero: è l\'80% del metodo. Se fai fatica a parlare, '
-            'rallenta, anche se ti sembra troppo piano.';
+        return tr("Piano davvero: è l'80% del metodo. Se fai fatica a parlare, rallenta, "
+                   'anche se ti sembra troppo piano.');
     }
   }
 
@@ -739,13 +737,11 @@ class PlanService {
   String _longDetail(PlanPhase phase, RaceGoal goal, TrainingPaces paces) {
     if (phase == PlanPhase.peak &&
         (goal == RaceGoal.half || goal == RaceGoal.marathon)) {
-      return 'Ultimo terzo al passo medio '
-          '(${formatPaceWithUnit(paces.marathon.secondsPerKm)}). '
-          'Serve a imparare a spingere da stanco.';
+      return tr('Ultimo terzo al passo medio ({formatPaceWithUnit}). Serve a imparare a '
+                 'spingere da stanco.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.marathon.secondsPerKm)});
     }
-    return 'Tutto lento, '
-        '${formatPaceWithUnit(paces.easy.slowestSecPerKm)} o più. '
-        'Il lungo costruisce la resistenza col tempo sui piedi, non col ritmo.';
+    return tr('Tutto lento, {formatPaceWithUnit} o più. Il lungo costruisce la '
+               'resistenza col tempo sui piedi, non col ritmo.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.easy.slowestSecPerKm)});
   }
 
   // ------------------------------------------------------ sedute qualita'
@@ -818,12 +814,12 @@ class PlanService {
           final int reps = fit.reps;
           return _QualitySession(
             kind: SessionKind.fartlek,
-            title: 'Fartlek $reps x 1 minuto',
-            detail: 'Un minuto veloce, uno lento, $reps volte. '
-                'Senza guardare il passo: a sensazione, forte ma controllato.',
+            title: tr('Fartlek {reps} x 1 minuto', <String, Object?>{'reps': reps}),
+            detail: tr('Un minuto veloce, uno lento, {reps} volte. Senza guardare il passo: a '
+                        'sensazione, forte ma controllato.', <String, Object?>{'reps': reps}),
             workout: _buildWorkout(
               id: idBase,
-              name: 'Fartlek $reps x 1\'',
+              name: tr("Fartlek {reps} x 1'", <String, Object?>{'reps': reps}),
               paces: paces,
               warmupSeconds: fit.warmupSeconds,
               repeat: reps,
@@ -844,13 +840,12 @@ class PlanService {
         final int reps = fit.reps;
         return _QualitySession(
           kind: SessionKind.repetitions,
-          title: 'Allunghi $reps x 200 m',
-          detail: 'Allunghi brevi e sciolti a '
-              '${formatPaceWithUnit(paces.repetition.secondsPerKm)}, '
-              'con recupero camminato. Non deve stancare.',
+          title: tr('Allunghi {reps} x 200 m', <String, Object?>{'reps': reps}),
+          detail: tr('Allunghi brevi e sciolti a {formatPaceWithUnit}, con recupero camminato. '
+                      'Non deve stancare.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.repetition.secondsPerKm)}),
           workout: _buildWorkout(
             id: idBase,
-            name: 'Allunghi $reps x 200 m',
+            name: tr('Allunghi {reps} x 200 m', <String, Object?>{'reps': reps}),
             paces: paces,
             warmupSeconds: fit.warmupSeconds,
             repeat: reps,
@@ -895,14 +890,13 @@ class PlanService {
           );
           final int reps = fit.reps;
           final String nome =
-              'Soglia $reps x ${formatDistanceAuto(frazione)}';
+              tr('Soglia {reps} x {formatDistanceAuto}', <String, Object?>{'reps': reps, 'formatDistanceAuto': formatDistanceAuto(frazione)});
           return _QualitySession(
             kind: SessionKind.threshold,
             title: nome,
-            detail: 'A ${formatPaceWithUnit(paces.threshold.secondsPerKm)}, '
-                'recupero $recupero secondi. Deve essere "duro ma '
-                'sostenibile": se negli ultimi non tieni il passo, hai '
-                'iniziato troppo forte.',
+            detail: tr('A {formatPaceWithUnit}, recupero {recupero} secondi. Deve essere "duro ma '
+                        'sostenibile": se negli ultimi non tieni il passo, hai iniziato troppo '
+                        'forte.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.threshold.secondsPerKm), 'recupero': recupero}),
             workout: _buildWorkout(
               id: idBase,
               name: nome,
@@ -937,13 +931,12 @@ class PlanService {
           final int reps = fit.reps;
           return _QualitySession(
             kind: SessionKind.repetitions,
-            title: 'Veloci $reps x 400 m',
-            detail: 'A ${formatPaceWithUnit(paces.repetition.secondsPerKm)}, '
-                'recupero 400 m lenti. Non deve stancare: se l\'ultimo è '
-                'più lento del primo, eri troppo veloce.',
+            title: tr('Veloci {reps} x 400 m', <String, Object?>{'reps': reps}),
+            detail: tr('A {formatPaceWithUnit}, recupero 400 m lenti. Non deve stancare: se '
+                        "l'ultimo è più lento del primo, eri troppo veloce.", <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.repetition.secondsPerKm)}),
             workout: _buildWorkout(
               id: idBase,
-              name: 'Veloci $reps x 400 m',
+              name: tr('Veloci {reps} x 400 m', <String, Object?>{'reps': reps}),
               paces: paces,
               warmupSeconds: fit.warmupSeconds,
               repeat: reps,
@@ -971,13 +964,12 @@ class PlanService {
         final int reps = fit.reps;
         return _QualitySession(
           kind: SessionKind.intervals,
-          title: 'Ripetute $reps x 1000 m',
-          detail: 'A ${formatPaceWithUnit(paces.interval.secondsPerKm)}, '
-              'recupero 400 m lenti. È la seduta che alza il tetto: '
-              'gli ultimi due devono costare.',
+          title: tr('Ripetute {reps} x 1000 m', <String, Object?>{'reps': reps}),
+          detail: tr('A {formatPaceWithUnit}, recupero 400 m lenti. È la seduta che alza il '
+                      'tetto: gli ultimi due devono costare.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.interval.secondsPerKm)}),
           workout: _buildWorkout(
             id: idBase,
-            name: 'Ripetute $reps x 1000 m',
+            name: tr('Ripetute {reps} x 1000 m', <String, Object?>{'reps': reps}),
             paces: paces,
             warmupSeconds: fit.warmupSeconds,
             repeat: reps,
@@ -1016,12 +1008,12 @@ class PlanService {
         final int reps = fit.reps;
         return _QualitySession(
           kind: SessionKind.threshold,
-          title: 'Soglia $reps x 2000 m',
-          detail: 'A ${formatPaceWithUnit(paces.threshold.secondsPerKm)}, '
-              'recupero 2 minuti. Frazioni più lunghe, stesso passo.',
+          title: tr('Soglia {reps} x 2000 m', <String, Object?>{'reps': reps}),
+          detail: tr('A {formatPaceWithUnit}, recupero 2 minuti. Frazioni più lunghe, stesso '
+                      'passo.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.threshold.secondsPerKm)}),
           workout: _buildWorkout(
             id: idBase,
-            name: 'Soglia $reps x 2000 m',
+            name: tr('Soglia {reps} x 2000 m', <String, Object?>{'reps': reps}),
             paces: paces,
             warmupSeconds: fit.warmupSeconds,
             repeat: reps,
@@ -1045,13 +1037,12 @@ class PlanService {
         final int reps = fit.reps;
         return _QualitySession(
           kind: SessionKind.repetitions,
-          title: 'Richiamo $reps x 400 m',
-          detail: 'A ${formatPaceWithUnit(paces.repetition.secondsPerKm)}, '
-              'recupero 400 m. Poco volume: serve a tenere la gamba viva, '
-              'non ad allenare.',
+          title: tr('Richiamo {reps} x 400 m', <String, Object?>{'reps': reps}),
+          detail: tr('A {formatPaceWithUnit}, recupero 400 m. Poco volume: serve a tenere la '
+                      'gamba viva, non ad allenare.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.repetition.secondsPerKm)}),
           workout: _buildWorkout(
             id: idBase,
-            name: 'Richiamo $reps x 400 m',
+            name: tr('Richiamo {reps} x 400 m', <String, Object?>{'reps': reps}),
             paces: paces,
             warmupSeconds: fit.warmupSeconds,
             repeat: reps,
@@ -1070,11 +1061,11 @@ class PlanService {
             : budgetSeconds.clamp(900, 2700);
         return _QualitySession(
           kind: SessionKind.easy,
-          title: 'Lento',
-          detail: 'Solo corsa lenta.',
+          title: tr('Lento'),
+          detail: tr('Solo corsa lenta.'),
           workout: _buildWorkout(
             id: idBase,
-            name: 'Lento',
+            name: tr('Lento'),
             paces: paces,
             warmupSeconds: totale - 900,
             repeat: 1,
@@ -1180,8 +1171,8 @@ class PlanService {
     final double passo = paces.threshold.secondsPerKm * rallenta;
     final TrainingPace pace = TrainingPace(
       key: 'S',
-      label: 'Sotto soglia',
-      description: 'Appena più piano della soglia: impegnativo ma controllato.',
+      label: tr('Sotto soglia'),
+      description: tr('Appena più piano della soglia: impegnativo ma controllato.'),
       secondsPerKm: passo,
       fastestSecPerKm: passo - 4,
       slowestSecPerKm: passo + 5,
@@ -1219,14 +1210,13 @@ class PlanService {
       budgetSeconds: budgetSeconds,
     );
     final int reps = fit.reps;
-    final String nome = 'Sotto soglia $reps x ${metri.toStringAsFixed(0)} m';
+    final String nome = tr('Sotto soglia {reps} x {metri} m', <String, Object?>{'reps': reps, 'metri': metri.toStringAsFixed(0)});
     return _QualitySession(
       kind: SessionKind.threshold,
       title: nome,
-      detail: 'A ${formatPaceWithUnit(passo)}, recupero $recupero secondi '
-          'di corsa piano. Più piano della soglia di proposito: alla fine '
-          'devi sentire di poterne fare ancora una o due. Se l\'ultima è più '
-          'lenta della prima, eri troppo veloce.',
+      detail: tr('A {formatPaceWithUnit}, recupero {recupero} secondi di corsa piano. Più '
+                  'piano della soglia di proposito: alla fine devi sentire di poterne fare '
+                  "ancora una o due. Se l'ultima è più lenta della prima, eri troppo veloce.", <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(passo), 'recupero': recupero}),
       workout: _buildWorkout(
         id: idBase,
         name: nome,
@@ -1272,13 +1262,13 @@ class PlanService {
         budgetSeconds: budgetSeconds,
       );
       final int reps = fit.reps;
-      final String nome = 'Ripetute $reps x 4 minuti';
+      final String nome = tr('Ripetute {reps} x 4 minuti', <String, Object?>{'reps': reps});
       return _QualitySession(
         kind: SessionKind.intervals,
         title: nome,
-        detail: 'A ${formatPaceWithUnit(ip)}, recupero 3 minuti di corsa '
-            'piano. Forte davvero: è il 20% del metodo, e deve costare. Le '
-            'ultime due sono quelle che allenano.',
+        detail: tr('A {formatPaceWithUnit}, recupero 3 minuti di corsa piano. Forte davvero: '
+                    'è il 20% del metodo, e deve costare. Le ultime due sono quelle che '
+                    'allenano.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(ip)}),
         workout: _buildWorkout(
           id: idBase,
           name: nome,
@@ -1309,13 +1299,12 @@ class PlanService {
         budgetSeconds: budgetSeconds,
       );
       final int reps = fit.reps;
-      final String nome = 'Veloci $reps x 30 secondi';
+      final String nome = tr('Veloci {reps} x 30 secondi', <String, Object?>{'reps': reps});
       return _QualitySession(
         kind: SessionKind.repetitions,
         title: nome,
-        detail: '30 secondi a ${formatPaceWithUnit(rp)}, 30 secondi piano, '
-            '$reps volte. Veloce ma sciolto: se perdi la forma della corsa, '
-            'fermati.',
+        detail: tr('30 secondi a {formatPaceWithUnit}, 30 secondi piano, {reps} volte. Veloce '
+                    'ma sciolto: se perdi la forma della corsa, fermati.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(rp), 'reps': reps}),
         workout: _buildWorkout(
           id: idBase,
           name: nome,
@@ -1333,8 +1322,8 @@ class PlanService {
         (paces.threshold.secondsPerKm + paces.interval.secondsPerKm) / 2;
     final TrainingPace pace = TrainingPace(
       key: 'X',
-      label: 'Sopra soglia',
-      description: 'Fra la soglia e il VO2max: forte, per otto minuti.',
+      label: tr('Sopra soglia'),
+      description: tr('Fra la soglia e il VO2max: forte, per otto minuti.'),
       secondsPerKm: passo,
       fastestSecPerKm: passo - 4,
       slowestSecPerKm: passo + 5,
@@ -1354,13 +1343,13 @@ class PlanService {
       budgetSeconds: budgetSeconds,
     );
     final int reps = fit.reps;
-    final String nome = 'Ripetute $reps x 8 minuti';
+    final String nome = tr('Ripetute {reps} x 8 minuti', <String, Object?>{'reps': reps});
     return _QualitySession(
       kind: SessionKind.intervals,
       title: nome,
-      detail: 'A ${formatPaceWithUnit(passo)}, recupero 2 minuti di corsa '
-          'piano. Un po\' meno veloce delle ripetute da 4 minuti, ma più '
-          'lunghe: forte e regolare dalla prima all\'ultima.',
+      detail: tr("A {formatPaceWithUnit}, recupero 2 minuti di corsa piano. Un po' meno "
+                  'veloce delle ripetute da 4 minuti, ma più lunghe: forte e regolare dalla '
+                  "prima all'ultima.", <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(passo)}),
       workout: _buildWorkout(
         id: idBase,
         name: nome,
@@ -1397,12 +1386,11 @@ class PlanService {
       final int reps = fit.reps;
       return _QualitySession(
         kind: SessionKind.intervals,
-        title: 'Ripetute $reps x 1000 m',
-        detail: 'A ${formatPaceWithUnit(paces.interval.secondsPerKm)}, '
-            'recupero 400 m lenti.',
+        title: tr('Ripetute {reps} x 1000 m', <String, Object?>{'reps': reps}),
+        detail: tr('A {formatPaceWithUnit}, recupero 400 m lenti.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(paces.interval.secondsPerKm)}),
         workout: _buildWorkout(
           id: idBase,
-          name: 'Ripetute $reps x 1000 m',
+          name: tr('Ripetute {reps} x 1000 m', <String, Object?>{'reps': reps}),
           paces: paces,
           warmupSeconds: fit.warmupSeconds,
           repeat: reps,
@@ -1419,8 +1407,8 @@ class PlanService {
         : raceSeconds / (meters / 1000.0);
     final TrainingPace pace = TrainingPace(
       key: 'G',
-      label: 'Passo gara',
-      description: 'Il passo previsto per la tua ${goal.label}.',
+      label: tr('Passo gara'),
+      description: tr('Il passo previsto per la tua {label}.', <String, Object?>{'label': goal.label}),
       secondsPerKm: racePace,
       fastestSecPerKm: racePace - 4,
       slowestSecPerKm: racePace + 6,
@@ -1475,13 +1463,12 @@ class PlanService {
 
     return _QualitySession(
       kind: SessionKind.racePace,
-      title: 'Passo gara $reps x ${formatDistanceAuto(fraction)}',
-      detail: 'A ${formatPaceWithUnit(racePace)}, il passo previsto per la tua '
-          '${goal.label}. Serve a farlo diventare naturale prima del giorno '
-          'della gara.',
+      title: tr('Passo gara {reps} x {formatDistanceAuto}', <String, Object?>{'reps': reps, 'formatDistanceAuto': formatDistanceAuto(fraction)}),
+      detail: tr('A {formatPaceWithUnit}, il passo previsto per la tua {label}. Serve a '
+                  'farlo diventare naturale prima del giorno della gara.', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(racePace), 'label': goal.label}),
       workout: _buildWorkout(
         id: idBase,
-        name: 'Passo gara $reps x ${formatDistanceAuto(fraction)}',
+        name: tr('Passo gara {reps} x {formatDistanceAuto}', <String, Object?>{'reps': reps, 'formatDistanceAuto': formatDistanceAuto(fraction)}),
         paces: paces,
         warmupSeconds: fit.warmupSeconds,
         repeat: reps,
@@ -1685,8 +1672,7 @@ class PlanService {
               date: session.date,
               kind: SessionKind.race,
               title: race.name,
-              detail: 'Gara di ${formatDistanceAuto(race.meters)}. '
-                  'Riscaldamento lento, poi dai quello che hai.',
+              detail: tr('Gara di {formatDistanceAuto}. Riscaldamento lento, poi dai quello che hai.', <String, Object?>{'formatDistanceAuto': formatDistanceAuto(race.meters)}),
               distanceMeters: race.meters,
             ));
             continue;
@@ -1699,15 +1685,15 @@ class PlanService {
               updated.add(PlannedSession(
                 date: session.date,
                 kind: SessionKind.easy,
-                title: 'Lento corto',
-                detail: 'Qualità rimandata: hai la gara fra pochi giorni. '
-                    'Arrivarci stanco costa più di quanto renda una seduta.',
+                title: tr('Lento corto'),
+                detail: tr('Qualità rimandata: hai la gara fra pochi giorni. Arrivarci stanco costa '
+                            'più di quanto renda una seduta.'),
                 distanceMeters: (session.distanceMeters ?? 8000) * 0.5,
               ));
             } else if (session.kind == SessionKind.long) {
               updated.add(session.copyWith(
-                title: 'Lungo ridotto',
-                detail: 'Accorciato per la gara in arrivo.',
+                title: tr('Lungo ridotto'),
+                detail: tr('Accorciato per la gara in arrivo.'),
                 distanceMeters: (session.distanceMeters ?? 12000) * 0.6,
               ));
             } else {
@@ -1723,16 +1709,15 @@ class PlanService {
               updated.add(PlannedSession(
                 date: session.date,
                 kind: SessionKind.easy,
-                title: 'Lento di recupero',
-                detail: 'Dopo una gara il muscolo ripara per giorni. '
-                    'Tornare sulla qualità subito è il modo più comune '
-                    'di farsi male.',
+                title: tr('Lento di recupero'),
+                detail: tr('Dopo una gara il muscolo ripara per giorni. Tornare sulla qualità subito '
+                            'è il modo più comune di farsi male.'),
                 distanceMeters: (session.distanceMeters ?? 8000) * 0.6,
               ));
             } else if (session.kind == SessionKind.long) {
               updated.add(session.copyWith(
-                title: 'Lungo ridotto',
-                detail: 'Ancora in recupero dalla gara.',
+                title: tr('Lungo ridotto'),
+                detail: tr('Ancora in recupero dalla gara.'),
                 distanceMeters: (session.distanceMeters ?? 12000) * 0.7,
               ));
             } else {
@@ -1755,7 +1740,7 @@ class PlanService {
             date: raceDay,
             kind: SessionKind.race,
             title: race.name,
-            detail: 'Gara di ${formatDistanceAuto(race.meters)}.',
+            detail: tr('Gara di {formatDistanceAuto}.', <String, Object?>{'formatDistanceAuto': formatDistanceAuto(race.meters)}),
             distanceMeters: race.meters,
           ));
           hasRace = true;
@@ -1765,10 +1750,10 @@ class PlanService {
             a.date.compareTo(b.date));
 
         final String note = hasRace
-            ? 'Gara: ${race.name}'
+            ? tr('Gara: {name}', <String, Object?>{'name': race.name})
             : (raceDay.isAfter(week.endDate)
-                ? 'Alleggerita per la gara in arrivo'
-                : 'Recupero dopo la gara');
+                ? tr('Alleggerita per la gara in arrivo')
+                : tr('Recupero dopo la gara'));
 
         return week.copyWith(
           sessions: updated,

@@ -17,6 +17,8 @@
 /// non c'e', il campo e' `null` e chi lo usa deve gestirlo.
 library;
 
+import '../l10n/lingua.dart';
+
 /// Da dove arriva una stima.
 enum EstimateSource {
   /// Inserito a mano dall'utente (peso, personal best, eta').
@@ -45,19 +47,19 @@ extension EstimateSourceInfo on EstimateSource {
   String get label {
     switch (this) {
       case EstimateSource.userEntered:
-        return 'inserito da te';
+        return tr('inserito da te');
       case EstimateSource.race:
-        return 'da una gara';
+        return tr('da una gara');
       case EstimateSource.timeTrial:
-        return 'da un test';
+        return tr('da un test');
       case EstimateSource.workout:
-        return 'da un allenamento';
+        return tr('da un allenamento');
       case EstimateSource.runSegment:
-        return 'da un tratto in allenamento';
+        return tr('da un tratto in allenamento');
       case EstimateSource.derived:
-        return 'calcolato';
+        return tr('calcolato');
       case EstimateSource.defaultValue:
-        return 'valore di partenza';
+        return tr('valore di partenza');
     }
   }
 
@@ -128,9 +130,9 @@ class Estimate<T> {
 
   /// Etichetta leggibile: "buona", "media", "debole".
   String get confidenceLabel {
-    if (isStrong) return 'buona';
-    if (confidence >= low) return 'media';
-    return 'debole';
+    if (isStrong) return tr('buona');
+    if (confidence >= low) return tr('media');
+    return tr('debole');
   }
 
   Estimate<T> copyWith({

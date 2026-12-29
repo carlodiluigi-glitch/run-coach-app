@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../models/workout_step.dart';
 import 'records_service.dart';
+import '../l10n/lingua.dart';
 
 /// Stima della forma attuale e di tutto quello che se ne ricava: i passi di
 /// allenamento e le previsioni sulle gare.
@@ -152,34 +153,34 @@ class FitnessService {
     return TrainingPaces(
       easy: TrainingPace(
         key: 'E',
-        label: 'Lento',
-        description: 'La base di tutto: deve restare una conversazione.',
+        label: tr('Lento'),
+        description: tr('La base di tutto: deve restare una conversazione.'),
         secondsPerKm: (easyFast + easySlow) / 2,
         fastestSecPerKm: easyFast,
         slowestSecPerKm: easySlow,
       ),
       marathon: _band(
         key: 'M',
-        label: 'Medio',
-        description: 'Il passo della tua maratona.',
+        label: tr('Medio'),
+        description: tr('Il passo della tua maratona.'),
         pace: marathon / 42.195,
       ),
       threshold: _band(
         key: 'T',
-        label: 'Soglia',
-        description: 'Il passo che terresti per un\'ora esatta.',
+        label: tr('Soglia'),
+        description: tr("Il passo che terresti per un'ora esatta."),
         pace: 3600.0 / (hourDistance / 1000.0),
       ),
       interval: _band(
         key: 'I',
-        label: 'Ripetute',
-        description: 'Il passo dei tuoi 3000 metri.',
+        label: tr('Ripetute'),
+        description: tr('Il passo dei tuoi 3000 metri.'),
         pace: threeK / 3.0,
       ),
       repetition: _band(
         key: 'R',
-        label: 'Veloci',
-        description: 'Il passo dei tuoi 1500 metri.',
+        label: tr('Veloci'),
+        description: tr('Il passo dei tuoi 1500 metri.'),
         pace: fifteenHundred / 1.5,
       ),
     );
@@ -500,13 +501,13 @@ class FitnessEstimate {
   /// Spiegazione in una riga del perche' la stima manca.
   String get missingReason {
     if (!hasAnyRecord) {
-      return 'Serve almeno una corsa con tracciato GPS.';
+      return tr('Serve almeno una corsa con tracciato GPS.');
     }
     if (hasOldRecords) {
-      return 'I tuoi record hanno più di quattro mesi: non descrivono più '
-          'la forma di adesso. Basta una corsa tirata per aggiornare la stima.';
+      return tr('I tuoi record hanno più di quattro mesi: non descrivono più la forma di '
+                 'adesso. Basta una corsa tirata per aggiornare la stima.');
     }
-    return 'Serve un tratto tirato di almeno 3 km. Sotto quella distanza la '
-        'stima sarebbe troppo sensibile a uno sprint fortunato.';
+    return tr('Serve un tratto tirato di almeno 3 km. Sotto quella distanza la stima '
+               'sarebbe troppo sensibile a uno sprint fortunato.');
   }
 }

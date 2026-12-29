@@ -47,7 +47,7 @@ class FitnessScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Stima non disponibile',
+                      tr('Stima non disponibile'),
                       style: AppText.title
                           .copyWith(color: p.ink, fontSize: 17),
                     ),
@@ -80,7 +80,7 @@ class FitnessScreen extends StatelessWidget {
           ),
         ),
 
-        const SectionTitle('I tuoi ritmi'),
+        SectionTitle(tr('I tuoi ritmi')),
         // Una riga per zona, col tratto del suo colore: lo stesso codice
         // dei blocchi delle sedute (azzurro facile, arancio medio, lime
         // soglia, rosso e viola veloci).
@@ -93,15 +93,14 @@ class FitnessScreen extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, top: 8),
           child: Text(
             index.isStrong
-                ? 'Le fasce sono strette perché ci sono abbastanza dati.'
-                : 'Le fasce sono larghe di proposito: con pochi dati '
-                    'una stima precisa sarebbe finta. Si stringono da '
-                    'sole man mano che corri.',
+                ? tr('Le fasce sono strette perché ci sono abbastanza dati.')
+                : tr('Le fasce sono larghe di proposito: con pochi dati una stima precisa '
+                      'sarebbe finta. Si stringono da sole man mano che corri.'),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ),
 
-        const SectionTitle('Previsioni di gara'),
+        SectionTitle(tr('Previsioni di gara')),
         _PredictionGrid(
           predictions: _fitness.predictions(
             index.value,
@@ -112,7 +111,7 @@ class FitnessScreen extends StatelessWidget {
         ),
 
         if (!activities.trainingLoad.isEmpty) ...<Widget>[
-          const SectionTitle('Carico e freschezza'),
+          SectionTitle(tr('Carico e freschezza')),
           _LoadCard(load: activities.trainingLoad),
         ],
 
@@ -125,7 +124,7 @@ class FitnessScreen extends StatelessWidget {
         // Il grafico finisce esattamente sul numero scritto sopra, perche' e'
         // lo stesso conto: l'ultimo punto della serie E' lo stato di oggi.
         if (LoadChart.canDraw(activities.loadSeries())) ...<Widget>[
-          const SectionTitle('Gli ultimi mesi'),
+          SectionTitle(tr('Gli ultimi mesi')),
           AppCard(
             padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
             child: LoadChart(points: activities.loadSeries()),
@@ -133,23 +132,22 @@ class FitnessScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, top: 8),
             child: Text(
-              'La linea spessa sale piano e scende piano: è quanto sei '
-              'allenato. La sottile sale subito dopo una seduta dura e scende '
-              'in pochi giorni: è la fatica. Quando la sottile sta sopra '
-              'per settimane, stai portando più carico di quanto il corpo '
-              'riesca a trasformare in allenamento.',
+              tr('La linea spessa sale piano e scende piano: è quanto sei allenato. La '
+                  'sottile sale subito dopo una seduta dura e scende in pochi giorni: è la '
+                  'fatica. Quando la sottile sta sopra per settimane, stai portando più '
+                  'carico di quanto il corpo riesca a trasformare in allenamento.'),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
           ),
         ],
 
         if (result.samples.isNotEmpty) ...<Widget>[
-          const SectionTitle('Su cosa è basato'),
+          SectionTitle(tr('Su cosa è basato')),
           _EvidenceList(samples: result.samples),
         ],
 
         if (result.profileBias != null) ...<Widget>[
-          const SectionTitle('Che tipo di corridore sei'),
+          SectionTitle(tr('Che tipo di corridore sei')),
           _BiasCard(bias: result.profileBias!),
         ],
 
@@ -170,7 +168,7 @@ class FitnessScreen extends StatelessWidget {
               ),
             ),
             icon: const Icon(Icons.calendar_month_rounded),
-            label: const Text('COSTRUISCI UN PIANO CON QUESTI RITMI'),
+            label: Text(tr('COSTRUISCI UN PIANO CON QUESTI RITMI')),
           ),
         ),
       ],
@@ -198,11 +196,11 @@ class FitnessScreen extends StatelessWidget {
           ),
           children: <Widget>[
             Text(
-              'FALCATA  ·  LA TUA FORMA',
+              tr('FALCATA  ·  LA TUA FORMA'),
               style: AppText.label.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 2),
-            Text('FORMA', style: AppText.largeTitle.copyWith(color: p.ink)),
+            Text(tr('FORMA'), style: AppText.largeTitle.copyWith(color: p.ink)),
             const SizedBox(height: 16),
             ...children,
 
@@ -213,9 +211,9 @@ class FitnessScreen extends StatelessWidget {
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Profilo e personali',
-                  subtitle: 'L\'indice non ti rende giustizia? Dichiara le '
-                      'tue gare: pesano più di qualsiasi corsa registrata.',
+                  title: tr('Profilo e personali'),
+                  subtitle: tr("L'indice non ti rende giustizia? Dichiara le tue gare: pesano più di "
+                                'qualsiasi corsa registrata.'),
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.profile),
                 ),
@@ -256,7 +254,7 @@ class _IndexCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'INDICE DI FORMA',
+                  tr('INDICE DI FORMA'),
                   style: AppText.label
                       .copyWith(color: WorkoutColors.cardInkFaint),
                 ),
@@ -269,7 +267,7 @@ class _IndexCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  'FIDUCIA ${index.confidenceLabel.toUpperCase()}',
+                  tr('FIDUCIA {toUpperCase}', <String, Object?>{'toUpperCase': index.confidenceLabel.toUpperCase()}),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -347,9 +345,9 @@ class _LoadCard extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: _LoadTile(
-                label: 'FATICA',
+                label: tr('FATICA'),
                 value: load.fatigue.toStringAsFixed(0),
-                note: 'ultimi 7 giorni',
+                note: tr('ultimi 7 giorni'),
                 fill: load.fatigue / scala,
                 color: WorkoutColors.steady,
               ),
@@ -357,9 +355,9 @@ class _LoadCard extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _LoadTile(
-                label: 'CONDIZIONE',
+                label: tr('CONDIZIONE'),
                 value: load.fitness.toStringAsFixed(0),
-                note: 'ultimi 28 giorni',
+                note: tr('ultimi 28 giorni'),
                 fill: load.fitness / scala,
                 color: WorkoutColors.easy,
               ),
@@ -367,11 +365,11 @@ class _LoadCard extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _LoadTile(
-                label: 'FRESCHEZZA',
+                label: tr('FRESCHEZZA'),
                 value: load.freshness >= 0
                     ? '+${load.freshness.toStringAsFixed(0)}'
                     : load.freshness.toStringAsFixed(0),
-                note: 'la differenza',
+                note: tr('la differenza'),
                 fill: (0.5 + load.freshness / (2 * scala)).clamp(0.0, 1.0),
                 color: tono(),
                 valueColor: tono(),
@@ -386,12 +384,11 @@ class _LoadCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, top: 8),
           child: Text(
-            'Il carico di ogni seduta si misura in sforzo, non in chilometri: '
-            '100 punti sono un\'ora a ritmo soglia. La fatica è la media '
-            'degli ultimi sette giorni, la condizione quella degli ultimi '
-            'ventotto. Positiva vuol dire riposato rispetto al tuo solito, '
-            'negativa vuol dire che stai portando più carico del normale - '
-            'che è giusto in carico e sbagliato prima di una gara.',
+            tr('Il carico di ogni seduta si misura in sforzo, non in chilometri: 100 '
+                "punti sono un'ora a ritmo soglia. La fatica è la media degli ultimi sette "
+                'giorni, la condizione quella degli ultimi ventotto. Positiva vuol dire '
+                'riposato rispetto al tuo solito, negativa vuol dire che stai portando più '
+                'carico del normale - che è giusto in carico e sbagliato prima di una gara.'),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ),
@@ -431,7 +428,7 @@ class _EvidenceList extends StatelessWidget {
     final int nascoste = samples.length - mostrate.length;
     final String coda = nascoste == 0
         ? ''
-        : 'Ci sono anche $nascoste prove più leggere, non elencate. ';
+        : tr('Ci sono anche {nascoste} prove più leggere, non elencate. ', <String, Object?>{'nascoste': nascoste});
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -470,11 +467,10 @@ class _EvidenceList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, top: 8),
           child: Text(
-            'Il numero è l\'indice che quella prova, da sola, '
-            'suggerirebbe. La barra sotto è quanto pesa: scende con il '
-            'tempo e con l\'incertezza di come è stata misurata. $coda'
-            'L\'indice non è la media di questi numeri: è dove sono '
-            'arrivate, una conferma alla volta.',
+            tr("Il numero è l'indice che quella prova, da sola, suggerirebbe. La barra "
+                "sotto è quanto pesa: scende con il tempo e con l'incertezza di come è "
+                "stata misurata. {coda}L'indice non è la media di questi numeri: è dove "
+                'sono arrivate, una conferma alla volta.', <String, Object?>{'coda': coda}),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ),
@@ -525,7 +521,7 @@ class _WeightBar extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          'peso ${(fraction * 100).round()}%',
+          tr('peso {fraction}%', <String, Object?>{'fraction': (fraction * 100).round()}),
           style: AppText.caption.copyWith(color: p.inkFaint, fontSize: 11),
         ),
       ],
@@ -595,18 +591,18 @@ class _BiasCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: <Widget>[
-              Text('Velocista',
+              Text(tr('Velocista'),
                   style: AppText.caption.copyWith(color: p.inkFaint)),
               const Spacer(),
-              Text('Fondista',
+              Text(tr('Fondista'),
                   style: AppText.caption.copyWith(color: p.inkFaint)),
             ],
           ),
           const SizedBox(height: 12),
           Text(
-            'Fiducia ${bias.confidenceLabel}. Serve molta più evidenza per '
-            'dire che tipo sei che per stimare il tuo ritmo: finché non ci '
-            'sono prove su distanze diverse, questa riga vale poco.',
+            tr('Fiducia {confidenceLabel}. Serve molta più evidenza per dire che tipo sei '
+                'che per stimare il tuo ritmo: finché non ci sono prove su distanze '
+                'diverse, questa riga vale poco.', <String, Object?>{'confidenceLabel': bias.confidenceLabel}),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ],
@@ -631,12 +627,11 @@ class _MethodCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'L\'indice nasce dalle tue prestazioni, pesate per quanto sono '
-              'affidabili: una gara conta più di un tratto veloce dentro una '
-              'corsa normale, e una corsa che hai dichiarato facile non conta '
-              'quasi niente. Nessuna singola giornata può spostarlo di molto: '
-              'serve conferma. E non scende perché hai corso piano, ma solo '
-              'se passano settimane senza prove.',
+              tr("L'indice nasce dalle tue prestazioni, pesate per quanto sono affidabili: "
+                  'una gara conta più di un tratto veloce dentro una corsa normale, e una '
+                  'corsa che hai dichiarato facile non conta quasi niente. Nessuna singola '
+                  'giornata può spostarlo di molto: serve conferma. E non scende perché hai '
+                  'corso piano, ma solo se passano settimane senza prove.'),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
           ),
@@ -840,8 +835,7 @@ class _PredictionGrid extends StatelessWidget {
             style: AppText.caption.copyWith(color: p.inkSoft),
           ),
           Text(
-            'fra ${formatDuration(Duration(seconds: r.bestCaseSeconds))} '
-            'e ${formatDuration(Duration(seconds: r.worstCaseSeconds))}',
+            tr('fra {formatDuration} e {formatDuration2}', <String, Object?>{'formatDuration': formatDuration(Duration(seconds: r.bestCaseSeconds)), 'formatDuration2': formatDuration(Duration(seconds: r.worstCaseSeconds))}),
             style: AppText.caption.copyWith(color: p.inkFaint, fontSize: 11),
           ),
         ],

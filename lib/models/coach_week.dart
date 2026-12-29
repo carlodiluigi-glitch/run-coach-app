@@ -1,6 +1,7 @@
 import '../utils/giorni.dart';
 import 'training_plan.dart';
 import 'workout.dart';
+import '../l10n/lingua.dart';
 
 /// Una settimana concordata con il coach (un'AI) e importata in Falcata.
 ///
@@ -41,13 +42,13 @@ class CoachWeek {
   String get decisionLabel {
     switch (decision) {
       case 'conferma':
-        return 'Confermata';
+        return tr('Confermata');
       case 'alleggerisci':
-        return 'Alleggerita';
+        return tr('Alleggerita');
       case 'aumenta':
-        return 'Aumentata';
+        return tr('Aumentata');
       default:
-        return 'Cambiata';
+        return tr('Cambiata');
     }
   }
 

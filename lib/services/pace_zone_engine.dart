@@ -1,5 +1,6 @@
 import '../models/estimate.dart';
 import 'fitness_service.dart';
+import '../l10n/lingua.dart';
 
 /// Le zone di allenamento.
 enum TrainingZone {
@@ -18,46 +19,46 @@ extension TrainingZoneInfo on TrainingZone {
   String get label {
     switch (this) {
       case TrainingZone.recovery:
-        return 'Rigenerante';
+        return tr('Rigenerante');
       case TrainingZone.easy:
-        return 'Lento';
+        return tr('Lento');
       case TrainingZone.steady:
-        return 'Medio facile';
+        return tr('Medio facile');
       case TrainingZone.marathon:
-        return 'Medio';
+        return tr('Medio');
       case TrainingZone.threshold:
-        return 'Soglia';
+        return tr('Soglia');
       case TrainingZone.tenK:
-        return 'Ritmo 10 km';
+        return tr('Ritmo 10 km');
       case TrainingZone.fiveK:
-        return 'Ritmo 5 km';
+        return tr('Ritmo 5 km');
       case TrainingZone.interval:
-        return 'Ripetute';
+        return tr('Ripetute');
       case TrainingZone.repetition:
-        return 'Veloci';
+        return tr('Veloci');
     }
   }
 
   String get purpose {
     switch (this) {
       case TrainingZone.recovery:
-        return 'Far girare le gambe senza aggiungere fatica.';
+        return tr('Far girare le gambe senza aggiungere fatica.');
       case TrainingZone.easy:
-        return 'Il pane quotidiano: costruisce il motore aerobico.';
+        return tr('Il pane quotidiano: costruisce il motore aerobico.');
       case TrainingZone.steady:
-        return 'Un filo sopra il lento, ancora tranquillo.';
+        return tr('Un filo sopra il lento, ancora tranquillo.');
       case TrainingZone.marathon:
-        return 'Il passo che terresti per ore. Resistenza specifica.';
+        return tr('Il passo che terresti per ore. Resistenza specifica.');
       case TrainingZone.threshold:
-        return 'Il lavoro che sposta di più su ogni distanza dai 5 km in su.';
+        return tr('Il lavoro che sposta di più su ogni distanza dai 5 km in su.');
       case TrainingZone.tenK:
-        return 'Ritmo di gara sui 10 km.';
+        return tr('Ritmo di gara sui 10 km.');
       case TrainingZone.fiveK:
-        return 'Ritmo di gara sui 5 km.';
+        return tr('Ritmo di gara sui 5 km.');
       case TrainingZone.interval:
-        return 'Alza il tetto del consumo di ossigeno.';
+        return tr('Alza il tetto del consumo di ossigeno.');
       case TrainingZone.repetition:
-        return 'Meccanica di corsa ed economia. Non deve stancare.';
+        return tr('Meccanica di corsa ed economia. Non deve stancare.');
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'app/app.dart';
+import 'l10n/lingua.dart';
 import 'providers/activity_provider.dart';
 import 'providers/daily_steps_provider.dart';
 import 'providers/forza_provider.dart';
@@ -74,8 +75,15 @@ Future<void> main() async {
   runningProvider.applySettings(settingsProvider.settings);
 
   // Le impostazioni cambiate a runtime vengono propagate alla corsa.
+  // Quando cambia la lingua il piano si riscrive: titoli e spiegazioni delle
+  // sedute nascono nella lingua in cui si calcola il piano.
+  String linguaDelPiano = Lingua.codice;
   settingsProvider.addListener(() {
     runningProvider.applySettings(settingsProvider.settings);
+    if (Lingua.codice != linguaDelPiano) {
+      linguaDelPiano = Lingua.codice;
+      planProvider.ricalcola();
+    }
   });
 
   runApp(

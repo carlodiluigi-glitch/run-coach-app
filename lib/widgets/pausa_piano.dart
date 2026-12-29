@@ -6,6 +6,7 @@ import '../providers/plan_provider.dart';
 import '../services/rientro_service.dart';
 import '../utils/formatters.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// La pausa del piano, vista da Oggi e da Piano.
 ///
@@ -28,13 +29,13 @@ class PausaCard extends StatelessWidget {
       return _Scheda(
         colore: p.red,
         icona: Icons.healing_rounded,
-        occhiello: 'PIANO IN PAUSA · ${pausa.motivo.nome.toUpperCase()}',
-        titolo: giorni <= 1 ? 'Fermo da oggi' : 'Fermo da $giorni giorni',
-        testo: 'Le sedute sono sospese. Quando stai bene premi "Riprendo": '
-            'il rientro si calcola sui giorni di stop.',
-        azione: 'Riprendo oggi',
+        occhiello: tr('PIANO IN PAUSA · {toUpperCase}', <String, Object?>{'toUpperCase': pausa.motivo.nome.toUpperCase()}),
+        titolo: giorni <= 1 ? tr('Fermo da oggi') : tr('Fermo da {giorni} giorni', <String, Object?>{'giorni': giorni}),
+        testo: tr('Le sedute sono sospese. Quando stai bene premi "Riprendo": il rientro si '
+                   'calcola sui giorni di stop.'),
+        azione: tr('Riprendo oggi'),
         onAzione: () => riprendiConRiepilogo(context),
-        secondaria: 'Annulla la pausa',
+        secondaria: tr('Annulla la pausa'),
         onSecondaria: () => plans.annullaPausa(),
       );
     }
@@ -49,13 +50,11 @@ class PausaCard extends StatelessWidget {
     return _Scheda(
       colore: p.green,
       icona: Icons.trending_up_rounded,
-      occhiello: 'RIENTRO · SETTIMANA ${settimana + 1} DI $totale',
-      titolo: '${(s.volume * 100).round()}% del piano'
-          '${s.qualita == 0 ? ', niente qualità' : ', una qualità'}',
-      testo: 'Dopo ${pausa.giorniDiStop(al)} giorni di stop '
-          '(${pausa.motivo.nome.toLowerCase()}). Se qualcosa fa ancora male, '
-          'fermati di nuovo: un giorno in più adesso vale una settimana dopo.',
-      secondaria: 'Togli il rientro',
+      occhiello: tr('RIENTRO · SETTIMANA {settimana} DI {totale}', <String, Object?>{'settimana': settimana + 1, 'totale': totale}),
+      titolo: tr('{s}% del piano{s2}', <String, Object?>{'s': (s.volume * 100).round(), 's2': s.qualita == 0 ? tr(', niente qualità') : tr(', una qualità')}),
+      testo: tr('Dopo {giorniDiStop} giorni di stop ({toLowerCase}). Se qualcosa fa ancora '
+                 'male, fermati di nuovo: un giorno in più adesso vale una settimana dopo.', <String, Object?>{'giorniDiStop': pausa.giorniDiStop(al), 'toLowerCase': pausa.motivo.nome.toLowerCase()}),
+      secondaria: tr('Togli il rientro'),
       onSecondaria: () => plans.annullaPausa(),
     );
   }
@@ -184,15 +183,15 @@ class _FoglioPausaState extends State<_FoglioPausa> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('MI SONO FERMATO',
+            Text(tr('MI SONO FERMATO'),
                 style: AppText.label.copyWith(color: p.inkSoft)),
             const SizedBox(height: 4),
             Text(
-              'Il piano aspetta. Quando riprendi, ti fa rientrare piano.',
+              tr('Il piano aspetta. Quando riprendi, ti fa rientrare piano.'),
               style: AppText.body.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 16),
-            Text('Perché', style: AppText.row.copyWith(color: p.ink)),
+            Text(tr('Perché'), style: AppText.row.copyWith(color: p.ink)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -203,19 +202,19 @@ class _FoglioPausaState extends State<_FoglioPausa> {
               ],
             ),
             const SizedBox(height: 16),
-            Text('Da quando', style: AppText.row.copyWith(color: p.ink)),
+            Text(tr('Da quando'), style: AppText.row.copyWith(color: p.ink)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: <Widget>[
-                chip('Oggi', giorniFra(_dal, oggi) == 0,
+                chip(tr('Oggi'), giorniFra(_dal, oggi) == 0,
                     () => setState(() => _dal = oggi)),
-                chip('Ieri', giorniFra(_dal, ieri) == 0,
+                chip(tr('Ieri'), giorniFra(_dal, ieri) == 0,
                     () => setState(() => _dal = ieri)),
                 chip(
                   giorniFra(_dal, oggi) > 1
                       ? formatDateShort(_dal)
-                      : 'Un altro giorno',
+                      : tr('Un altro giorno'),
                   giorniFra(_dal, oggi) > 1,
                   () async {
                     final DateTime? d = await showDatePicker(
@@ -232,14 +231,13 @@ class _FoglioPausaState extends State<_FoglioPausa> {
             const SizedBox(height: 14),
             Text(
               _motivo == MotivoPausa.malattia
-                  ? 'Con la febbre, o con tosse e petto chiuso, non si corre. '
-                      'Un raffreddore leggero di solito si può correre piano.'
+                  ? tr('Con la febbre, o con tosse e petto chiuso, non si corre. Un raffreddore '
+                        'leggero di solito si può correre piano.')
                   : _motivo == MotivoPausa.infortunio
-                      ? 'Dopo un infortunio il rientro ha una settimana in '
-                          'più, la più leggera. Se il dolore resta, senti un '
-                          'medico.'
-                      : 'Viaggio, lavoro, un periodo pieno: il rientro si '
-                          'calcola solo sui giorni di stop.',
+                      ? tr('Dopo un infortunio il rientro ha una settimana in più, la più leggera. Se '
+                            'il dolore resta, senti un medico.')
+                      : tr('Viaggio, lavoro, un periodo pieno: il rientro si calcola solo sui giorni '
+                            'di stop.'),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
             const SizedBox(height: 18),
@@ -255,7 +253,7 @@ class _FoglioPausaState extends State<_FoglioPausa> {
                       .mettiInPausa(_dal, _motivo);
                   nav.pop();
                 },
-                child: const Text('Metti in pausa il piano'),
+                child: Text(tr('Metti in pausa il piano')),
               ),
             ),
           ],
@@ -275,31 +273,29 @@ Future<void> riprendiConRiepilogo(BuildContext context) async {
   final List<SettimanaRientro> schema =
       const RientroService().schema(giorni, pausa.motivo);
   final String righe = schema.isEmpty
-      ? 'Tre giorni o meno: non hai perso niente, il piano riparte com\'era.'
+      ? tr("Tre giorni o meno: non hai perso niente, il piano riparte com'era.")
       : <String>[
           for (int i = 0; i < schema.length; i++)
-            'Settimana ${i + 1}: ${(schema[i].volume * 100).round()}%'
-                '${schema[i].qualita == 0 ? ', solo lenti' : ', una qualità'}',
+            tr('Settimana {i}: {schema}%{schema2}', <String, Object?>{'i': i + 1, 'schema': (schema[i].volume * 100).round(), 'schema2': schema[i].qualita == 0 ? tr(', solo lenti') : tr(', una qualità')}),
         ].join('\n');
   final bool? ok = await showDialog<bool>(
     context: context,
     builder: (BuildContext c) => AlertDialog(
-      title: Text('$giorni ${giorni == 1 ? 'giorno' : 'giorni'} di stop'),
+      title: Text(tr('{giorni} {giorni2} di stop', <String, Object?>{'giorni': giorni, 'giorni2': giorni == 1 ? tr('giorno') : tr('giorni')})),
       content: Text(
         schema.isEmpty
             ? righe
-            : 'Il rientro dura ${schema.length} '
-                '${schema.length == 1 ? 'settimana' : 'settimane'}:\n\n$righe'
-                '\n\nLe gare in calendario restano.',
+            : tr('Il rientro dura {schema} {schema2}:\n\n{righe}\n\nLe gare in calendario '
+                  'restano.', <String, Object?>{'schema': schema.length, 'schema2': schema.length == 1 ? tr('settimana') : tr('settimane'), 'righe': righe}),
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(c).pop(false),
-          child: const Text('Non ancora'),
+          child: Text(tr('Non ancora')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(c).pop(true),
-          child: const Text('Riprendo oggi'),
+          child: Text(tr('Riprendo oggi')),
         ),
       ],
     ),
