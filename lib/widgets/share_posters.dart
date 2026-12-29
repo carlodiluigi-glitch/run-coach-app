@@ -181,7 +181,7 @@ class PosterTabellone extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            activity.name.toUpperCase(),
+            activity.nomeMostrato.toUpperCase(),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: _num(38, WorkoutColors.cardInk, w: FontWeight.w700),
@@ -402,7 +402,7 @@ class PosterSeduta extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              activity.name.toUpperCase(),
+              activity.nomeMostrato.toUpperCase(),
               maxLines: 1,
               style: _num(52, _inchiostro, w: FontWeight.w700),
             ),

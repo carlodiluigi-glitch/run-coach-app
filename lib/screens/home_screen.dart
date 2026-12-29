@@ -994,7 +994,7 @@ class _TodayCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             tr('Fatto: {name}, {formatDistanceWithUnit} in {formatDuration}. Adesso '
-                                'recupera: la fatica di oggi entra nella prontezza di domani.', <String, Object?>{'name': fatta.name, 'formatDistanceWithUnit': formatDistanceWithUnit(fatta.distanceMeters), 'formatDuration': formatDuration(fatta.duration)}),
+                                'recupera: la fatica di oggi entra nella prontezza di domani.', <String, Object?>{'name': fatta.nomeMostrato, 'formatDistanceWithUnit': formatDistanceWithUnit(fatta.distanceMeters), 'formatDuration': formatDuration(fatta.duration)}),
                             style: AppText.caption.copyWith(
                               color: WorkoutColors.cardInk,
                               height: 1.35,

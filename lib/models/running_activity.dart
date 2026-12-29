@@ -3,6 +3,7 @@ import 'health_data.dart';
 import 'lap.dart';
 import '../utils/formatters.dart';
 import '../utils/id_generator.dart';
+import '../l10n/lingua.dart';
 
 /// Tipo di attivita' registrata.
 ///
@@ -26,11 +27,11 @@ enum ActivityType { free, workout, treadmill }
 enum EffortKind { race, timeTrial }
 
 extension EffortKindInfo on EffortKind {
-  String get label => this == EffortKind.race ? 'Gara' : 'Test';
+  String get label => this == EffortKind.race ? tr('Gara') : tr('Test');
 
   String get description => this == EffortKind.race
-      ? 'Una gara vera: vale il massimo per la stima della forma.'
-      : 'Una prova tirata a fondo da solo: vale quasi quanto una gara.';
+      ? tr('Una gara vera: vale il massimo per la stima della forma.')
+      : tr('Una prova tirata a fondo da solo: vale quasi quanto una gara.');
 
   String get storageKey => name;
 
@@ -46,11 +47,11 @@ extension ActivityTypeLabel on ActivityType {
   String get label {
     switch (this) {
       case ActivityType.free:
-        return 'Corsa libera';
+        return tr('Corsa libera');
       case ActivityType.workout:
-        return 'Allenamento';
+        return tr('Allenamento');
       case ActivityType.treadmill:
-        return 'Tapis roulant';
+        return tr('Tapis roulant');
     }
   }
 
@@ -224,6 +225,9 @@ class RunningActivity {
   final String id;
   final DateTime startTime;
   final String name;
+
+  /// Il nome da mostrare, nella lingua di adesso (vedi [Lingua.nomeSalvato]).
+  String get nomeMostrato => Lingua.nomeSalvato(name);
   final ActivityType type;
 
   /// Tempo attivo in secondi (le pause NON sono conteggiate).

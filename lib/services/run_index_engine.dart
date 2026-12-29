@@ -10,6 +10,7 @@ import 'fitness_service.dart';
 import 'heart_model.dart';
 import 'heart_rate.dart';
 import 'records_service.dart';
+import '../l10n/lingua.dart';
 
 /// Una prestazione utilizzabile per stimare la forma.
 class PerformanceSample {
@@ -665,7 +666,7 @@ class RunIndexEngine {
         source: EstimateSource.workout,
         rpe: activity.rpe,
         activityId: activity.id,
-        label: '${(seconds / 60).round()} minuti di soglia',
+        label: tr('{seconds} minuti di soglia', <String, Object?>{'seconds': (seconds / 60).round()}),
         heartFraction: frazione,
       );
     }
@@ -681,8 +682,7 @@ class RunIndexEngine {
       source: EstimateSource.workout,
       rpe: activity.rpe,
       activityId: activity.id,
-      label: '$count ripetute (${(meters / 1000).toStringAsFixed(1)} km di '
-          'lavoro)',
+      label: tr('{count} ripetute ({meters} km di lavoro)', <String, Object?>{'count': count, 'meters': (meters / 1000).toStringAsFixed(1)}),
       // Nelle ripetute brevi il battito arriva in ritardo: la media di una
       // ripetuta da 400 corsa a fondo sta qualche punto sotto quella di un
       // tratto continuo. Quattro punti di correzione, per non punire chi le
@@ -703,7 +703,7 @@ class RunIndexEngine {
         // cosi' pesa poco invece di fingere di essere di ieri.
         date: best.date ?? DateTime.now().subtract(const Duration(days: 365)),
         source: best.source,
-        label: '${_distanceLabel(best.meters)} (personale)',
+        label: tr('{distanceLabel} (personale)', <String, Object?>{'distanceLabel': _distanceLabel(best.meters)}),
       ));
     }
     return out;
@@ -749,9 +749,9 @@ class RunIndexEngine {
         profileBias: null,
         lastEvidence: null,
         decayPoints: 0,
-        explanation: 'Non ci sono ancora prestazioni utilizzabili. Serve un '
-            'tratto tirato di almeno 1,5 km con il GPS acceso, oppure un '
-            'personale inserito a mano nel profilo.',
+        explanation: tr('Non ci sono ancora prestazioni utilizzabili. Serve un tratto tirato di '
+                         'almeno 1,5 km con il GPS acceso, oppure un personale inserito a mano nel '
+                         'profilo.'),
       );
     }
 
@@ -1012,12 +1012,12 @@ class RunIndexEngine {
 
   String _biasNote(double bias) {
     if (bias > 1.5) {
-      return 'Tieni meglio sulle distanze lunghe che sulle brevi.';
+      return tr('Tieni meglio sulle distanze lunghe che sulle brevi.');
     }
     if (bias < -1.5) {
-      return 'Vai più forte sulle distanze brevi che sulle lunghe.';
+      return tr('Vai più forte sulle distanze brevi che sulle lunghe.');
     }
-    return 'Sei equilibrato fra brevi e lunghe.';
+    return tr('Sei equilibrato fra brevi e lunghe.');
   }
 
   String _explain({
@@ -1028,38 +1028,38 @@ class RunIndexEngine {
     required int idleDays,
   }) {
     final StringBuffer buffer = StringBuffer();
-    buffer.write('Calcolato su $count ');
-    buffer.write(count == 1 ? 'prestazione' : 'prestazioni');
-    buffer.write('. La più significativa è ');
+    buffer.write(tr('Calcolato su {count} ', <String, Object?>{'count': count}));
+    buffer.write(count == 1 ? tr('prestazione') : tr('prestazioni'));
+    buffer.write(tr('. La più significativa è '));
     buffer.write(best.sample.label ?? _distanceLabel(best.sample.meters));
     if (best.ageDays <= 1) {
-      buffer.write(' di oggi');
+      buffer.write(tr(' di oggi'));
     } else if (best.ageDays < 14) {
-      buffer.write(' di ${best.ageDays} giorni fa');
+      buffer.write(tr(' di {ageDays} giorni fa', <String, Object?>{'ageDays': best.ageDays}));
     } else {
-      buffer.write(' di ${(best.ageDays / 7).round()} settimane fa');
+      buffer.write(tr(' di {best} settimane fa', <String, Object?>{'best': (best.ageDays / 7).round()}));
     }
     buffer.write('. ');
 
     if (decay > 0.05) {
-      buffer.write('Tolti ${decay.toStringAsFixed(1)} punti perché sono '
-          'passati $idleDays giorni dall\'ultima prova. ');
+      buffer.write(tr("Tolti {decay} punti perché sono passati {idleDays} giorni dall'ultima "
+                       'prova. ', <String, Object?>{'decay': decay.toStringAsFixed(1), 'idleDays': idleDays}));
     }
 
     if (confidence < Estimate.low) {
-      buffer.write('Fiducia bassa: i ritmi sono volutamente larghi finché '
-          'non ci sono più dati.');
+      buffer.write(tr('Fiducia bassa: i ritmi sono volutamente larghi finché non ci sono più '
+                       'dati.'));
     } else if (confidence < Estimate.good) {
-      buffer.write('Fiducia media.');
+      buffer.write(tr('Fiducia media.'));
     } else {
-      buffer.write('Fiducia buona.');
+      buffer.write(tr('Fiducia buona.'));
     }
     return buffer.toString();
   }
 
   static String _distanceLabel(double meters) {
-    if (meters >= 42000) return 'maratona';
-    if (meters >= 21000) return 'mezza maratona';
+    if (meters >= 42000) return tr('maratona');
+    if (meters >= 21000) return tr('mezza maratona');
     if (meters >= 1000) {
       final double km = meters / 1000.0;
       final String text =

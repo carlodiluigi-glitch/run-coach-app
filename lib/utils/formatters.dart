@@ -9,6 +9,7 @@
 /// `units.dart` per il perche'.
 library;
 
+import '../l10n/lingua.dart';
 import '../models/user_settings.dart';
 import 'units.dart';
 import 'giorni.dart';
@@ -195,6 +196,41 @@ const List<String> _giorniIt = <String>[
   'domenica',
 ];
 
+const List<String> _mesiEn = <String>[
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const List<String> _giorniEn = <String>[
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+/// Il nome del mese ([mese] da 1 a 12) nella lingua dell'app, minuscolo in
+/// italiano ("agosto") e maiuscolo in inglese ("August").
+String nomeMese(int mese) {
+  final int i = (mese - 1).clamp(0, 11);
+  return Lingua.inglese ? _mesiEn[i] : _mesiIt[i];
+}
+
+/// Le prime tre lettere del mese: "ago", "Aug".
+String nomeMeseCorto(int mese) => nomeMese(mese).substring(0, 3);
+
 /// Data in formato `28/08/2026`.
 String formatDateShort(DateTime date) =>
     '${_two(date.day)}/${_two(date.month)}/${date.year}';
@@ -205,9 +241,12 @@ String formatDateTimeShort(DateTime date) =>
 
 /// Data estesa in italiano: `venerdi 28 agosto 2026`.
 String formatDateLong(DateTime date) {
-  final String giorno = _giorniIt[(date.weekday - 1).clamp(0, 6)];
-  final String mese = _mesiIt[(date.month - 1).clamp(0, 11)];
-  return '$giorno ${date.day} $mese ${date.year}';
+  final int g = (date.weekday - 1).clamp(0, 6);
+  if (Lingua.inglese) {
+    // "Friday, August 28, 2026"
+    return '${_giorniEn[g]}, ${nomeMese(date.month)} ${date.day}, ${date.year}';
+  }
+  return '${_giorniIt[g]} ${date.day} ${nomeMese(date.month)} ${date.year}';
 }
 
 /// Ora in formato `18:30`.
@@ -217,9 +256,11 @@ String formatTimeShort(DateTime date) => '${_two(date.hour)}:${_two(date.minute)
 String formatRelativeDay(DateTime date, {DateTime? now}) {
   final DateTime reference = now ?? DateTime.now();
   final int days = giorniFra(date, reference);
-  if (days == 0) return 'oggi';
-  if (days == 1) return 'ieri';
-  if (days > 1 && days < 7) return '$days giorni fa';
+  if (days == 0) return tr('oggi');
+  if (days == 1) return tr('ieri');
+  if (days > 1 && days < 7) {
+    return tr('{giorni} giorni fa', <String, Object?>{'giorni': days});
+  }
   return formatDateShort(date);
 }
 
@@ -232,9 +273,13 @@ String formatRelativeDay(DateTime date, {DateTime? now}) {
 /// nella corsa sbagliata.
 String quandoACalendario(DateTime data, {DateTime? adesso}) {
   final int giorni = giorniFra(data, adesso ?? DateTime.now());
-  if (giorni <= 0) return 'oggi';
-  if (giorni == 1) return 'ieri';
-  if (giorni < 14) return '$giorni giorni fa';
-  if (giorni < 60) return '${(giorni / 7).round()} settimane fa';
-  return '${(giorni / 30).round()} mesi fa';
+  if (giorni <= 0) return tr('oggi');
+  if (giorni == 1) return tr('ieri');
+  if (giorni < 14) {
+    return tr('{giorni} giorni fa', <String, Object?>{'giorni': giorni});
+  }
+  if (giorni < 60) {
+    return tr('{n} settimane fa', <String, Object?>{'n': (giorni / 7).round()});
+  }
+  return tr('{n} mesi fa', <String, Object?>{'n': (giorni / 30).round()});
 }

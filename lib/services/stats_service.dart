@@ -1,6 +1,7 @@
 import '../models/running_activity.dart';
 import '../utils/formatters.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// Riepilogo statistico calcolato dallo storico attivita'.
 class RunningStats {
@@ -185,10 +186,10 @@ class StatsService {
     required double? adesso,
   }) {
     if (prima == null || adesso == null || prima <= 0) {
-      return const ImprovementResult(
+      return ImprovementResult(
         hasEnoughData: false,
-        message: 'L\'andamento della forma compare quando ci sono prove di '
-            'almeno quattro settimane fa.',
+        message: tr("L'andamento della forma compare quando ci sono prove di almeno quattro "
+                     'settimane fa.'),
       );
     }
     final double punti = adesso - prima;
@@ -198,19 +199,17 @@ class StatsService {
       return ImprovementResult(
         hasEnoughData: true,
         percentChange: 0,
-        message: 'La tua forma è stabile: indice $a, come quattro '
-            'settimane fa.',
+        message: tr('La tua forma è stabile: indice {a}, come quattro settimane fa.', <String, Object?>{'a': a}),
       );
     }
     return ImprovementResult(
       hasEnoughData: true,
       percentChange: punti / prima * 100.0,
       message: punti > 0
-          ? 'La tua forma è salita: indice da $da a $a nelle ultime '
-              'quattro settimane.'
-          : 'La tua forma è scesa: indice da $da a $a nelle ultime '
-              'quattro settimane. Succede dopo un periodo con poche prove '
-              'tirate.',
+          ? tr('La tua forma è salita: indice da {da} a {a} nelle ultime quattro '
+                'settimane.', <String, Object?>{'da': da, 'a': a})
+          : tr('La tua forma è scesa: indice da {da} a {a} nelle ultime quattro '
+                'settimane. Succede dopo un periodo con poche prove tirate.', <String, Object?>{'da': da, 'a': a}),
     );
   }
 
@@ -256,18 +255,18 @@ class StatsService {
     }
 
     if (recentPaces.length < minSamples || previousPaces.length < minSamples) {
-      return const ImprovementResult(
+      return ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono più allenamenti per calcolare il trend.',
+        message: tr('Servono più allenamenti per calcolare il trend.'),
       );
     }
 
     final double recentAvg = _average(recentPaces);
     final double previousAvg = _average(previousPaces);
     if (previousAvg <= 0) {
-      return const ImprovementResult(
+      return ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono più allenamenti per calcolare il trend.',
+        message: tr('Servono più allenamenti per calcolare il trend.'),
       );
     }
 
@@ -281,7 +280,8 @@ class StatsService {
         hasEnoughData: true,
         percentChange: change,
         message:
-            'Il tuo ritmo medio sui 5-10 km è stabile rispetto alle 4 settimane precedenti.',
+            tr('Il tuo ritmo medio sui 5-10 km è stabile rispetto alle 4 settimane '
+                'precedenti.'),
       );
     }
 
@@ -290,7 +290,8 @@ class StatsService {
         hasEnoughData: true,
         percentChange: change,
         message:
-            'Il tuo ritmo medio sui 5-10 km è migliorato del ${absChange.toStringAsFixed(1)}% rispetto alle 4 settimane precedenti.',
+            tr('Il tuo ritmo medio sui 5-10 km è migliorato del {absChange}% rispetto '
+                'alle 4 settimane precedenti.', <String, Object?>{'absChange': absChange.toStringAsFixed(1)}),
       );
     }
 
@@ -298,7 +299,8 @@ class StatsService {
       hasEnoughData: true,
       percentChange: change,
       message:
-          'Il tuo ritmo medio sui 5-10 km è peggiorato del ${absChange.toStringAsFixed(1)}% rispetto alle 4 settimane precedenti.',
+          tr('Il tuo ritmo medio sui 5-10 km è peggiorato del {absChange}% rispetto '
+              'alle 4 settimane precedenti.', <String, Object?>{'absChange': absChange.toStringAsFixed(1)}),
     );
   }
 
@@ -330,27 +332,28 @@ class StatsService {
     previousWeeksWithData = weeksSeen.length;
 
     if (previousWeeksWithData == 0) {
-      return const ImprovementResult(
+      return ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono più allenamenti per calcolare il trend.',
+        message: tr('Servono più allenamenti per calcolare il trend.'),
       );
     }
 
     final double average = previousKm / previousWeeksWithData;
     if (average <= 0) {
-      return const ImprovementResult(
+      return ImprovementResult(
         hasEnoughData: false,
-        message: 'Servono più allenamenti per calcolare il trend.',
+        message: tr('Servono più allenamenti per calcolare il trend.'),
       );
     }
 
     final double change = (currentKm - average) / average * 100.0;
-    final String direction = change >= 0 ? 'sopra' : 'sotto';
+    final String direction = change >= 0 ? tr('sopra') : tr('sotto');
     return ImprovementResult(
       hasEnoughData: true,
       percentChange: change,
       message:
-          'Questa settimana sei ${change.abs().toStringAsFixed(0)}% $direction la tua media delle ultime 4 settimane (${average.toStringAsFixed(1)} km).',
+          tr('Questa settimana sei {change}% {direction} la tua media delle ultime 4 '
+              'settimane ({average} km).', <String, Object?>{'change': change.abs().toStringAsFixed(0), 'direction': direction, 'average': average.toStringAsFixed(1)}),
     );
   }
 

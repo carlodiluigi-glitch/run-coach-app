@@ -173,7 +173,9 @@ class _RunProfileChartState extends State<RunProfileChart> {
     if (s.paceSecondsPerKm == null) return tr('fermo');
     final StringBuffer b = StringBuffer('${formatPace(s.paceSecondsPerKm)} /km');
     final double? cad = s.cadenceStepsPerMinute;
-    if (cad != null) b.write('  ·  ${cad.round()} ppm');
+    if (cad != null) {
+      b.write(tr('  ·  {cad} ppm', <String, Object?>{'cad': cad.round()}));
+    }
     final double? fc = s.heartRate;
     if (fc != null) b.write('  ·  ${fc.round()} bpm');
     final double? quota = s.altitude;

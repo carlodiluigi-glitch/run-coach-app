@@ -4,6 +4,7 @@ import '../models/health_data.dart';
 import '../models/lap.dart';
 import '../models/running_activity.dart';
 import '../utils/formatters.dart';
+import '../l10n/lingua.dart';
 
 /// Il recupero del cuore nelle ripetute (HRR60): di quanti battiti scende il
 /// cuore nei 60 secondi dopo la fine di ogni ripetuta.
@@ -76,27 +77,25 @@ extension GiudizioSedutaInfo on GiudizioSeduta {
   String get label {
     switch (this) {
       case GiudizioSeduta.bene:
-        return 'Fatta bene';
+        return tr('Fatta bene');
       case GiudizioSeduta.alLimite:
-        return 'Al limite';
+        return tr('Al limite');
       case GiudizioSeduta.troppoDura:
-        return 'Troppo dura';
+        return tr('Troppo dura');
     }
   }
 
   String get spiegazione {
     switch (this) {
       case GiudizioSeduta.bene:
-        return 'Il cuore ha recuperato allo stesso modo fino all\'ultima: '
-            'l\'intensità era sostenibile.';
+        return tr("Il cuore ha recuperato allo stesso modo fino all'ultima: l'intensità era "
+                   'sostenibile.');
       case GiudizioSeduta.alLimite:
-        return 'L\'hai portata a casa, ma nelle ultime il corpo faticava a '
-            'tenere: la prossima volta un filo più piano, o un recupero più '
-            'lungo.';
+        return tr("L'hai portata a casa, ma nelle ultime il corpo faticava a tenere: la "
+                   'prossima volta un filo più piano, o un recupero più lungo.');
       case GiudizioSeduta.troppoDura:
-        return 'Nelle ultime ripetute il cuore non recuperava più: era sopra '
-            'quello che potevi tenere oggi. La prossima volta più piano, o '
-            'una ripetuta in meno.';
+        return tr('Nelle ultime ripetute il cuore non recuperava più: era sopra quello che '
+                   'potevi tenere oggi. La prossima volta più piano, o una ripetuta in meno.');
     }
   }
 }
@@ -312,21 +311,19 @@ class RecuperoCuore {
         : derivaPiccoLimite;
 
     if (cp != null && cp <= -crescendo) {
-      motivi.add('Le ultime ripetute erano più veloci delle prime del '
-          '${(-cp * 100).round()}%: una seduta in crescendo');
+      motivi.add(tr('Le ultime ripetute erano più veloci delle prime del {cp}%: una seduta in '
+                     'crescendo', <String, Object?>{'cp': (-cp * 100).round()}));
     }
 
     if (caloRec >= caloRecuperoLimite) {
-      motivi.add('Nelle ultime ripetute il cuore è sceso di '
-          '${recUltime.round()} battiti, nelle prime di ${recPrime.round()}');
+      motivi.add(tr('Nelle ultime ripetute il cuore è sceso di {recUltime} battiti, nelle '
+                     'prime di {recPrime}', <String, Object?>{'recUltime': recUltime.round(), 'recPrime': recPrime.round()}));
     }
     if (deriva >= limiteDeriva) {
-      motivi.add('A fine ripetuta il battito è salito di ${deriva.round()} '
-          'dalle prime alle ultime');
+      motivi.add(tr('A fine ripetuta il battito è salito di {deriva} dalle prime alle ultime', <String, Object?>{'deriva': deriva.round()}));
     }
     if (cp != null && cp >= calaPassoLimite) {
-      motivi.add('Il passo è calato del ${(cp * 100).round()}% dalle prime '
-          'alle ultime');
+      motivi.add(tr('Il passo è calato del {cp}% dalle prime alle ultime', <String, Object?>{'cp': (cp * 100).round()}));
     }
 
     if (caloRec >= caloRecuperoTroppo ||
@@ -342,9 +339,9 @@ class RecuperoCuore {
         ra != null && rb != null && ra > 0 && (rb - ra) / ra >= recuperoPiuLento;
     void diciRecuperi() {
       if (!recuperiPiuLenti) return;
-      motivi.add('Nei recuperi sei andato sempre più piano (da '
-          '${formatPaceWithUnit(ra)} a ${formatPaceWithUnit(rb)}): è anche '
-          'per questo che il cuore scendeva come all\'inizio');
+      motivi.add(tr('Nei recuperi sei andato sempre più piano (da {formatPaceWithUnit} a '
+                     '{formatPaceWithUnit2}): è anche per questo che il cuore scendeva come '
+                     "all'inizio", <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(ra), 'formatPaceWithUnit2': formatPaceWithUnit(rb)}));
     }
 
     if (caloRec >= caloRecuperoLimite ||
@@ -353,8 +350,7 @@ class RecuperoCuore {
       diciRecuperi();
       return GiudizioSeduta.alLimite;
     }
-    motivi.add('Il cuore è sceso più o meno degli stessi battiti dalla prima '
-        'all\'ultima');
+    motivi.add(tr("Il cuore è sceso più o meno degli stessi battiti dalla prima all'ultima"));
     diciRecuperi();
     return GiudizioSeduta.bene;
   }
@@ -386,15 +382,15 @@ class RecuperoCuore {
     if (d == null) return null;
     final int b = d.abs().round();
     if (d <= -differenzaSegnale) {
-      return 'Rispetto alle tue sedute simili il cuore è sceso $b battiti '
-          'in meno: è un segno di fatica. Se si ripete, dai più recupero.';
+      return tr('Rispetto alle tue sedute simili il cuore è sceso {b} battiti in meno: è '
+                 'un segno di fatica. Se si ripete, dai più recupero.', <String, Object?>{'b': b});
     }
     if (d >= differenzaSegnale) {
-      return 'Rispetto alle tue sedute simili il cuore è sceso $b battiti '
-          'in più. Di solito è un buon segno; se però ti senti stanco da '
-          'giorni, può voler dire anche carico accumulato.';
+      return tr('Rispetto alle tue sedute simili il cuore è sceso {b} battiti in più. Di '
+                 'solito è un buon segno; se però ti senti stanco da giorni, può voler dire '
+                 'anche carico accumulato.', <String, Object?>{'b': b});
     }
-    return 'Il recupero è come nelle tue sedute simili.';
+    return tr('Il recupero è come nelle tue sedute simili.');
   }
 
   static int? _massimo(List<HeartRateSample> c, int da, int a) {

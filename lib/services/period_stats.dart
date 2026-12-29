@@ -1,4 +1,6 @@
 import '../models/running_activity.dart';
+import '../utils/formatters.dart';
+import '../l10n/lingua.dart';
 
 /// I numeri di un periodo: settimana, mese, anno o da sempre.
 ///
@@ -11,13 +13,13 @@ extension StatsPeriodLabel on StatsPeriod {
   String get label {
     switch (this) {
       case StatsPeriod.week:
-        return 'Settimana';
+        return tr('Settimana');
       case StatsPeriod.month:
-        return 'Mese';
+        return tr('Mese');
       case StatsPeriod.year:
-        return 'Anno';
+        return tr('Anno');
       case StatsPeriod.all:
-        return 'Sempre';
+        return tr('Sempre');
     }
   }
 
@@ -25,13 +27,13 @@ extension StatsPeriodLabel on StatsPeriod {
   String get currentLabel {
     switch (this) {
       case StatsPeriod.week:
-        return 'questa settimana';
+        return tr('questa settimana');
       case StatsPeriod.month:
-        return 'questo mese';
+        return tr('questo mese');
       case StatsPeriod.year:
-        return 'quest\'anno';
+        return tr("quest'anno");
       case StatsPeriod.all:
-        return 'in tutto';
+        return tr('in tutto');
     }
   }
 
@@ -39,13 +41,13 @@ extension StatsPeriodLabel on StatsPeriod {
   String get chartLabel {
     switch (this) {
       case StatsPeriod.week:
-        return 'VOLUME · ULTIME 8 SETTIMANE';
+        return tr('VOLUME · ULTIME 8 SETTIMANE');
       case StatsPeriod.month:
-        return 'VOLUME · ULTIMI 12 MESI';
+        return tr('VOLUME · ULTIMI 12 MESI');
       case StatsPeriod.year:
-        return 'VOLUME · ULTIMI 5 ANNI';
+        return tr('VOLUME · ULTIMI 5 ANNI');
       case StatsPeriod.all:
-        return 'VOLUME · ANNO PER ANNO';
+        return tr('VOLUME · ANNO PER ANNO');
     }
   }
 }
@@ -88,11 +90,6 @@ class PeriodSummary {
 
 class PeriodStats {
   const PeriodStats._();
-
-  static const List<String> _mesi = <String>[
-    'gen', 'feb', 'mar', 'apr', 'mag', 'giu',
-    'lug', 'ago', 'set', 'ott', 'nov', 'dic',
-  ];
 
   static DateTime _giorno(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -174,7 +171,7 @@ class PeriodStats {
               activities,
               DateTime(oggi.year, oggi.month - i),
               DateTime(oggi.year, oggi.month - i + 1),
-              _mesi[DateTime(oggi.year, oggi.month - i).month - 1],
+              nomeMeseCorto(DateTime(oggi.year, oggi.month - i).month),
               i == 0,
             ),
         ];

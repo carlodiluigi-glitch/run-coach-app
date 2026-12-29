@@ -151,7 +151,9 @@ class ConfrontoService {
       data: a.startTime,
       famiglia: FamigliaSeduta.lento,
       chiave: 'lento',
-      etichetta: 'Lento di ${km.toStringAsFixed(1).replaceAll('.', Lingua.virgola)} km',
+      etichetta: tr('Lento di {km} km', <String, Object?>{
+        'km': km.toStringAsFixed(1).replaceAll('.', Lingua.virgola),
+      }),
       metri: a.distanceMeters,
       passo: a.durationSeconds / km,
       passoInPiano: PassoInPiano.di(a.route),
@@ -289,46 +291,62 @@ class ConfrontoService {
         : null;
     final int s = dp.abs().round();
     final String inPiano =
-        oggi.passoInPiano != null ? ' (in piano)' : '';
+        oggi.passoInPiano != null ? tr(' (in piano)') : '';
     final bool rip = oggi.famiglia == FamigliaSeduta.ripetute;
     final String cosa = rip
-        ? 'tue ripetute da ${oggi.etichetta.split(' × ').last}'
-        : 'tuoi lenti simili';
-    final String rispetto = rip ? 'rispetto alle $cosa' : 'rispetto ai $cosa';
-    final String con = rip ? 'con le $cosa' : 'con i $cosa';
-    final String delle = rip ? 'delle $cosa' : 'dei $cosa';
+        ? tr('tue ripetute da {distanza}', <String, Object?>{
+            'distanza': oggi.etichetta.split(' × ').last,
+          })
+        : tr('tuoi lenti simili');
+    final Map<String, Object?> c = <String, Object?>{'cosa': cosa};
+    final String rispetto =
+        rip ? tr('rispetto alle {cosa}', c) : tr('rispetto ai {cosa}', c);
+    final String con = rip ? tr('con le {cosa}', c) : tr('con i {cosa}', c);
+    final String delle = rip ? tr('delle {cosa}', c) : tr('dei {cosa}', c);
 
+    final int b = (db ?? 0).abs().round();
+    final Map<String, Object?> v = <String, Object?>{
+      's': s,
+      'inPiano': inPiano,
+      'rispetto': rispetto,
+      'con': con,
+      'delle': delle,
+      'b': b,
+    };
     if (db == null) {
-      if (dp <= -sogliaPasso) return 'Più veloce di $s s/km$inPiano $rispetto.';
-      if (dp >= sogliaPasso) return 'Più lento di $s s/km$inPiano $rispetto.';
-      return 'In linea $con.';
+      if (dp <= -sogliaPasso) {
+        return tr('Più veloce di {s} s/km{inPiano} {rispetto}.', v);
+      }
+      if (dp >= sogliaPasso) {
+        return tr('Più lento di {s} s/km{inPiano} {rispetto}.', v);
+      }
+      return tr('In linea {con}.', v);
     }
-    final int b = db.abs().round();
     if (dp <= -sogliaPasso && db <= sogliaBattito) {
-      return 'Più veloce di $s s/km$inPiano $rispetto, senza il cuore più '
-          'alto: stai migliorando.';
+      return tr('Più veloce di {s} s/km{inPiano} {rispetto}, senza il cuore più '
+          'alto: stai migliorando.', v);
     }
     if (dp <= -sogliaPasso) {
-      return 'Più veloce di $s s/km$inPiano $rispetto, ma col cuore più alto '
-          'di $b: hai spinto di più, non è detto che tu sia più in forma.';
+      return tr('Più veloce di {s} s/km{inPiano} {rispetto}, ma col cuore più alto '
+          'di {b}: hai spinto di più, non è detto che tu sia più in forma.', v);
     }
     if (dp >= sogliaPasso && db >= -sogliaBattito) {
-      return 'Più lento di $s s/km$inPiano $rispetto, senza il cuore più '
-          'basso: può essere stanchezza, o solo una giornata storta.';
+      return tr('Più lento di {s} s/km{inPiano} {rispetto}, senza il cuore più '
+          'basso: può essere stanchezza, o solo una giornata storta.', v);
     }
     if (dp >= sogliaPasso) {
-      return 'Più piano di $s s/km$inPiano $rispetto, ma col cuore più basso '
-          'di $b: una seduta più tranquilla del solito.';
+      return tr('Più piano di {s} s/km{inPiano} {rispetto}, ma col cuore più basso '
+          'di {b}: una seduta più tranquilla del solito.', v);
     }
     if (db <= -3) {
-      return 'Stesso passo$inPiano $delle, col cuore più basso di $b: la '
-          'stessa fatica ti costa meno.';
+      return tr('Stesso passo{inPiano} {delle}, col cuore più basso di {b}: la '
+          'stessa fatica ti costa meno.', v);
     }
     if (db >= 3) {
-      return 'Stesso passo$inPiano $delle, ma col cuore più alto di $b: oggi '
-          'ti è costato di più.';
+      return tr('Stesso passo{inPiano} {delle}, ma col cuore più alto di {b}: oggi '
+          'ti è costato di più.', v);
     }
-    return 'In linea $con.';
+    return tr('In linea {con}.', v);
   }
 
   static double? _mediana(List<double> v) {

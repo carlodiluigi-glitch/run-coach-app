@@ -14,6 +14,7 @@ import '../widgets/app_card.dart';
 import '../services/session_classifier.dart';
 import '../widgets/share_card.dart';
 import '../widgets/share_posters.dart';
+import '../l10n/lingua.dart';
 
 /// Guarda l'immagine della corsa, poi mandala.
 ///
@@ -68,8 +69,8 @@ class _ShareScreenState extends State<ShareScreen> {
 
     if (activity == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Condividi')),
-        body: const Center(child: Text('Questa corsa non c\'è più.')),
+        appBar: AppBar(title: Text(tr('Condividi'))),
+        body: Center(child: Text(tr("Questa corsa non c'è più."))),
       );
     }
 
@@ -87,12 +88,12 @@ class _ShareScreenState extends State<ShareScreen> {
       ),
     ];
     final List<String> nomi = <String>[
-      if (seduta) 'La seduta · scorri per il tabellone',
-      seduta ? 'Il tabellone · scorri per la seduta' : 'Il tabellone',
+      if (seduta) tr('La seduta · scorri per il tabellone'),
+      seduta ? tr('Il tabellone · scorri per la seduta') : tr('Il tabellone'),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Condividi la corsa')),
+      appBar: AppBar(title: Text(tr('Condividi la corsa'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -171,19 +172,18 @@ class _ShareScreenState extends State<ShareScreen> {
                   foregroundColor: p.onAccent,
                 ),
                 icon: const Icon(Icons.ios_share, size: 19),
-                label: Text(_working ? 'Preparo...' : 'Condividi'),
+                label: Text(_working ? tr('Preparo...') : tr('Condividi')),
               ),
             ),
 
             const SizedBox(height: 16),
             AppCard(
               child: Text(
-                'L\'immagine è in formato storia (9:16): va bene per Instagram, '
-                'WhatsApp e Facebook. Viene salvata nella galleria, cartella '
-                'Falcata, e poi Android ti chiede dove mandarla.\n\n'
-                'Il disegno del percorso è in scala relativa: si vede la '
-                'forma del giro, non il posto in cui l\'hai fatto. Nessuna '
-                'coordinata e nessuna mappa escono da qui.',
+                tr("L'immagine è in formato storia (9:16): va bene per Instagram, WhatsApp e "
+                    'Facebook. Viene salvata nella galleria, cartella Falcata, e poi Android '
+                    'ti chiede dove mandarla.\n\nIl disegno del percorso è in scala relativa: si '
+                    "vede la forma del giro, non il posto in cui l'hai fatto. Nessuna "
+                    'coordinata e nessuna mappa escono da qui.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -207,8 +207,8 @@ class _ShareScreenState extends State<ShareScreen> {
 
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Questo telefono non ha niente con cui condividere.'),
+        SnackBar(
+          content: Text(tr('Questo telefono non ha niente con cui condividere.')),
         ),
       );
     }

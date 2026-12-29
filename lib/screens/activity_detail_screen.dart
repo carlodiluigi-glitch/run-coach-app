@@ -54,11 +54,11 @@ class ActivityDetailScreen extends StatelessWidget {
 
     if (activity == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Attivita')),
-        body: const EmptyState(
+        appBar: AppBar(title: Text(tr('Attivita'))),
+        body: EmptyState(
           icon: Icons.search_off,
-          title: 'Attivita non trovata',
-          message: 'Potrebbe essere stata eliminata.',
+          title: tr('Attivita non trovata'),
+          message: tr('Potrebbe essere stata eliminata.'),
         ),
       );
     }
@@ -128,7 +128,7 @@ class ActivityDetailScreen extends StatelessWidget {
         elevation: 0,
         actions: <Widget>[
           IconButton(
-            tooltip: 'Condividi',
+            tooltip: tr('Condividi'),
             icon: Icon(Icons.ios_share, color: p.blue),
             onPressed: () => Navigator.of(context).pushNamed(
               AppRoutes.share,
@@ -136,7 +136,7 @@ class ActivityDetailScreen extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Elimina',
+            tooltip: tr('Elimina'),
             icon: Icon(Icons.delete_outline, color: p.red),
             onPressed: () => _confirmDelete(context, provider, activity),
           ),
@@ -178,19 +178,18 @@ class ActivityDetailScreen extends StatelessWidget {
               const SizedBox(height: 8),
             ],
             Text(
-              activity.name,
+              activity.nomeMostrato,
               style: AppText.largeTitle.copyWith(color: p.ink),
             ),
             const SizedBox(height: 5),
             Text(
-              '${formatDateLong(activity.startTime)}, ore '
-              '${formatTimeShort(activity.startTime)}',
+              tr('{formatDateLong}, ore {formatTimeShort}', <String, Object?>{'formatDateLong': formatDateLong(activity.startTime), 'formatTimeShort': formatTimeShort(activity.startTime)}),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
             if (activity.workoutSkipped) ...<Widget>[
               const SizedBox(height: 4),
               Text(
-                'Era previsto: ${activity.skippedWorkoutName} - non fatto',
+                tr('Era previsto: {skippedWorkoutName} - non fatto', <String, Object?>{'skippedWorkoutName': activity.skippedWorkoutName}),
                 style: AppText.caption.copyWith(color: p.orange),
               ),
             ],
@@ -202,7 +201,7 @@ class ActivityDetailScreen extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: MetricCard(
-                    label: 'Distanza',
+                    label: tr('Distanza'),
                     value: formatDistance(activity.distanceMeters),
                     unit: 'km',
                     valueFontSize: 28,
@@ -211,7 +210,7 @@ class ActivityDetailScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: MetricCard(
-                    label: 'Durata',
+                    label: tr('Durata'),
                     value: formatDuration(activity.duration),
                     valueFontSize: 28,
                   ),
@@ -224,7 +223,7 @@ class ActivityDetailScreen extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: MetricCard(
-                    label: 'Passo medio',
+                    label: tr('Passo medio'),
                     value: formatPace(activity.averagePaceSecondsPerKm),
                     unit: '/km',
                     valueFontSize: 28,
@@ -234,14 +233,14 @@ class ActivityDetailScreen extends StatelessWidget {
                 Expanded(
                   child: passoLavoro != null
                       ? MetricCard(
-                          label: 'Solo lavoro',
+                          label: tr('Solo lavoro'),
                           value: formatPace(passoLavoro),
                           unit: '/km',
                           valueFontSize: 28,
                           valueColor: p.accent,
                         )
                       : MetricCard(
-                          label: isWorkout ? 'Parziali' : 'Giri',
+                          label: isWorkout ? tr('Parziali') : tr('Giri'),
                           value: '${activity.laps.length}',
                           valueFontSize: 28,
                         ),
@@ -256,12 +255,12 @@ class ActivityDetailScreen extends StatelessWidget {
             // di non vedere niente.
             const SizedBox(height: 12),
             MetricCard(
-              label: 'Calorie',
+              label: tr('Calorie'),
               value: calorie == null ? '--' : formatThousands(calorie),
               unit: calorie == null ? null : 'kcal',
               secondary: calorie == null
-                  ? 'Inserisci il tuo peso nel profilo'
-                  : 'Stima dal peso e dalla salita',
+                  ? tr('Inserisci il tuo peso nel profilo')
+                  : tr('Stima dal peso e dalla salita'),
               valueFontSize: 28,
               onTap: calorie == null
                   ? () => Navigator.of(context).pushNamed(AppRoutes.profile)
@@ -285,16 +284,16 @@ class ActivityDetailScreen extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: MetricCard(
-                      label: 'Cadenza',
+                      label: tr('Cadenza'),
                       value: '${cadenza.round()}',
-                      unit: 'passi/min',
+                      unit: tr('passi/min'),
                       valueFontSize: 28,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: MetricCard(
-                      label: 'Passi',
+                      label: tr('Passi'),
                       value: passiTotali == null
                           ? '--'
                           : formatThousands(passiTotali),
@@ -306,12 +305,11 @@ class ActivityDetailScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
-                  'I passi li conta il sensore del telefono, non il GPS: è '
-                  'l\'unica misura qui dentro che i satelliti non possono '
-                  'sbagliare. Ne conta qualcuno in meno del vero, e quanto in '
-                  'meno dipende da dove tieni il telefono - in mano, in tasca, '
-                  'in fascia. Quindi guarda come cambia fra le tue corse, non '
-                  'il confronto con l\'orologio di un altro.',
+                  tr("I passi li conta il sensore del telefono, non il GPS: è l'unica misura "
+                      'qui dentro che i satelliti non possono sbagliare. Ne conta qualcuno in '
+                      'meno del vero, e quanto in meno dipende da dove tieni il telefono - in '
+                      'mano, in tasca, in fascia. Quindi guarda come cambia fra le tue corse, '
+                      "non il confronto con l'orologio di un altro."),
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
@@ -324,7 +322,7 @@ class ActivityDetailScreen extends StatelessWidget {
             // chilometro: una ripetuta da 400 metri sparisce nella media del
             // suo chilometro, e un calo negli ultimi due minuti pure.
             if (RunProfile.canDraw(profilo)) ...<Widget>[
-              const SectionTitle('Come è andata'),
+              SectionTitle(tr('Come è andata')),
               AppCard(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
                 child: RunProfileChart(profile: profilo),
@@ -333,16 +331,13 @@ class ActivityDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
                   RunProfile.mostlyFromSpeed(profilo)
-                      ? 'In alto si corre forte. Tieni il dito sul grafico per '
-                          'leggere un punto preciso. Dove la linea si '
-                          'interrompe il passo non si poteva dire: una sosta, '
-                          'o un buco di segnale.'
-                      : 'In alto si corre forte. Questa corsa è stata '
-                          'registrata prima che Falcata ricavasse il passo '
-                          'dalla velocità del chip, quindi qui viene dalle '
-                          'posizioni: la linea è più mossa di com\'eri '
-                          'tu, e gran parte di quei picchi sono il GPS che '
-                          'balla. Le corse nuove hanno la linea pulita.',
+                      ? tr('In alto si corre forte. Tieni il dito sul grafico per leggere un punto '
+                            'preciso. Dove la linea si interrompe il passo non si poteva dire: una '
+                            'sosta, o un buco di segnale.')
+                      : tr('In alto si corre forte. Questa corsa è stata registrata prima che Falcata '
+                            'ricavasse il passo dalla velocità del chip, quindi qui viene dalle '
+                            "posizioni: la linea è più mossa di com'eri tu, e gran parte di quei "
+                            'picchi sono il GPS che balla. Le corse nuove hanno la linea pulita.'),
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
@@ -350,12 +345,12 @@ class ActivityDetailScreen extends StatelessWidget {
 
             // ----------------------------------------------------- il battito
             if (activity.heartRateAverage != null) ...<Widget>[
-              const SectionTitle('Battito'),
+              SectionTitle(tr('Battito')),
               Row(
                 children: <Widget>[
                   Expanded(
                     child: MetricCard(
-                      label: 'Medio',
+                      label: tr('Medio'),
                       value: '${activity.heartRateAverage}',
                       unit: 'bpm',
                       valueFontSize: 28,
@@ -364,7 +359,7 @@ class ActivityDetailScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: MetricCard(
-                      label: 'Massimo',
+                      label: tr('Massimo'),
                       value: activity.heartRateMax == null
                           ? '--'
                           : '${activity.heartRateMax}',
@@ -392,7 +387,7 @@ class ActivityDetailScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'TEMPO NELLE ZONE',
+                        tr('TEMPO NELLE ZONE'),
                         style: AppText.label.copyWith(color: p.inkFaint),
                       ),
                       const SizedBox(height: 10),
@@ -409,10 +404,9 @@ class ActivityDetailScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 4, top: 8),
                   child: Text(
-                    'Zone calcolate su un massimo stimato '
-                    '(${zoneCardio.max}): dall\'età, alzato se nelle corse '
-                    'hai toccato di più. Se conosci il tuo, scrivilo in '
-                    'Impostazioni > Fascia cardio.',
+                    tr("Zone calcolate su un massimo stimato ({max}): dall'età, alzato se nelle "
+                        'corse hai toccato di più. Se conosci il tuo, scrivilo in Impostazioni > '
+                        'Fascia cardio.', <String, Object?>{'max': zoneCardio.max}),
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                 ),
@@ -420,7 +414,7 @@ class ActivityDetailScreen extends StatelessWidget {
 
             // ------------------------------- rispetto alle sedute uguali
             if (confronto != null) ...<Widget>[
-              const SectionTitle('Rispetto alle sedute uguali'),
+              SectionTitle(tr('Rispetto alle sedute uguali')),
               _ConfrontoCard(confronto: confronto),
             ],
 
@@ -430,7 +424,7 @@ class ActivityDetailScreen extends StatelessWidget {
             // vedeva da nessuna parte. Riconoscere il proprio giro e' il primo
             // motivo per cui si riapre una corsa di tre mesi fa.
             if (RouteShape.canDraw(activity.route)) ...<Widget>[
-              const SectionTitle('Il giro'),
+              SectionTitle(tr('Il giro')),
               AppCard(
                 padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
                 child: Column(
@@ -450,13 +444,13 @@ class ActivityDetailScreen extends StatelessWidget {
                       children: <Widget>[
                         Icon(Icons.circle, size: 9, color: p.green),
                         const SizedBox(width: 5),
-                        Text('Partenza',
+                        Text(tr('Partenza'),
                             style:
                                 AppText.caption.copyWith(color: p.inkFaint)),
                         const SizedBox(width: 14),
                         Icon(Icons.circle_outlined, size: 9, color: p.ink),
                         const SizedBox(width: 5),
-                        Text('Arrivo',
+                        Text(tr('Arrivo'),
                             style:
                                 AppText.caption.copyWith(color: p.inkFaint)),
                       ],
@@ -473,18 +467,18 @@ class ActivityDetailScreen extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: MetricCard(
-                      label: 'Salita',
+                      label: tr('Salita'),
                       value: dislivello.isFlat
                           ? '--'
                           : '${dislivello.gainMeters.round()}',
-                      unit: dislivello.isFlat ? 'pianeggiante' : 'm',
+                      unit: dislivello.isFlat ? tr('pianeggiante') : 'm',
                       valueFontSize: 28,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: MetricCard(
-                      label: 'Discesa',
+                      label: tr('Discesa'),
                       value: dislivello.isFlat
                           ? '--'
                           : '${dislivello.lossMeters.round()}',
@@ -497,10 +491,9 @@ class ActivityDetailScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
-                  'Il dislivello viene dal GPS, non da un barometro: è un '
-                  'numero indicativo. Le oscillazioni sotto i tre metri sono '
-                  'scartate, altrimenti un\'ora in pianura risulterebbe una '
-                  'salita di seicento metri fatta solo di errore.',
+                  tr('Il dislivello viene dal GPS, non da un barometro: è un numero indicativo. '
+                      "Le oscillazioni sotto i tre metri sono scartate, altrimenti un'ora in "
+                      'pianura risulterebbe una salita di seicento metri fatta solo di errore.'),
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
@@ -513,7 +506,7 @@ class ActivityDetailScreen extends StatelessWidget {
             ],
 
             // ---------------------------------------------------- parziali
-            SectionTitle(isWorkout ? 'Parziali' : 'Giri'),
+            SectionTitle(isWorkout ? tr('Parziali') : tr('Giri')),
             LapTable(laps: activity.laps, showStepColumn: isWorkout),
 
             // ------------------------------------------------------- note
@@ -521,7 +514,7 @@ class ActivityDetailScreen extends StatelessWidget {
             // Quello che i numeri non dicono: perche' e' andata cosi'. Si
             // scrive a fine corsa, ma si puo' aggiungere o correggere qui in
             // qualunque momento. Arriva intero nel testo per il coach.
-            const SectionTitle('Note'),
+            SectionTitle(tr('Note')),
             AppCard(
               onTap: () => _editNote(context, provider, activity),
               child: Row(
@@ -550,14 +543,14 @@ class ActivityDetailScreen extends StatelessWidget {
                         ],
                         if (activity.temperature != null) ...<Widget>[
                           Text(
-                            'Tempo: ${activity.temperature!.label.toLowerCase()}',
+                            tr('Tempo: {tempo}', <String, Object?>{'tempo': activity.temperature!.label.toLowerCase()}),
                             style: AppText.caption.copyWith(color: p.inkFaint),
                           ),
                           const SizedBox(height: 4),
                         ],
                         if (activity.coachSummary != null) ...<Widget>[
                           Text(
-                            'Riepilogo del coach (AI)',
+                            tr('Riepilogo del coach (AI)'),
                             style: AppText.caption.copyWith(color: p.inkFaint),
                           ),
                           const SizedBox(height: 2),
@@ -570,8 +563,7 @@ class ActivityDetailScreen extends StatelessWidget {
                         Text(
                           _haNote(activity)
                               ? _testoNote(activity)
-                              : 'Tocca per scrivere com\'è andata e che '
-                                  'tempo faceva.',
+                              : tr("Tocca per scrivere com'è andata e che tempo faceva."),
                           style: AppText.body.copyWith(
                             color: _haNote(activity) ? p.ink : p.inkFaint,
                           ),
@@ -586,11 +578,11 @@ class ActivityDetailScreen extends StatelessWidget {
             ),
 
             // ------------------------------------------------ informazioni
-            const SectionTitle('Informazioni'),
+            SectionTitle(tr('Informazioni')),
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Tipo',
+                  title: tr('Tipo'),
                   value: activity.workoutSkipped
                       ? ActivityType.free.label
                       : activity.type.label,
@@ -601,25 +593,23 @@ class ActivityDetailScreen extends StatelessWidget {
                 // la corsa smette di contare come una seduta di ripetute.
                 if (activity.type == ActivityType.workout)
                   AppListRow(
-                    title: 'Il lavoro previsto',
+                    title: tr('Il lavoro previsto'),
                     subtitle: activity.workoutSkipped
-                        ? 'Contata come corsa libera. Tocca se invece '
-                            'l\'hai fatto.'
-                        : 'Tocca se non l\'hai fatto: la conto come corsa '
-                            'libera.',
-                    value: activity.workoutSkipped ? 'Non fatto' : 'Fatto',
+                        ? tr("Contata come corsa libera. Tocca se invece l'hai fatto.")
+                        : tr("Tocca se non l'hai fatto: la conto come corsa libera."),
+                    value: activity.workoutSkipped ? tr('Non fatto') : tr('Fatto'),
                     valueColor: activity.workoutSkipped ? p.orange : p.ink,
                     onTap: () => _toggleWorkoutDone(context, provider, activity),
                   ),
                 AppListRow(
-                  title: 'Scarpa',
-                  subtitle: shoe == null ? 'Tocca per assegnarla' : null,
-                  value: shoe?.displayName ?? 'Nessuna',
+                  title: tr('Scarpa'),
+                  subtitle: shoe == null ? tr('Tocca per assegnarla') : null,
+                  value: shoe?.displayName ?? tr('Nessuna'),
                   onTap: () => _changeShoe(context, provider, shoes, activity),
                 ),
                 if (analysis != null)
                   AppListRow(
-                    title: 'Intensità reale',
+                    title: tr('Intensità reale'),
                     subtitle: analysis.explanation,
                     value: analysis.intensity.label,
                     valueColor: analysis.intensity.countsAsQuality
@@ -628,35 +618,33 @@ class ActivityDetailScreen extends StatelessWidget {
                     showChevron: false,
                   ),
                 AppListRow(
-                  title: 'Era una gara o un test',
+                  title: tr('Era una gara o un test'),
                   subtitle: activity.declared == null
-                      ? 'Se lo era, dillo: pesa più del doppio nella '
-                          'stima della forma'
+                      ? tr('Se lo era, dillo: pesa più del doppio nella stima della forma')
                       : activity.declared!.description,
-                  value: activity.declared?.label ?? 'No',
+                  value: activity.declared?.label ?? tr('No'),
                   valueColor:
                       activity.declared == null ? null : p.accent,
                   onTap: () => _changeDeclared(context, provider, activity),
                 ),
                 if (activity.feedback != null)
                   AppListRow(
-                    title: 'Fatica percepita',
+                    title: tr('Fatica percepita'),
                     subtitle: activity.feedback!.rpeLabel,
                     value: '${activity.rpe}/10',
                     showChevron: false,
                   ),
                 if (activity.feedback?.legs != null)
                   AppListRow(
-                    title: 'Gambe',
+                    title: tr('Gambe'),
                     value: activity.feedback!.legs!.label,
                     showChevron: false,
                   ),
                 if (activity.reportedPain)
                   AppListRow(
-                    title: 'Dolore segnalato',
-                    subtitle: 'Il motore non propone qualità finché non '
-                        'passa.',
-                    value: 'sì',
+                    title: tr('Dolore segnalato'),
+                    subtitle: tr('Il motore non propone qualità finché non passa.'),
+                    value: tr('sì'),
                     valueColor: p.red,
                     showChevron: false,
                   ),
@@ -668,9 +656,8 @@ class ActivityDetailScreen extends StatelessWidget {
                 // sono tre modi di dire quanto e' costata la stessa corsa.
                 if (carico != null)
                   AppListRow(
-                    title: 'Carico',
-                    subtitle: '100 punti = un\'ora a ritmo soglia. Conta '
-                        'l\'intensità, non i chilometri.',
+                    title: tr('Carico'),
+                    subtitle: tr("100 punti = un'ora a ritmo soglia. Conta l'intensità, non i chilometri."),
                     value: carico.round().toString(),
                     showChevron: false,
                   ),
@@ -679,7 +666,7 @@ class ActivityDetailScreen extends StatelessWidget {
                 // posto c'e' la spiegazione, piu' sotto.
                 if (!activity.distanzaDalNastro)
                   AppListRow(
-                    title: 'Punti GPS registrati',
+                    title: tr('Punti GPS registrati'),
                     value: '${activity.route.length}',
                     showChevron: false,
                   ),
@@ -696,21 +683,19 @@ class ActivityDetailScreen extends StatelessWidget {
                     showChevron: false,
                   ),
                 if (activity.type.isManual)
-                  const AppListRow(
-                    title: 'Inserita a mano',
-                    subtitle: 'Durata e distanza le hai scritte tu, leggendole '
-                        'dal display. Questi chilometri contano nel volume '
-                        'della settimana, nel carico e sul consumo delle '
-                        'scarpe. Non contano per l\'indice di forma, per i '
-                        'passi del piano e per i record sulle distanze: la '
-                        'distanza la dichiara il nastro, e un nastro tarato '
-                        'male non si può smascherare da qui.',
+                  AppListRow(
+                    title: tr('Inserita a mano'),
+                    subtitle: tr('Durata e distanza le hai scritte tu, leggendole dal display. Questi '
+                                  'chilometri contano nel volume della settimana, nel carico e sul consumo '
+                                  "delle scarpe. Non contano per l'indice di forma, per i passi del piano e "
+                                  'per i record sulle distanze: la distanza la dichiara il nastro, e un '
+                                  'nastro tarato male non si può smascherare da qui.'),
                     showChevron: false,
                   ),
                 if (activity.dynamics?.cadenceSpm != null)
                   AppListRow(
-                    title: 'Cadenza',
-                    value: '${activity.dynamics!.cadenceSpm} passi/min',
+                    title: tr('Cadenza'),
+                    value: tr('{cadenceSpm} passi/min', <String, Object?>{'cadenceSpm': activity.dynamics!.cadenceSpm}),
                     showChevron: false,
                   ),
               ],
@@ -728,9 +713,9 @@ class ActivityDetailScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Niente battito in questa corsa. Con una fascia cardio '
-                        'collegata (Impostazioni > Fascia cardio) qui trovi '
-                        'battito medio, massimo e tempo nelle zone.',
+                        tr('Niente battito in questa corsa. Con una fascia cardio collegata '
+                            '(Impostazioni > Fascia cardio) qui trovi battito medio, massimo e tempo '
+                            'nelle zone.'),
                         style: AppText.caption.copyWith(color: p.inkFaint),
                       ),
                     ),
@@ -752,17 +737,17 @@ class ActivityDetailScreen extends StatelessWidget {
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Eliminare l\'attivita?'),
-        content: const Text(
-            'I chilometri verranno scalati anche dalla scarpa associata.'),
+        title: Text(tr("Eliminare l'attivita?")),
+        content: Text(
+            tr('I chilometri verranno scalati anche dalla scarpa associata.')),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Elimina'),
+            child: Text(tr('Elimina')),
           ),
         ],
       ),
@@ -786,7 +771,7 @@ class ActivityDetailScreen extends StatelessWidget {
     final String? choice = await showDialog<String>(
       context: context,
       builder: (BuildContext ctx) => SimpleDialog(
-        title: const Text('Cos\'era questa uscita?'),
+        title: Text(tr("Cos'era questa uscita?")),
         children: <Widget>[
           for (final EffortKind kind in EffortKind.values)
             SimpleDialogOption(
@@ -804,9 +789,9 @@ class ActivityDetailScreen extends StatelessWidget {
             onPressed: () => Navigator.of(ctx).pop('__none__'),
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Niente di speciale'),
-              subtitle: const Text(
-                  'Un\'uscita normale: conta come tutte le altre.'),
+              title: Text(tr('Niente di speciale')),
+              subtitle: Text(
+                  tr("Un'uscita normale: conta come tutte le altre.")),
               trailing:
                   activity.declared == null ? const Icon(Icons.check) : null,
             ),
@@ -834,8 +819,8 @@ class ActivityDetailScreen extends StatelessWidget {
     final List<RunningShoe> available = shoes.activeShoes;
     if (available.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Nessuna scarpa disponibile: aggiungila da Scarpe.')),
+        SnackBar(
+            content: Text(tr('Nessuna scarpa disponibile: aggiungila da Scarpe.'))),
       );
       return;
     }
@@ -843,7 +828,7 @@ class ActivityDetailScreen extends StatelessWidget {
     final String? selected = await showDialog<String>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Quali scarpe hai usato?'),
+        title: Text(tr('Quali scarpe hai usato?')),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView.builder(
@@ -864,7 +849,7 @@ class ActivityDetailScreen extends StatelessWidget {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('__none__'),
-            child: const Text('Nessuna'),
+            child: Text(tr('Nessuna')),
           ),
         ],
       ),
@@ -909,24 +894,23 @@ Future<void> _toggleWorkoutDone(
   final bool? conferma = await showDialog<bool>(
     context: context,
     builder: (BuildContext ctx) => AlertDialog(
-      title: Text(saltato ? 'L\'hai fatto, invece?' : 'Non hai fatto "$previsto"?'),
+      title: Text(saltato ? tr("L'hai fatto, invece?") : tr('Non hai fatto "{previsto}"?', <String, Object?>{'previsto': previsto})),
       content: Text(
         saltato
-            ? 'Torna a essere "$previsto": i tratti di lavoro contano di nuovo '
-                'come ripetute, anche per l\'indice di forma.'
-            : 'La conto come corsa libera. I tratti di lavoro non vengono '
-                'letti come ripetute, quindi non abbassano l\'indice di forma, '
-                'e il coach sa che il lavoro previsto non c\'è stato. Si '
-                'può sempre tornare indietro.',
+            ? tr('Torna a essere "{previsto}": i tratti di lavoro contano di nuovo come '
+                  "ripetute, anche per l'indice di forma.", <String, Object?>{'previsto': previsto})
+            : tr('La conto come corsa libera. I tratti di lavoro non vengono letti come '
+                  "ripetute, quindi non abbassano l'indice di forma, e il coach sa che il "
+                  "lavoro previsto non c'è stato. Si può sempre tornare indietro."),
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Annulla'),
+          child: Text(tr('Annulla')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(saltato ? 'Sì, l\'ho fatto' : 'Non l\'ho fatto'),
+          child: Text(saltato ? tr("Sì, l'ho fatto") : tr("Non l'ho fatto")),
         ),
       ],
     ),
@@ -934,7 +918,7 @@ Future<void> _toggleWorkoutDone(
   if (conferma != true) return;
   await provider.update(saltato
       ? activity.copyWith(name: previsto, clearSkippedWorkout: true)
-      : activity.copyWith(name: 'Corsa libera', skippedWorkoutName: previsto));
+      : activity.copyWith(name: tr('Corsa libera'), skippedWorkoutName: previsto));
 }
 
 Future<void> _editNote(
@@ -967,9 +951,9 @@ Future<void> _editNote(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Note', style: AppText.title.copyWith(color: p.ink)),
+            Text(tr('Note'), style: AppText.title.copyWith(color: p.ink)),
             const SizedBox(height: 14),
-            Text('COM\'È ANDATA',
+            Text(tr("COM'È ANDATA"),
                 style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 4),
             FaccineRow(
@@ -977,7 +961,7 @@ Future<void> _editNote(
               onChanged: (RunSatisfaction? s) => setSheet(() => faccina = s),
             ),
             const SizedBox(height: 12),
-            Text('IL TEMPO', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('IL TEMPO'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -1000,7 +984,7 @@ Future<void> _editNote(
               maxLength: 600,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                hintText: 'Com\'è andata, cosa ti ha limitato...',
+                hintText: tr("Com'è andata, cosa ti ha limitato..."),
                 filled: true,
                 fillColor: p.surface,
                 border: OutlineInputBorder(
@@ -1020,7 +1004,7 @@ Future<void> _editNote(
                   backgroundColor: p.accent,
                   foregroundColor: p.onAccent,
                 ),
-                child: const Text('Salva'),
+                child: Text(tr('Salva')),
               ),
             ),
           ],
@@ -1068,8 +1052,8 @@ class _RecordsHeld extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 records.length == 1
-                    ? 'Record personale'
-                    : 'Record personali',
+                    ? tr('Record personale')
+                    : tr('Record personali'),
                 style: AppText.title.copyWith(
                   color: p.onAccent,
                   fontSize: 17,
@@ -1118,29 +1102,27 @@ class _WarmupCard extends StatelessWidget {
     switch (esito) {
       case WarmupVerdictKind.tired:
         colore = WorkoutColors.race;
-        titolo = 'Cuore stanco';
+        titolo = tr('Cuore stanco');
         break;
       case WarmupVerdictKind.attention:
         colore = WorkoutColors.steady;
-        titolo = 'Un segnale da tenere d\'occhio';
+        titolo = tr("Un segnale da tenere d'occhio");
         break;
       case WarmupVerdictKind.ok:
         colore = WorkoutColors.long;
-        titolo = 'Cuore nella norma';
+        titolo = tr('Cuore nella norma');
         break;
       case WarmupVerdictKind.learning:
       case null:
         colore = WorkoutColors.easy;
-        titolo = 'Sto imparando il tuo riscaldamento';
+        titolo = tr('Sto imparando il tuo riscaldamento');
         break;
     }
     final List<String> confronto = <String>[
       if (reading.hrRise != null)
-        'battito ${reading.hrRise! >= 0 ? '+' : ''}'
-            '${reading.hrRise!.round()} rispetto al solito',
+        tr('battito {reading}{reading2} rispetto al solito', <String, Object?>{'reading': reading.hrRise! >= 0 ? '+' : '', 'reading2': reading.hrRise!.round()}),
       if (reading.alphaDrop != null)
-        'variabilità ${reading.alphaDrop! > 0 ? 'più bassa' : 'come o più alta'} '
-            'del solito',
+        tr('variabilità {reading} del solito', <String, Object?>{'reading': reading.alphaDrop! > 0 ? tr('più bassa') : tr('come o più alta')}),
     ];
     return AppCard(
       child: Column(
@@ -1156,7 +1138,7 @@ class _WarmupCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'CONTROLLO DEL RISCALDAMENTO',
+                  tr('CONTROLLO DEL RISCALDAMENTO'),
                   style: AppText.label.copyWith(color: p.inkSoft),
                 ),
               ),
@@ -1175,19 +1157,19 @@ class _WarmupCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _Valore(
-                  label: 'ALFA1 (HRV)',
+                  label: tr('ALFA1 (HRV)'),
                   value: reading.alpha1.toStringAsFixed(2).replaceAll('.', Lingua.virgola),
                 ),
               ),
               Expanded(
                 child: _Valore(
-                  label: 'BATTITO',
+                  label: tr('BATTITO'),
                   value: '${reading.heartRate.round()}',
                 ),
               ),
               Expanded(
                 child: _Valore(
-                  label: 'PASSO',
+                  label: tr('PASSO'),
                   value: formatPace(1000 / reading.speed),
                 ),
               ),
@@ -1202,9 +1184,9 @@ class _WarmupCard extends StatelessWidget {
           ],
           const SizedBox(height: 6),
           Text(
-            'Misurato fra il terzo minuto e la fine del riscaldamento: quanto '
-            'il battito è "ordinato" (alfa1) e quanto è alto a quel '
-            'passo, confrontati con i tuoi riscaldamenti allo stesso passo.',
+            tr('Misurato fra il terzo minuto e la fine del riscaldamento: quanto il '
+                'battito è "ordinato" (alfa1) e quanto è alto a quel passo, confrontati '
+                'con i tuoi riscaldamenti allo stesso passo.'),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ],
@@ -1256,7 +1238,7 @@ class _RecuperoCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'RECUPERO DEL CUORE (${recupero.sigla})',
+                  tr('RECUPERO DEL CUORE ({sigla})', <String, Object?>{'sigla': recupero.sigla}),
                   style: AppText.label.copyWith(color: p.inkSoft),
                 ),
               ),
@@ -1264,7 +1246,7 @@ class _RecuperoCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            g?.label ?? 'Recupero nelle ripetute',
+            g?.label ?? tr('Recupero nelle ripetute'),
             style: AppText.body.copyWith(
               color: p.ink,
               fontWeight: FontWeight.w700,
@@ -1286,7 +1268,7 @@ class _RecuperoCard extends StatelessWidget {
                   SizedBox(
                     width: 64,
                     child: Text(
-                      'Rip. ${r.numero}',
+                      tr('Rip. {numero}', <String, Object?>{'numero': r.numero}),
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),
                   ),
@@ -1322,10 +1304,10 @@ class _RecuperoCard extends StatelessWidget {
           ],
           const SizedBox(height: 6),
           Text(
-            'Di quanti battiti scende il cuore nei ${recupero.finestraSecondi} '
-            'secondi dopo ogni ripetuta. Si confronta con te stesso: le prime '
-            'ripetute con le ultime, e questa seduta con le tue sedute '
-            'simili. Recuperando di corsa il cuore scende meno che da fermi.',
+            tr('Di quanti battiti scende il cuore nei {finestraSecondi} secondi dopo ogni '
+                'ripetuta. Si confronta con te stesso: le prime ripetute con le ultime, e '
+                'questa seduta con le tue sedute simili. Recuperando di corsa il cuore '
+                'scende meno che da fermi.', <String, Object?>{'finestraSecondi': recupero.finestraSecondi}),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ],
@@ -1401,13 +1383,13 @@ class _ConfrontoCard extends StatelessWidget {
               TableRow(
                 children: <Widget>[
                   Text('', style: testa),
-                  Text(rip ? 'Rip.' : 'Passo',
+                  Text(rip ? tr('Rip.') : tr('Passo'),
                       textAlign: TextAlign.right, style: testa),
-                  Text(rip ? 'Passo' : 'In piano',
+                  Text(rip ? tr('Passo') : tr('In piano'),
                       textAlign: TextAlign.right, style: testa),
-                  Text(rip ? 'In piano' : 'Battito',
+                  Text(rip ? tr('In piano') : tr('Battito'),
                       textAlign: TextAlign.right, style: testa),
-                  Text(rip ? 'Battito' : 'Salita',
+                  Text(rip ? tr('Battito') : tr('Salita'),
                       textAlign: TextAlign.right, style: testa),
                 ],
               ),
@@ -1415,7 +1397,7 @@ class _ConfrontoCard extends StatelessWidget {
                 TableRow(
                   children: <Widget>[
                     cella(
-                      identical(s, oggi) ? 'Oggi' : _giorno(s.data),
+                      identical(s, oggi) ? tr('Oggi') : _giorno(s.data),
                       forte: identical(s, oggi),
                       destra: false,
                     ),
@@ -1445,15 +1427,14 @@ class _ConfrontoCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             rip
-                ? 'Passo e battito delle sole ripetute (il battito è quello a '
-                    'fine ripetuta). "In piano" è il passo che avresti tenuto '
-                    'su strada piatta, stimato da salite e discese: si '
-                    'confronta quello, così un giro collinare non sembra una '
-                    'giornata storta.'
-                : 'Lenti di lunghezza simile (più o meno il 20%). "In piano" '
-                    'è il passo che avresti tenuto su strada piatta, stimato '
-                    'da salite e discese: si confronta quello, così il giro '
-                    'collinare e il lungomare si possono mettere vicini.',
+                ? tr('Passo e battito delle sole ripetute (il battito è quello a fine '
+                      'ripetuta). "In piano" è il passo che avresti tenuto su strada piatta, '
+                      'stimato da salite e discese: si confronta quello, così un giro collinare '
+                      'non sembra una giornata storta.')
+                : tr('Lenti di lunghezza simile (più o meno il 20%). "In piano" è il passo che '
+                      'avresti tenuto su strada piatta, stimato da salite e discese: si '
+                      'confronta quello, così il giro collinare e il lungomare si possono '
+                      'mettere vicini.'),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ],

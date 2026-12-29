@@ -134,7 +134,7 @@ class ShareCard extends StatelessWidget {
                   )
                 : Center(
                     child: Text(
-                      activity.name,
+                      activity.nomeMostrato,
                       textAlign: TextAlign.center,
                       style: AppText.title.copyWith(color: p.inkFaint),
                     ),

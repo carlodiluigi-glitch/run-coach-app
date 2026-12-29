@@ -7,6 +7,7 @@ import 'heart_rate.dart';
 import 'pace_zone_engine.dart';
 import 'route_windows.dart';
 import '../utils/giorni.dart';
+import '../l10n/lingua.dart';
 
 /// Il carico di una seduta, e quanto ne resta nelle gambe.
 ///
@@ -413,20 +414,19 @@ class TrainingLoadState {
 
   /// Una riga che dice dove sei, senza numeri.
   String get headline {
-    if (isEmpty) return 'Non ci sono ancora allenamenti da cui misurare.';
+    if (isEmpty) return tr('Non ci sono ancora allenamenti da cui misurare.');
     if (!isReliable) {
-      return 'Sto ancora imparando il tuo carico abituale: servono circa '
-          'quattro settimane di corse registrate.';
+      return tr('Sto ancora imparando il tuo carico abituale: servono circa quattro '
+                 'settimane di corse registrate.');
     }
     final double? ratio = loadRatio;
-    if (ratio == null) return 'Carico in costruzione.';
+    if (ratio == null) return tr('Carico in costruzione.');
     if (ratio >= 1.35) {
-      return 'Stai caricando molto più del tuo solito: è la fase in cui '
-          'ci si fa male.';
+      return tr('Stai caricando molto più del tuo solito: è la fase in cui ci si fa male.');
     }
-    if (ratio >= 1.15) return 'Stai caricando più del solito.';
-    if (ratio <= 0.75) return 'Sei in scarico: il carico è sotto il tuo solito.';
-    return 'Carico in linea con il tuo solito.';
+    if (ratio >= 1.15) return tr('Stai caricando più del solito.');
+    if (ratio <= 0.75) return tr('Sei in scarico: il carico è sotto il tuo solito.');
+    return tr('Carico in linea con il tuo solito.');
   }
 
   /// Stima con confidenza, per chi la vuole nel formato del resto dell'app.

@@ -35,11 +35,11 @@ class _StatsScreenState extends State<StatsScreen> {
 
     if (stats.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Statistiche')),
-        body: const EmptyState(
+        appBar: AppBar(title: Text(tr('Statistiche'))),
+        body: EmptyState(
           icon: Icons.insights,
-          title: 'Nessun dato disponibile',
-          message: 'Registra la tua prima corsa per vedere le statistiche.',
+          title: tr('Nessun dato disponibile'),
+          message: tr('Registra la tua prima corsa per vedere le statistiche.'),
         ),
       );
     }
@@ -68,12 +68,12 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
           children: <Widget>[
             Text(
-              'FALCATA  ·  I TUOI NUMERI',
+              tr('FALCATA  ·  I TUOI NUMERI'),
               style: AppText.label.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 2),
             Text(
-              'STATISTICHE',
+              tr('STATISTICHE'),
               style: AppText.largeTitle.copyWith(color: p.ink),
             ),
             const SizedBox(height: 14),
@@ -106,14 +106,14 @@ class _StatsScreenState extends State<StatsScreen> {
               children: <Widget>[
                 Expanded(
                   child: _Tile(
-                    label: 'CORSE',
+                    label: tr('CORSE'),
                     value: '${periodo.runs}',
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Tile(
-                    label: 'TEMPO DI CORSA',
+                    label: tr('TEMPO DI CORSA'),
                     value: _ore(periodo.seconds),
                   ),
                 ),
@@ -124,7 +124,7 @@ class _StatsScreenState extends State<StatsScreen> {
               children: <Widget>[
                 Expanded(
                   child: _Tile(
-                    label: 'PASSO MEDIO',
+                    label: tr('PASSO MEDIO'),
                     value: periodo.paceSecPerKm == null
                         ? kEmptyValue
                         : formatPace(periodo.paceSecPerKm),
@@ -134,7 +134,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Tile(
-                    label: 'CORSA PIÙ LUNGA',
+                    label: tr('CORSA PIÙ LUNGA'),
                     value: periodo.longestMeters <= 0
                         ? kEmptyValue
                         : formatDistance(periodo.longestMeters),
@@ -144,7 +144,7 @@ class _StatsScreenState extends State<StatsScreen> {
               ],
             ),
 
-            const SectionTitle('Andamento'),
+            SectionTitle(tr('Andamento')),
             _TrendRow(
               icon: Icons.speed_rounded,
               color: WorkoutColors.work,
@@ -160,27 +160,27 @@ class _StatsScreenState extends State<StatsScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                'Le indicazioni sono confronti statistici sui tuoi dati di '
-                'allenamento. Non sono valutazioni mediche.',
+                tr('Le indicazioni sono confronti statistici sui tuoi dati di allenamento. '
+                    'Non sono valutazioni mediche.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
 
-            const SectionTitle('In totale'),
+            SectionTitle(tr('In totale')),
             AppCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Column(
                 children: <Widget>[
                   _Riga(
-                    label: 'Distanza',
+                    label: tr('Distanza'),
                     value: '${stats.totalKm.toStringAsFixed(1)} km',
                   ),
                   _Riga(
-                    label: 'Corse registrate',
+                    label: tr('Corse registrate'),
                     value: '${stats.totalActivities}',
                   ),
                   _Riga(
-                    label: 'Ultima corsa',
+                    label: tr('Ultima corsa'),
                     value: stats.lastActivity == null
                         ? kEmptyValue
                         : formatDateShort(stats.lastActivity!.startTime),
@@ -280,7 +280,7 @@ class PeriodVolumeCard extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'km ${summary.period.currentLabel}',
+                  tr('km {currentLabel}', <String, Object?>{'currentLabel': summary.period.currentLabel}),
                   style: AppText.number(22, color: WorkoutColors.cardInkSoft),
                 ),
               ),
@@ -291,7 +291,7 @@ class PeriodVolumeCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                'Nessun chilometro in questo periodo.',
+                tr('Nessun chilometro in questo periodo.'),
                 textAlign: TextAlign.center,
                 style: AppText.caption.copyWith(
                   color: WorkoutColors.cardInkFaint,

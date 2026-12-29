@@ -104,6 +104,23 @@ class Lingua {
   static void imposta({required bool inglese}) {
     _inglese = inglese;
   }
+
+  static Map<String, String>? _dallInglese;
+
+  /// Un nome salvato in una delle due lingue (il nome di una corsa:
+  /// "Corsa libera", "Free run") mostrato nella lingua di adesso.
+  ///
+  /// Le corse prendono il nome nella lingua che c'era quando sono state
+  /// fatte; senza questo, cambiando lingua lo Storico resterebbe a meta'.
+  /// I nomi che non sono fra le frasi tradotte restano come sono.
+  static String nomeSalvato(String nome) {
+    if (_inglese) return testiInglesi[nome] ?? nome;
+    final Map<String, String> indietro = _dallInglese ??= <String, String>{
+      for (final MapEntry<String, String> e in testiInglesi.entries)
+        if (!e.key.contains('{')) e.value: e.key,
+    };
+    return indietro[nome] ?? nome;
+  }
 }
 
 final RegExp _segnaposto = RegExp(r'\{(\w+)\}');

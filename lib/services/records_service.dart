@@ -1,3 +1,4 @@
+import '../l10n/lingua.dart';
 import '../models/running_activity.dart';
 import 'gps_filter.dart';
 import 'route_gaps.dart';
@@ -7,15 +8,26 @@ import 'stats_service.dart';
 class RecordDistance {
   const RecordDistance({
     required this.key,
-    required this.label,
+    required String label,
     required this.meters,
-  });
+  }) : _label = label;
 
   /// Chiave stabile, usata per il salvataggio e i confronti.
   final String key;
 
-  /// Etichetta mostrata all'utente.
-  final String label;
+  final String _label;
+
+  /// Etichetta mostrata all'utente, nella lingua dell'app. Le distanze
+  /// in chilometri si scrivono uguali; mezza e maratona no.
+  String get label {
+    switch (key) {
+      case 'half':
+        return tr('Mezza maratona');
+      case 'marathon':
+        return tr('Maratona');
+    }
+    return _label;
+  }
 
   final double meters;
 }
@@ -230,7 +242,7 @@ class RecordsService {
           distance: distance,
           seconds: seconds,
           activityId: activity.id,
-          activityName: activity.name,
+          activityName: activity.nomeMostrato,
           date: activity.startTime,
         );
 

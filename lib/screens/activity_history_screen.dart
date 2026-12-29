@@ -5,6 +5,7 @@ import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../models/running_activity.dart';
 import '../models/running_shoe.dart';
+import '../models/weekly_availability.dart';
 import '../providers/activity_provider.dart';
 import '../providers/shoe_provider.dart';
 import '../services/period_stats.dart';
@@ -23,11 +24,6 @@ import '../l10n/lingua.dart';
 /// essere).
 class ActivityHistoryScreen extends StatelessWidget {
   const ActivityHistoryScreen({super.key});
-
-  static const List<String> _mesi = <String>[
-    'GENNAIO', 'FEBBRAIO', 'MARZO', 'APRILE', 'MAGGIO', 'GIUGNO', 'LUGLIO',
-    'AGOSTO', 'SETTEMBRE', 'OTTOBRE', 'NOVEMBRE', 'DICEMBRE',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -66,26 +62,26 @@ class ActivityHistoryScreen extends StatelessWidget {
           // Metterlo accanto al pulsante di avvio avrebbe invitato a sbagliare
           // proprio chi ha fretta.
           IconButton(
-            tooltip: 'Aggiungi una corsa a mano',
+            tooltip: tr('Aggiungi una corsa a mano'),
             icon: const Icon(Icons.add),
             onPressed: () =>
                 Navigator.of(context).pushNamed(AppRoutes.manualRun),
           ),
           IconButton(
-            tooltip: 'Statistiche',
+            tooltip: tr('Statistiche'),
             icon: const Icon(Icons.insights),
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.stats),
           ),
         ],
       ),
       body: activities.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.history,
-              title: 'Nessuna corsa salvata',
+              title: tr('Nessuna corsa salvata'),
               message:
-                  'Le corse registrate compariranno qui, con lap, passo e '
-                  'scarpa utilizzata. Con il + in alto puoi aggiungerne una a '
-                  'mano: il tapis roulant, o un\'uscita fatta senza telefono.',
+                  tr('Le corse registrate compariranno qui, con lap, passo e scarpa utilizzata. '
+                      'Con il + in alto puoi aggiungerne una a mano: il tapis roulant, o '
+                      "un'uscita fatta senza telefono."),
             )
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(
@@ -104,13 +100,13 @@ class ActivityHistoryScreen extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           provider.activities.length == 1
-                              ? '1 CORSA'
-                              : '${provider.activities.length} CORSE',
+                              ? tr('1 CORSA')
+                              : tr('{provider} CORSE', <String, Object?>{'provider': provider.activities.length}),
                           style: AppText.label.copyWith(color: p.inkSoft),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'LE TUE CORSE',
+                          tr('LE TUE CORSE'),
                           style: AppText.largeTitle.copyWith(color: p.ink),
                         ),
                         const SizedBox(height: 12),
@@ -123,8 +119,8 @@ class ActivityHistoryScreen extends StatelessWidget {
                               child: _Scorciatoia(
                                 icon: Icons.insights_rounded,
                                 color: p.green,
-                                title: 'Statistiche',
-                                subtitle: 'Settimana, mese, anno',
+                                title: tr('Statistiche'),
+                                subtitle: tr('Settimana, mese, anno'),
                                 onTap: () => Navigator.of(context)
                                     .pushNamed(AppRoutes.stats),
                               ),
@@ -134,8 +130,8 @@ class ActivityHistoryScreen extends StatelessWidget {
                               child: _Scorciatoia(
                                 icon: Icons.emoji_events_rounded,
                                 color: p.orange,
-                                title: 'Record',
-                                subtitle: '5 km, 10 km, mezza...',
+                                title: tr('Record'),
+                                subtitle: tr('5 km, 10 km, mezza...'),
                                 onTap: () => Navigator.of(context)
                                     .pushNamed(AppRoutes.records),
                               ),
@@ -157,8 +153,8 @@ class ActivityHistoryScreen extends StatelessWidget {
                     child: _MonthHeader(
                       mese: riga,
                       label: riga.year == annoCorrente
-                          ? _mesi[riga.month - 1]
-                          : '${_mesi[riga.month - 1]} ${riga.year}',
+                          ? nomeMese(riga.month).toUpperCase()
+                          : '${nomeMese(riga.month).toUpperCase()} ${riga.year}',
                     ),
                   );
                 }
@@ -237,7 +233,7 @@ class _MonthHeader extends StatelessWidget {
             ),
           ),
           Text(
-            '${mese.runs} ${mese.runs == 1 ? 'corsa' : 'corse'}\n'
+            '${mese.runs} ${mese.runs == 1 ? tr('corsa') : tr('corse')}\n'
             '${h > 0 ? '$h h ' : ''}$m min',
             textAlign: TextAlign.right,
             style: AppText.caption.copyWith(
@@ -276,10 +272,6 @@ class _ActivityTile extends StatelessWidget {
   final RunningShoe? shoe;
   final SessionAnalysis? analysis;
 
-  static const List<String> _giorni = <String>[
-    'LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final AppPalette p = AppPalette.of(context);
@@ -291,7 +283,7 @@ class _ActivityTile extends StatelessWidget {
       formatDuration(activity.duration),
       formatPaceWithUnit(activity.averagePaceSecondsPerKm),
       if (fc != null) '♥ $fc',
-      if (activity.type == ActivityType.treadmill) 'tapis roulant',
+      if (activity.type == ActivityType.treadmill) tr('tapis roulant'),
       if (shoe != null) shoe!.displayName,
     ];
 
@@ -322,7 +314,7 @@ class _ActivityTile extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       Text(
-                        _giorni[t.weekday - 1],
+                        WeeklyAvailability.dayShort(t.weekday).toUpperCase(),
                         style: AppText.label
                             .copyWith(color: p.inkFaint, fontSize: 10),
                       ),
@@ -342,7 +334,7 @@ class _ActivityTile extends StatelessWidget {
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              activity.name,
+                              activity.nomeMostrato,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppText.body.copyWith(

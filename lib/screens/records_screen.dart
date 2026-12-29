@@ -10,6 +10,7 @@ import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/inset_list.dart';
 import '../widgets/metric_card.dart';
+import '../l10n/lingua.dart';
 
 /// Record personali: miglior tempo su ogni distanza classica, corsa piu'
 /// lunga, settimana migliore.
@@ -39,12 +40,12 @@ class RecordsScreen extends StatelessWidget {
 
     if (records.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Record')),
-        body: const EmptyState(
+        appBar: AppBar(title: Text(tr('Record'))),
+        body: EmptyState(
           icon: Icons.emoji_events_outlined,
-          title: 'Nessun record ancora',
-          message: 'I record si calcolano dalle corse registrate. '
-              'Dopo la prima uscita compariranno qui.',
+          title: tr('Nessun record ancora'),
+          message: tr('I record si calcolano dalle corse registrate. Dopo la prima uscita '
+                       'compariranno qui.'),
         ),
       );
     }
@@ -68,7 +69,7 @@ class RecordsScreen extends StatelessWidget {
             32,
           ),
           children: <Widget>[
-            Text('Record', style: AppText.largeTitle.copyWith(color: p.ink)),
+            Text(tr('Record'), style: AppText.largeTitle.copyWith(color: p.ink)),
             const SizedBox(height: 16),
 
             if (records.byDistance.isEmpty)
@@ -80,9 +81,9 @@ class RecordsScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         records.activitiesWithGps == 0
-                            ? 'Nessuna corsa ha ancora un tracciato GPS utilizzabile.'
-                            : 'Nessuna corsa ha ancora raggiunto una distanza da record. '
-                                'Il primo traguardo è il chilometro.',
+                            ? tr('Nessuna corsa ha ancora un tracciato GPS utilizzabile.')
+                            : tr('Nessuna corsa ha ancora raggiunto una distanza da record. Il primo '
+                                  'traguardo è il chilometro.'),
                         style: AppText.body.copyWith(color: p.inkSoft),
                       ),
                     ),
@@ -103,13 +104,13 @@ class RecordsScreen extends StatelessWidget {
                 ],
               ),
 
-            const SectionTitle('Altri primati'),
+            SectionTitle(tr('Altri primati')),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Expanded(
                   child: MetricCard(
-                    label: 'Corsa piu lunga',
+                    label: tr('Corsa piu lunga'),
                     value: records.longestRun == null
                         ? kEmptyValue
                         : formatDistance(
@@ -132,14 +133,14 @@ class RecordsScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: MetricCard(
-                    label: 'Settimana migliore',
+                    label: tr('Settimana migliore'),
                     value: records.bestWeekKm <= 0
                         ? kEmptyValue
                         : records.bestWeekKm.toStringAsFixed(1),
                     unit: records.bestWeekKm <= 0 ? null : 'km',
                     secondary: records.bestWeekStart == null
                         ? null
-                        : 'dal ${formatDateShort(records.bestWeekStart!)}',
+                        : tr('dal {formatDateShort}', <String, Object?>{'formatDateShort': formatDateShort(records.bestWeekStart!)}),
                     valueFontSize: 28,
                   ),
                 ),
@@ -156,9 +157,9 @@ class RecordsScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Il record non è la corsa più veloce su quella distanza, '
-                      'ma il tratto più veloce dentro una corsa qualsiasi: se '
-                      'durante un lungo hai spinto per 5 km, quel tratto conta.',
+                      tr('Il record non è la corsa più veloce su quella distanza, ma il tratto più '
+                          'veloce dentro una corsa qualsiasi: se durante un lungo hai spinto per 5 '
+                          'km, quel tratto conta.'),
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),
                   ),
@@ -168,8 +169,8 @@ class RecordsScreen extends StatelessWidget {
 
             const SizedBox(height: 14),
             Text(
-              '${records.totalActivities} attivita registrate, '
-              '${records.activitiesWithGps} con tracciato GPS.',
+              tr('{totalActivities} attivita registrate, {activitiesWithGps} con tracciato '
+                  'GPS.', <String, Object?>{'totalActivities': records.totalActivities, 'activitiesWithGps': records.activitiesWithGps}),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
           ],
@@ -235,9 +236,7 @@ class _RecordRow extends StatelessWidget {
       ),
       title: record.distance.label,
       subtitle: superato
-          ? 'Dichiarato da te. Con l\'app: '
-              '${formatDuration(Duration(seconds: record.seconds))} il '
-              '${formatRelativeDay(record.date, now: now)}'
+          ? tr("Dichiarato da te. Con l'app: {formatDuration} il {formatRelativeDay}", <String, Object?>{'formatDuration': formatDuration(Duration(seconds: record.seconds)), 'formatRelativeDay': formatRelativeDay(record.date, now: now)})
           : '${formatPaceWithUnit(record.paceSecPerKm)}  ·  '
               '${formatRelativeDay(record.date, now: now)}',
       value: formatDuration(
