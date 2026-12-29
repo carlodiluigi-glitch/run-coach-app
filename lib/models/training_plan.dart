@@ -472,6 +472,7 @@ class PlannedSession {
   bool get hasWorkout => workout != null;
 
   PlannedSession copyWith({
+    DateTime? date,
     SessionKind? kind,
     String? title,
     String? detail,
@@ -481,7 +482,7 @@ class PlannedSession {
     bool clearWorkout = false,
   }) =>
       PlannedSession(
-        date: date,
+        date: date ?? this.date,
         kind: kind ?? this.kind,
         title: title ?? this.title,
         detail: detail ?? this.detail,

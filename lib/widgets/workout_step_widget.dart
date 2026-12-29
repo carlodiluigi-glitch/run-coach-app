@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/workout.dart';
 import '../models/workout_step.dart';
 import 'app_card.dart';
+import '../l10n/lingua.dart';
 
 /// Icona associata al tipo di fase.
 IconData iconForStepType(StepType type) {
@@ -72,7 +73,7 @@ class WorkoutStepTile extends StatelessWidget {
                 ),
                 if (target != null && target.isNotEmpty)
                   Text(
-                    'Target ${target.label}',
+                    tr('Target {label}', <String, Object?>{'label': target.label}),
                     style: TextStyle(fontSize: 13, color: scheme.primary),
                   ),
               ],
@@ -82,19 +83,19 @@ class WorkoutStepTile extends StatelessWidget {
             IconButton(
               onPressed: onMoveUp,
               icon: const Icon(Icons.keyboard_arrow_up),
-              tooltip: 'Sposta su',
+              tooltip: tr('Sposta su'),
             ),
           if (onMoveDown != null)
             IconButton(
               onPressed: onMoveDown,
               icon: const Icon(Icons.keyboard_arrow_down),
-              tooltip: 'Sposta giu',
+              tooltip: tr('Sposta giu'),
             ),
           if (onDelete != null)
             IconButton(
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Elimina',
+              tooltip: tr('Elimina'),
             ),
         ],
       ),
@@ -152,7 +153,7 @@ class WorkoutBlockCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  block.isRepeated ? '${block.repeat} ×' : 'Blocco ${index + 1}',
+                  block.isRepeated ? '${block.repeat} ×' : tr('Blocco {index}', <String, Object?>{'index': index + 1}),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
@@ -167,25 +168,25 @@ class WorkoutBlockCard extends StatelessWidget {
                 IconButton(
                   onPressed: onEditRepeat,
                   icon: const Icon(Icons.repeat),
-                  tooltip: 'Ripetizioni',
+                  tooltip: tr('Ripetizioni'),
                 ),
               if (onMoveUp != null)
                 IconButton(
                   onPressed: onMoveUp,
                   icon: const Icon(Icons.keyboard_arrow_up),
-                  tooltip: 'Sposta su',
+                  tooltip: tr('Sposta su'),
                 ),
               if (onMoveDown != null)
                 IconButton(
                   onPressed: onMoveDown,
                   icon: const Icon(Icons.keyboard_arrow_down),
-                  tooltip: 'Sposta giu',
+                  tooltip: tr('Sposta giu'),
                 ),
               if (onDeleteBlock != null)
                 IconButton(
                   onPressed: onDeleteBlock,
                   icon: const Icon(Icons.delete_outline),
-                  tooltip: 'Elimina blocco',
+                  tooltip: tr('Elimina blocco'),
                 ),
             ],
           ),
@@ -194,7 +195,7 @@ class WorkoutBlockCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Nessuna fase in questo blocco.',
+                tr('Nessuna fase in questo blocco.'),
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
             )
@@ -222,7 +223,7 @@ class WorkoutBlockCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onAddStep,
                 icon: const Icon(Icons.add),
-                label: const Text('Aggiungi fase'),
+                label: Text(tr('Aggiungi fase')),
               ),
             ),
         ],

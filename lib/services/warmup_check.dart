@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'storage_service.dart';
+import '../l10n/lingua.dart';
 
 /// IL CONTROLLO NEL RISCALDAMENTO
 /// ==============================
@@ -560,9 +561,8 @@ class WarmupJudge {
     if (base.length < WarmupRules.minComparable) {
       return WarmupVerdict(
         kind: WarmupVerdictKind.learning,
-        message: 'Sto imparando il tuo riscaldamento: '
-            '${base.length} di ${WarmupRules.minComparable} corse con la '
-            'fascia a questo passo.',
+        message: tr('Sto imparando il tuo riscaldamento: {base} di {minComparable} corse con '
+                     'la fascia a questo passo.', <String, Object?>{'base': base.length, 'minComparable': WarmupRules.minComparable}),
         comparable: base.length,
       );
     }
@@ -588,9 +588,9 @@ class WarmupJudge {
     if (alfaBassa && battitoAlto) {
       return WarmupVerdict(
         kind: WarmupVerdictKind.tired,
-        message: 'Oggi il cuore è stanco: battito $piu più alto del '
-            'solito a questo passo e variabilità più bassa. Per la '
-            'qualità non è giornata: ti consiglio un lento.',
+        message: tr('Oggi il cuore è stanco: battito {piu} più alto del solito a questo passo '
+                     'e variabilità più bassa. Per la qualità non è giornata: ti consiglio un '
+                     'lento.', <String, Object?>{'piu': piu}),
         alphaDrop: calo,
         hrRise: su,
         comparable: base.length,
@@ -599,8 +599,8 @@ class WarmupJudge {
     if (battitoAlto) {
       return WarmupVerdict(
         kind: WarmupVerdictKind.attention,
-        message: 'Battito un po\' più alto del solito a questo passo, '
-            'più $piu. Se le gambe rispondono, vai pure.',
+        message: tr("Battito un po' più alto del solito a questo passo, più {piu}. Se le gambe "
+                     'rispondono, vai pure.', <String, Object?>{'piu': piu}),
         alphaDrop: calo,
         hrRise: su,
         comparable: base.length,
@@ -609,8 +609,8 @@ class WarmupJudge {
     if (alfaBassa) {
       return WarmupVerdict(
         kind: WarmupVerdictKind.attention,
-        message: 'Variabilità del battito un po\' più bassa del solito. '
-            'Se le gambe rispondono, vai pure.',
+        message: tr("Variabilità del battito un po' più bassa del solito. Se le gambe "
+                     'rispondono, vai pure.'),
         alphaDrop: calo,
         hrRise: su,
         comparable: base.length,
@@ -618,7 +618,7 @@ class WarmupJudge {
     }
     return WarmupVerdict(
       kind: WarmupVerdictKind.ok,
-      message: 'Riscaldamento fatto: cuore nella norma.',
+      message: tr('Riscaldamento fatto: cuore nella norma.'),
       alphaDrop: calo,
       hrRise: su,
       comparable: base.length,
@@ -697,22 +697,21 @@ class WarmupStore {
 class WarmupSpeech {
   const WarmupSpeech._();
 
-  static const String go = 'Via libera: oggi puoi fare la seduta.';
-  static const String careful =
-      'Puoi fare la seduta, ma ascolta le gambe: se la prima ripetuta è '
-      'dura, rallenta.';
-  static const String stop =
-      'Oggi la qualità no. Scegli sullo schermo: lento, oppure seduta lo '
-      'stesso.';
-  static const String learning =
-      'Misura fatta, sto ancora imparando il tuo normale: vai con la seduta '
-      'prevista.';
+  static String get go => tr('Via libera: oggi puoi fare la seduta.');
+  static String get careful =>
+      tr('Puoi fare la seduta, ma ascolta le gambe: se la prima ripetuta è dura, '
+          'rallenta.');
+  static String get stop =>
+      tr('Oggi la qualità no. Scegli sullo schermo: lento, oppure seduta lo stesso.');
+  static String get learning =>
+      tr('Misura fatta, sto ancora imparando il tuo normale: vai con la seduta '
+          'prevista.');
 
   /// La frase completa per un giudizio.
   static String forVerdict(WarmupVerdict v) {
     switch (v.kind) {
       case WarmupVerdictKind.ok:
-        return 'Riscaldamento fatto, cuore nella norma. $go';
+        return tr('Riscaldamento fatto, cuore nella norma. {go}', <String, Object?>{'go': go});
       case WarmupVerdictKind.attention:
         return '${_senzaVaiPure(v.message)} $careful';
       case WarmupVerdictKind.tired:
@@ -727,14 +726,13 @@ class WarmupSpeech {
   static String forProblem(WarmupProblem? problem) {
     final String perche = switch (problem) {
       WarmupProblem.noisy || WarmupProblem.noRr =>
-        'la fascia ha mandato battiti disturbati: inumidiscila e '
-            'stringila un po\'',
-      WarmupProblem.unsteady => 'il passo era troppo vario',
-      WarmupProblem.walking => 'eri troppo piano, quasi al passo',
-      WarmupProblem.tooShort || null => 'il riscaldamento era troppo corto',
+        tr("la fascia ha mandato battiti disturbati: inumidiscila e stringila un po'"),
+      WarmupProblem.unsteady => tr('il passo era troppo vario'),
+      WarmupProblem.walking => tr('eri troppo piano, quasi al passo'),
+      WarmupProblem.tooShort || null => tr('il riscaldamento era troppo corto'),
     };
-    return 'Oggi non riesco a misurare il cuore: $perche. Vai con la seduta '
-        'prevista, ascoltando le gambe.';
+    return tr('Oggi non riesco a misurare il cuore: {perche}. Vai con la seduta '
+               'prevista, ascoltando le gambe.', <String, Object?>{'perche': perche});
   }
 
   /// La frase per una corsa facile: niente seduta da fare o da saltare,
@@ -742,19 +740,16 @@ class WarmupSpeech {
   static String forVerdictEasy(WarmupVerdict v) {
     switch (v.kind) {
       case WarmupVerdictKind.ok:
-        return 'Controllo della forma: cuore nella norma. Oggi stai bene.';
+        return tr('Controllo della forma: cuore nella norma. Oggi stai bene.');
       case WarmupVerdictKind.attention:
-        return 'Controllo della forma: ${_senzaVaiPure(v.message)} '
-            'Tieni il lento davvero facile.';
+        return tr('Controllo della forma: {senzaVaiPure} Tieni il lento davvero facile.', <String, Object?>{'senzaVaiPure': _senzaVaiPure(v.message)});
       case WarmupVerdictKind.tired:
         // Il consiglio "per la qualita' non e' giornata" qui non serve: e'
         // gia' un lento.
-        return 'Controllo della forma: '
-            '${_senzaVaiPure(v.message.split(' Per la ').first)} '
-            'Oggi resta tranquillo: se ti senti pesante, accorcia.';
+        return tr('Controllo della forma: {senzaVaiPure} Oggi resta tranquillo: se ti senti '
+                   'pesante, accorcia.', <String, Object?>{'senzaVaiPure': _senzaVaiPure(v.message.split(tr(' Per la ')).first)});
       case WarmupVerdictKind.learning:
-        return 'Controllo della forma fatto: sto ancora imparando il tuo '
-            'normale.';
+        return tr('Controllo della forma fatto: sto ancora imparando il tuo normale.');
     }
   }
 
@@ -762,14 +757,14 @@ class WarmupSpeech {
   static String forProblemEasy(WarmupProblem? problem) {
     final String perche = switch (problem) {
       WarmupProblem.noisy || WarmupProblem.noRr =>
-        'la fascia ha mandato battiti disturbati',
-      WarmupProblem.unsteady => 'il passo era troppo vario',
-      WarmupProblem.walking => 'eri troppo piano, quasi al passo',
-      WarmupProblem.tooShort || null => 'i primi minuti erano troppo corti',
+        tr('la fascia ha mandato battiti disturbati'),
+      WarmupProblem.unsteady => tr('il passo era troppo vario'),
+      WarmupProblem.walking => tr('eri troppo piano, quasi al passo'),
+      WarmupProblem.tooShort || null => tr('i primi minuti erano troppo corti'),
     };
-    return 'Oggi non riesco a controllare la forma: $perche.';
+    return tr('Oggi non riesco a controllare la forma: {perche}.', <String, Object?>{'perche': perche});
   }
 
   static String _senzaVaiPure(String m) =>
-      m.replaceAll(' Se le gambe rispondono, vai pure.', '').trim();
+      m.replaceAll(tr(' Se le gambe rispondono, vai pure.'), '').trim();
 }

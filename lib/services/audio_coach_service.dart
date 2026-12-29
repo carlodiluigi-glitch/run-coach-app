@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
+import '../l10n/lingua.dart';
 import '../models/user_settings.dart';
 import '../models/workout_step.dart';
 import 'coach_phrases.dart';
@@ -49,6 +50,17 @@ class AudioCoachService {
   String _voceVoluta = '';
   String _motoreVoluto = '';
 
+  /// La lingua con cui e' stata scelta la voce: se l'app cambia lingua, la
+  /// voce si riscegli. Una voce italiana che legge frasi inglesi (o il
+  /// contrario) non si capisce.
+  String _linguaVoce = '';
+
+  /// La lingua da dare al motore vocale.
+  static String get _linguaTts => Lingua.inglese ? 'en-US' : 'it-IT';
+
+  /// L'inizio dei codici delle voci della lingua dell'app (`it`, `en`).
+  static String get _prefissoVoci => Lingua.codice;
+
   /// La voce effettivamente in uso.
   String _voceAttuale = '';
 
@@ -71,8 +83,9 @@ class AudioCoachService {
     try {
       await _tts.awaitSpeakCompletion(true);
       await _scegliMotore();
-      await _tts.setLanguage('it-IT');
+      await _tts.setLanguage(_linguaTts);
       await _scegliVoce();
+      _linguaVoce = Lingua.codice;
       await _tts.setSpeechRate(_speechRate);
       await _tts.setVolume(_volume);
       await _tts.setPitch(1.0);
@@ -225,7 +238,7 @@ class AudioCoachService {
         final String nome = '${riga['name'] ?? ''}';
         final String lingua = '${riga['locale'] ?? ''}';
         if (nome.isEmpty) continue;
-        if (!lingua.toLowerCase().startsWith('it')) continue;
+        if (!lingua.toLowerCase().startsWith(_prefissoVoci)) continue;
         out.add(CoachVoice(
           name: nome,
           locale: lingua,
@@ -293,10 +306,11 @@ class AudioCoachService {
     try {
       await _tts.setVolume(_volume);
       await _tts.setSpeechRate(_speechRate);
-      if (voceCambiata) {
+      if (voceCambiata || _linguaVoce != Lingua.codice) {
         await _scegliMotore();
-        await _tts.setLanguage('it-IT');
+        await _tts.setLanguage(_linguaTts);
         await _scegliVoce();
+        _linguaVoce = Lingua.codice;
       }
     } catch (_) {
       // Ignorato: alcune implementazioni TTS non supportano tutti i setter.
@@ -453,5 +467,5 @@ class CoachVoice {
   /// I nomi veri sono sigle - `it-it-x-kda-local` - che non dicono niente a
   /// nessuno. Qui diventano "Voce 1", "Voce 2", con accanto l'avviso se
   /// servono i dati.
-  String readableName(int index) => 'Voce $index';
+  String readableName(int index) => tr('Voce {index}', <String, Object?>{'index': index});
 }

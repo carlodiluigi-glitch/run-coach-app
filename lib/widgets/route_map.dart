@@ -8,6 +8,7 @@ import '../app/tokens.dart';
 import '../models/running_activity.dart';
 import '../services/map_tile_service.dart';
 import 'route_shape.dart';
+import '../l10n/lingua.dart';
 
 /// Il percorso sopra la mappa vera.
 ///
@@ -77,7 +78,7 @@ class _RouteMapState extends State<RouteMap> {
     if (vista == null) {
       _caricando = false;
       if (mounted) {
-        setState(() => _problema = 'percorso troppo esteso per la mappa');
+        setState(() => _problema = tr('percorso troppo esteso per la mappa'));
       }
       return;
     }
@@ -114,7 +115,7 @@ class _RouteMapState extends State<RouteMap> {
     _caricando = false;
     if (mounted && _immagini.isEmpty) {
       setState(() => _problema =
-          MapTileService.ultimoProblema ?? 'nessun riquadro arrivato');
+          MapTileService.ultimoProblema ?? tr('nessun riquadro arrivato'));
     }
   }
 
@@ -172,7 +173,7 @@ class _RouteMapState extends State<RouteMap> {
                   right: 6,
                   bottom: 4,
                   child: Text(
-                    'Mappa non arrivata: $_problema',
+                    tr('Mappa non arrivata: {problema}', <String, Object?>{'problema': _problema}),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 10, color: p.inkFaint),

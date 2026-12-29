@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../models/athlete_profile.dart';
 import '../models/health_data.dart';
+import '../l10n/lingua.dart';
 
 /// Il battito: leggere la fascia, le zone, i conti a fine corsa.
 ///
@@ -139,12 +140,13 @@ class HeartZones {
     return m != null && m > 120;
   }
 
-  static const List<String> names = <String>[
-    'Recupero',
-    'Facile',
-    'Medio',
-    'Soglia',
-    'Massimo',
+  /// Una funzione e non una costante: i nomi seguono la lingua dell'app.
+  static List<String> get names => <String>[
+    tr('Recupero'),
+    tr('Facile'),
+    tr('Medio'),
+    tr('Soglia'),
+    tr('Massimo'),
   ];
 
   bool get usesReserve {
@@ -171,13 +173,13 @@ class HeartZones {
   }
 
   static String nameOf(int zone) =>
-      zone >= 1 && zone <= 5 ? names[zone - 1] : 'Sotto le zone';
+      zone >= 1 && zone <= 5 ? names[zone - 1] : tr('Sotto le zone');
 
   /// "da 142 a 157": i confini della zona, per la tabella.
   String rangeOf(int zone) {
     final int da = startOf(zone);
-    if (zone >= 5) return 'da $da in su';
-    return 'da $da a ${startOf(zone + 1) - 1}';
+    if (zone >= 5) return tr('da {da} in su', <String, Object?>{'da': da});
+    return tr('da {da} a {startOf}', <String, Object?>{'da': da, 'startOf': startOf(zone + 1) - 1});
   }
 }
 

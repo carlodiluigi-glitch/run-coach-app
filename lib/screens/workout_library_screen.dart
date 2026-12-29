@@ -8,6 +8,7 @@ import '../providers/workout_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
+import '../l10n/lingua.dart';
 
 /// Libreria degli allenamenti programmati.
 class WorkoutLibraryScreen extends StatelessWidget {
@@ -20,17 +21,17 @@ class WorkoutLibraryScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Allenamenti'),
+        title: Text(tr('Allenamenti')),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Aggiungi esempio',
+            tooltip: tr('Aggiungi esempio'),
             icon: const Icon(Icons.auto_awesome_outlined),
             onPressed: () async {
               await provider.save(WorkoutProvider.sampleIntervalWorkout());
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text('Allenamento di esempio aggiunto.')),
+                SnackBar(
+                    content: Text(tr('Allenamento di esempio aggiunto.'))),
               );
             },
           ),
@@ -40,15 +41,16 @@ class WorkoutLibraryScreen extends StatelessWidget {
         onPressed: () =>
             Navigator.of(context).pushNamed(AppRoutes.workoutBuilder),
         icon: const Icon(Icons.add),
-        label: const Text('Nuovo'),
+        label: Text(tr('Nuovo')),
       ),
       body: workouts.isEmpty
           ? EmptyState(
               icon: Icons.list_alt,
-              title: 'Nessun allenamento salvato',
+              title: tr('Nessun allenamento salvato'),
               message:
-                  'Crea il tuo primo allenamento a intervalli, oppure aggiungi quello di esempio dal pulsante in alto a destra.',
-              actionLabel: 'Crea allenamento',
+                  tr('Crea il tuo primo allenamento a intervalli, oppure aggiungi quello di '
+                      'esempio dal pulsante in alto a destra.'),
+              actionLabel: tr('Crea allenamento'),
               onAction: () =>
                   Navigator.of(context).pushNamed(AppRoutes.workoutBuilder),
             )
@@ -106,17 +108,17 @@ class _WorkoutCard extends StatelessWidget {
                       final bool? ok = await showDialog<bool>(
                         context: context,
                         builder: (BuildContext ctx) => AlertDialog(
-                          title: const Text('Eliminare l\'allenamento?'),
+                          title: Text(tr("Eliminare l'allenamento?")),
                           content: Text(
-                              'L\'allenamento "${workout.name}" verra rimosso.'),
+                              tr('L\'allenamento "{name}" verra rimosso.', <String, Object?>{'name': workout.name})),
                           actions: <Widget>[
                             TextButton(
                               onPressed: () => Navigator.of(ctx).pop(false),
-                              child: const Text('Annulla'),
+                              child: Text(tr('Annulla')),
                             ),
                             FilledButton(
                               onPressed: () => Navigator.of(ctx).pop(true),
-                              child: const Text('Elimina'),
+                              child: Text(tr('Elimina')),
                             ),
                           ],
                         ),
@@ -125,18 +127,18 @@ class _WorkoutCard extends StatelessWidget {
                       break;
                   }
                 },
-                itemBuilder: (BuildContext ctx) => const <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(value: 'edit', child: Text('Modifica')),
+                itemBuilder: (BuildContext ctx) => <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(value: 'edit', child: Text(tr('Modifica'))),
                   PopupMenuItem<String>(
-                      value: 'duplicate', child: Text('Duplica')),
+                      value: 'duplicate', child: Text(tr('Duplica'))),
                   PopupMenuItem<String>(
-                      value: 'delete', child: Text('Elimina')),
+                      value: 'delete', child: Text(tr('Elimina'))),
                 ],
               ),
             ],
           ),
           Text(
-            '${workout.totalSteps} fasi - stima ${formatDistanceWithUnit(workout.estimatedMeters, decimals: 1)} / ${formatDurationShort(workout.estimatedSeconds)}',
+            tr('{totalSteps} fasi - stima {formatDistanceWithUnit} / {formatDurationShort}', <String, Object?>{'totalSteps': workout.totalSteps, 'formatDistanceWithUnit': formatDistanceWithUnit(workout.estimatedMeters, decimals: 1), 'formatDurationShort': formatDurationShort(workout.estimatedSeconds)}),
             style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
           ),
           const SizedBox(height: 8),
@@ -163,7 +165,7 @@ class _WorkoutCard extends StatelessWidget {
               onPressed: () => Navigator.of(context)
                   .pushNamed(AppRoutes.run, arguments: workout),
               icon: const Icon(Icons.play_arrow),
-              label: const Text('AVVIA ALLENAMENTO'),
+              label: Text(tr('AVVIA ALLENAMENTO')),
             ),
           ),
         ],
@@ -172,7 +174,7 @@ class _WorkoutCard extends StatelessWidget {
   }
 
   static String _blockSummary(WorkoutBlock block) {
-    if (block.steps.isEmpty) return 'vuoto';
+    if (block.steps.isEmpty) return tr('vuoto');
     return block.steps.map((WorkoutStep s) => s.goalLabel).join(' + ');
   }
 }

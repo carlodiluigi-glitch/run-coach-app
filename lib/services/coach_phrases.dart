@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../models/user_settings.dart';
 import '../utils/speech_formatters.dart';
+import '../l10n/lingua.dart';
 
 /// Tutte le frasi del coach vocale, centralizzate in un unico posto.
 ///
@@ -57,39 +58,39 @@ class CoachPhrases {
   // ------------------------------------------------------------------ avvio
   String start() => _pick(_byPersonality(
         normal: <String>[
-          'Partenza$_vocativo.',
-          'Si comincia$_vocativo.',
-          'Via$_vocativo. Buon allenamento.',
+          tr('Partenza{vocativo}.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Si comincia{vocativo}.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Via{vocativo}. Buon allenamento.', <String, Object?>{'vocativo': _vocativo}),
         ],
         motivational: <String>[
-          'Partenza$_vocativo! Buon allenamento.',
-          'Si parte$_vocativo. Goditela.',
-          'Eccoci$_vocativo. Questa è la parte facile: sei già uscito.',
-          'Via$_vocativo! Un passo alla volta.',
+          tr('Partenza{vocativo}! Buon allenamento.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Si parte{vocativo}. Goditela.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Eccoci{vocativo}. Questa è la parte facile: sei già uscito.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Via{vocativo}! Un passo alla volta.', <String, Object?>{'vocativo': _vocativo}),
         ],
         sergeant: <String>[
-          'Si parte$_vocativo. Niente scuse.',
-          'Partenza$_vocativo. Voglio vedere impegno.',
-          'In piedi e via$_vocativo. Il piano non si corre da solo.',
-          'Si comincia$_vocativo. Vediamo se oggi fai sul serio.',
+          tr('Si parte{vocativo}. Niente scuse.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Partenza{vocativo}. Voglio vedere impegno.', <String, Object?>{'vocativo': _vocativo}),
+          tr('In piedi e via{vocativo}. Il piano non si corre da solo.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Si comincia{vocativo}. Vediamo se oggi fai sul serio.', <String, Object?>{'vocativo': _vocativo}),
         ],
       ));
 
   String freeRunStart() => _pick(_byPersonality(
         normal: <String>[
-          'Corsa libera avviata$_vocativo.',
-          'Corsa libera$_vocativo. Registro tutto.',
-          'Si parte$_vocativo. Nessun programma, solo chilometri.',
+          tr('Corsa libera avviata{vocativo}.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Corsa libera{vocativo}. Registro tutto.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Si parte{vocativo}. Nessun programma, solo chilometri.', <String, Object?>{'vocativo': _vocativo}),
         ],
         motivational: <String>[
-          'Corsa libera$_vocativo. Divertiti e resta sciolto.',
-          'Corsa libera$_vocativo. Oggi decidi tu.',
-          'Via$_vocativo. Ascolta le gambe e lascia andare la testa.',
+          tr('Corsa libera{vocativo}. Divertiti e resta sciolto.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Corsa libera{vocativo}. Oggi decidi tu.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Via{vocativo}. Ascolta le gambe e lascia andare la testa.', <String, Object?>{'vocativo': _vocativo}),
         ],
         sergeant: <String>[
-          'Corsa libera$_vocativo. Vediamo cosa sai fare.',
-          'Nessun programma$_vocativo. Non è una scusa per passeggiare.',
-          'Corsa libera$_vocativo. Decidi tu, ma decidi qualcosa.',
+          tr('Corsa libera{vocativo}. Vediamo cosa sai fare.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Nessun programma{vocativo}. Non è una scusa per passeggiare.', <String, Object?>{'vocativo': _vocativo}),
+          tr('Corsa libera{vocativo}. Decidi tu, ma decidi qualcosa.', <String, Object?>{'vocativo': _vocativo}),
         ],
       ));
 
@@ -108,31 +109,31 @@ class CoachPhrases {
   /// Arriva una volta sola, e presto: dopo e' tardi, il danno e' fatto.
   String doNotStartTooFast() => _pick(_byPersonality(
         normal: <String>[
-          'Primi metri. Non partire forte: il tempo si guadagna alla fine.',
-          'Tieni il freno adesso. Le gambe fresche ingannano.',
-          'Parti piano. Oggi i conti si fanno all\'ultimo chilometro.',
+          tr('Primi metri. Non partire forte: il tempo si guadagna alla fine.'),
+          tr('Tieni il freno adesso. Le gambe fresche ingannano.'),
+          tr("Parti piano. Oggi i conti si fanno all'ultimo chilometro."),
         ],
         motivational: <String>[
-          'Piano all\'inizio: così alla fine ne hai ancora.',
-          'Non farti ingannare dalle gambe fresche. Il bello viene dopo.',
-          'Tranquillo nei primi metri. Chi parte piano arriva forte.',
+          tr("Piano all'inizio: così alla fine ne hai ancora."),
+          tr('Non farti ingannare dalle gambe fresche. Il bello viene dopo.'),
+          tr('Tranquillo nei primi metri. Chi parte piano arriva forte.'),
         ],
         sergeant: <String>[
-          'Rallenta. Partire forte non è coraggio, è inesperienza.',
-          'Freno. Tutti partono forte, quasi nessuno finisce bene.',
-          'Piano adesso. Il conto lo paghi dopo, e lo paghi caro.',
+          tr('Rallenta. Partire forte non è coraggio, è inesperienza.'),
+          tr('Freno. Tutti partono forte, quasi nessuno finisce bene.'),
+          tr('Piano adesso. Il conto lo paghi dopo, e lo paghi caro.'),
         ],
       ));
 
-  String paused() => 'Allenamento in pausa.';
+  String paused() => tr('Allenamento in pausa.');
 
   String resumed() => _pick(_byPersonality(
-        normal: <String>['Riprendiamo.'],
-        motivational: <String>['Si riparte, forza!'],
-        sergeant: <String>['Pausa finita. Si riparte.'],
+        normal: <String>[tr('Riprendiamo.')],
+        motivational: <String>[tr('Si riparte, forza!')],
+        sergeant: <String>[tr('Pausa finita. Si riparte.')],
       ));
 
-  String stopped() => 'Registrazione terminata.';
+  String stopped() => tr('Registrazione terminata.');
 
   // ------------------------------------------------------------------- step
   /// Annuncio di inizio fase, es. "Riscaldamento, quindici minuti."
@@ -147,33 +148,33 @@ class CoachPhrases {
     if (repetitionIndex != null &&
         repetitionTotal != null &&
         repetitionTotal > 1) {
-      buffer.write(', ripetizione $repetitionIndex di $repetitionTotal');
+      buffer.write(tr(', ripetizione {repetitionIndex} di {repetitionTotal}', <String, Object?>{'repetitionIndex': repetitionIndex, 'repetitionTotal': repetitionTotal}));
     }
     buffer.write(', $goalLabel.');
     return buffer.toString();
   }
 
   String go() => _pick(_byPersonality(
-        normal: <String>['Vai.'],
-        motivational: <String>['Vai! Dai il meglio.', 'Vai, ci sei!'],
-        sergeant: <String>['Vai! Muoviti!', 'Vai. Adesso si fa sul serio.'],
+        normal: <String>[tr('Vai.')],
+        motivational: <String>[tr('Vai! Dai il meglio.'), tr('Vai, ci sei!')],
+        sergeant: <String>[tr('Vai! Muoviti!'), tr('Vai. Adesso si fa sul serio.')],
       ));
 
   /// Countdown: 10, 5, 3, 2, 1 secondi.
   String countdown(int seconds) {
     switch (seconds) {
       case 10:
-        return 'Tra dieci secondi si cambia.';
+        return tr('Tra dieci secondi si cambia.');
       case 5:
-        return 'Cinque.';
+        return tr('Cinque.');
       case 3:
-        return 'Tre.';
+        return tr('Tre.');
       case 2:
-        return 'Due.';
+        return tr('Due.');
       case 1:
-        return 'Uno.';
+        return tr('Uno.');
       default:
-        return 'Tra $seconds secondi.';
+        return tr('Tra {seconds} secondi.', <String, Object?>{'seconds': seconds});
     }
   }
 
@@ -188,20 +189,20 @@ class CoachPhrases {
     required String paceLabel,
     String? targetLabel,
   }) {
-    final String base = 'Primi $meters metri a $paceLabel.';
-    if (targetLabel != null) return '$base Obiettivo $targetLabel.';
-    return '$base Tieni questo passo.';
+    final String base = tr('Primi {meters} metri a {paceLabel}.', <String, Object?>{'meters': meters, 'paceLabel': paceLabel});
+    if (targetLabel != null) return tr('{base} Obiettivo {targetLabel}.', <String, Object?>{'base': base, 'targetLabel': targetLabel});
+    return tr('{base} Tieni questo passo.', <String, Object?>{'base': base});
   }
 
   String lastMeters(int meters) => _pick(_byPersonality(
-        normal: <String>['Ultimi $meters metri.'],
+        normal: <String>[tr('Ultimi {meters} metri.', <String, Object?>{'meters': meters})],
         motivational: <String>[
-          'Ultimi $meters metri, tieni duro!',
-          'Solo $meters metri, resisti!',
+          tr('Ultimi {meters} metri, tieni duro!', <String, Object?>{'meters': meters}),
+          tr('Solo {meters} metri, resisti!', <String, Object?>{'meters': meters}),
         ],
         sergeant: <String>[
-          'Ultimi $meters metri. Non mollare adesso.',
-          '$meters metri. Stringi i denti.',
+          tr('Ultimi {meters} metri. Non mollare adesso.', <String, Object?>{'meters': meters}),
+          tr('{meters} metri. Stringi i denti.', <String, Object?>{'meters': meters}),
         ],
       ));
 
@@ -221,21 +222,21 @@ class CoachPhrases {
   String workoutCompleted() {
     final String complimento = _pick(_byPersonality(
       normal: <String>[
-        'Allenamento completato.',
-        'Seduta finita.',
-        'Fatto.',
+        tr('Allenamento completato.'),
+        tr('Seduta finita.'),
+        tr('Fatto.'),
       ],
       motivational: <String>[
-        'Allenamento completato. Ottimo lavoro!',
-        'Fatto! Grande allenamento.',
-        'Finito, e bene. Bravo.',
-        'Chiuso. Questa te la sei guadagnata.',
+        tr('Allenamento completato. Ottimo lavoro!'),
+        tr('Fatto! Grande allenamento.'),
+        tr('Finito, e bene. Bravo.'),
+        tr('Chiuso. Questa te la sei guadagnata.'),
       ],
       sergeant: <String>[
-        'Allenamento completato. Per oggi può bastare.',
-        'Finito. Non era male.',
-        'Fatto. Domani se ne riparla.',
-        'Chiuso. Hai fatto il tuo.',
+        tr('Allenamento completato. Per oggi può bastare.'),
+        tr('Finito. Non era male.'),
+        tr('Fatto. Domani se ne riparla.'),
+        tr('Chiuso. Hai fatto il tuo.'),
       ],
     ));
     return '$complimento ${_pick(_codeDiChiusura)}';
@@ -248,21 +249,25 @@ class CoachPhrases {
   /// cadenza che cede prima del passo sono le stesse quattro cose su cui e'
   /// costruito il motore di allenamento di questa applicazione. Il coach dice
   /// a voce quello che il piano fa in silenzio.
-  static const List<String> _codeDiChiusura = <String>[
+  /// Una funzione e non una costante: le frasi seguono la lingua dell'app.
+  static List<String> get _codeDiChiusura => <String>[
     // -- promemoria pratici
-    'Ricorda di bere: la sete arriva dopo, la disidratazione prima.',
-    'Due minuti di allungamento adesso valgono più di dieci domani.',
-    'Segna come è andata: la fatica di oggi spiega la corsa di giovedì.',
-    'Controlla i chilometri delle scarpe, ogni tanto.',
-    'Mangia qualcosa nella prossima mezz\'ora, se puoi.',
+    tr('Ricorda di bere: la sete arriva dopo, la disidratazione prima.'),
+    tr('Due minuti di allungamento adesso valgono più di dieci domani.'),
+    tr('Segna come è andata: la fatica di oggi spiega la corsa di giovedì.'),
+    tr('Controlla i chilometri delle scarpe, ogni tanto.'),
+    tr("Mangia qualcosa nella prossima mezz'ora, se puoi."),
     // -- il mestiere
-    'Il lento serve a costruire il motore, non a stancarti: quando è lento, corrilo piano davvero.',
-    'Il recupero non è tempo perso: l\'adattamento avviene adesso, non durante.',
-    'Quello che conta non è la singola seduta, è la somma di tre settimane.',
-    'Piano quasi sempre e forte ogni tanto: il medio tutti i giorni è l\'errore più comune.',
-    'Quando sei stanco la cadenza cede prima del passo: è il segnale più onesto che hai.',
-    'Un giorno storto non cancella un mese buono.',
-    'Dormire è la parte dell\'allenamento che nessuno si ricorda di fare.',
+    tr('Il lento serve a costruire il motore, non a stancarti: quando è lento, '
+        'corrilo piano davvero.'),
+    tr("Il recupero non è tempo perso: l'adattamento avviene adesso, non durante."),
+    tr('Quello che conta non è la singola seduta, è la somma di tre settimane.'),
+    tr("Piano quasi sempre e forte ogni tanto: il medio tutti i giorni è l'errore "
+        'più comune.'),
+    tr('Quando sei stanco la cadenza cede prima del passo: è il segnale più '
+        'onesto che hai.'),
+    tr('Un giorno storto non cancella un mese buono.'),
+    tr("Dormire è la parte dell'allenamento che nessuno si ricorda di fare."),
   ];
 
   // ------------------------------------------------------------------- lap
@@ -281,9 +286,9 @@ class CoachPhrases {
     String? paceLabel,
   }) {
     final StringBuffer buffer = StringBuffer();
-    buffer.write('Giro $lapNumber. $distanceLabel in $timeLabel.');
+    buffer.write(tr('Giro {lapNumber}. {distanceLabel} in {timeLabel}.', <String, Object?>{'lapNumber': lapNumber, 'distanceLabel': distanceLabel, 'timeLabel': timeLabel}));
     if (paceLabel != null) {
-      buffer.write(' Passo $paceLabel.');
+      buffer.write(tr(' Passo {paceLabel}.', <String, Object?>{'paceLabel': paceLabel}));
     }
     return buffer.toString();
   }
@@ -330,9 +335,9 @@ class CoachPhrases {
     String? remainingLabel,
   }) {
     final StringBuffer b = StringBuffer();
-    b.write('Giro $lapNumber. ${_maiuscola(distanceLabel)} in $timeLabel.');
+    b.write(tr('Giro {lapNumber}. {maiuscola} in {timeLabel}.', <String, Object?>{'lapNumber': lapNumber, 'maiuscola': _maiuscola(distanceLabel), 'timeLabel': timeLabel}));
     if (!standardLength && paceLabel != null) {
-      b.write(' Passo $paceLabel.');
+      b.write(tr(' Passo {paceLabel}.', <String, Object?>{'paceLabel': paceLabel}));
     }
 
     if (deltaSeconds != null) {
@@ -341,25 +346,24 @@ class CoachPhrases {
       // farebbe correggere l'andatura a chi sta gia' andando giusto. Per
       // questo il singolare non serve: il numero piu' piccolo che esce e' due.
       if (scarto.abs() < 2) {
-        b.write(' Stesso passo di prima.');
+        b.write(tr(' Stesso passo di prima.'));
       } else if (scarto < 0) {
-        b.write(' ${_maiuscola(spokenNumber(scarto.abs()))} secondi più '
-            'veloce.');
+        b.write(tr(' {maiuscola} secondi più veloce.', <String, Object?>{'maiuscola': _maiuscola(spokenNumber(scarto.abs()))}));
       } else {
-        b.write(' ${_maiuscola(spokenNumber(scarto))} secondi più lento.');
+        b.write(tr(' {maiuscola} secondi più lento.', <String, Object?>{'maiuscola': _maiuscola(spokenNumber(scarto))}));
       }
     }
 
     if (cadence != null) {
-      b.write(' Cadenza $cadence.');
+      b.write(tr(' Cadenza {cadence}.', <String, Object?>{'cadence': cadence}));
     }
 
     if (heartRate != null) {
-      b.write(' Battito medio $heartRate.');
+      b.write(tr(' Battito medio {heartRate}.', <String, Object?>{'heartRate': heartRate}));
     }
 
     if (totalDistanceLabel != null && totalTimeLabel != null) {
-      b.write(' Totale $totalDistanceLabel in $totalTimeLabel.');
+      b.write(tr(' Totale {totalDistanceLabel} in {totalTimeLabel}.', <String, Object?>{'totalDistanceLabel': totalDistanceLabel, 'totalTimeLabel': totalTimeLabel}));
     }
 
     if (remainingLabel != null) {
@@ -381,46 +385,46 @@ class CoachPhrases {
     int? heartRate,
   }) {
     final StringBuffer buffer = StringBuffer();
-    buffer.write('$stepLabel: $distanceLabel in $timeLabel.');
+    buffer.write(tr('{stepLabel}: {distanceLabel} in {timeLabel}.', <String, Object?>{'stepLabel': stepLabel, 'distanceLabel': distanceLabel, 'timeLabel': timeLabel}));
     if (paceLabel != null) {
-      buffer.write(' Passo $paceLabel.');
+      buffer.write(tr(' Passo {paceLabel}.', <String, Object?>{'paceLabel': paceLabel}));
     }
     if (heartRate != null) {
-      buffer.write(' Battito medio $heartRate.');
+      buffer.write(tr(' Battito medio {heartRate}.', <String, Object?>{'heartRate': heartRate}));
     }
     return buffer.toString();
   }
 
   // ---------------------------------------------------------- avvisi ritmo
   String tooSlow() => _pick(_byPersonality(
-        normal: <String>['Stai rallentando.'],
+        normal: <String>[tr('Stai rallentando.')],
         motivational: <String>[
-          'Stai rallentando, riprendi il ritmo!',
-          'Un po\' più di spinta, puoi farcela.',
+          tr('Stai rallentando, riprendi il ritmo!'),
+          tr("Un po' più di spinta, puoi farcela."),
         ],
         sergeant: <String>[
-          'Muoviti, stai perdendo il ritmo.',
-          'Questo passo non basta.',
-          'Così non ci siamo. Accelera.',
+          tr('Muoviti, stai perdendo il ritmo.'),
+          tr('Questo passo non basta.'),
+          tr('Così non ci siamo. Accelera.'),
         ],
       ));
 
   String tooFast() => _pick(_byPersonality(
-        normal: <String>['Stai andando troppo forte.'],
+        normal: <String>[tr('Stai andando troppo forte.')],
         motivational: <String>[
-          'Troppo veloce, gestisci le energie.',
-          'Rallenta un attimo, ne avrai bisogno dopo.',
+          tr('Troppo veloce, gestisci le energie.'),
+          tr('Rallenta un attimo, ne avrai bisogno dopo.'),
         ],
         sergeant: <String>[
-          'Troppo forte. Così scoppi prima della fine.',
-          'Frena. Non serve bruciarsi adesso.',
+          tr('Troppo forte. Così scoppi prima della fine.'),
+          tr('Frena. Non serve bruciarsi adesso.'),
         ],
       ));
 
   String backOnTarget() => _pick(_byPersonality(
-        normal: <String>['Ritmo corretto.'],
-        motivational: <String>['Ritmo corretto, così va benissimo!'],
-        sergeant: <String>['Ritmo corretto. Adesso tienilo.'],
+        normal: <String>[tr('Ritmo corretto.')],
+        motivational: <String>[tr('Ritmo corretto, così va benissimo!')],
+        sergeant: <String>[tr('Ritmo corretto. Adesso tienilo.')],
       ));
 
   // ------------------------------------------------------ incoraggiamenti
@@ -428,14 +432,14 @@ class CoachPhrases {
     final int left = total - index;
     if (left <= 0) return workoutCompleted();
     return _pick(_byPersonality(
-      normal: <String>['Ripetizione $index di $total.'],
+      normal: <String>[tr('Ripetizione {index} di {total}.', <String, Object?>{'index': index, 'total': total})],
       motivational: <String>[
-        'Ripetizione $index di $total, stai andando bene!',
-        'Siamo a $index su $total, continua così!',
+        tr('Ripetizione {index} di {total}, stai andando bene!', <String, Object?>{'index': index, 'total': total}),
+        tr('Siamo a {index} su {total}, continua così!', <String, Object?>{'index': index, 'total': total}),
       ],
       sergeant: <String>[
-        'Ripetizione $index di $total. Mancano $left ripetute.',
-        'Forza, mancano solo $left ripetute.',
+        tr('Ripetizione {index} di {total}. Mancano {left} ripetute.', <String, Object?>{'index': index, 'total': total, 'left': left}),
+        tr('Forza, mancano solo {left} ripetute.', <String, Object?>{'left': left}),
       ],
     ));
   }

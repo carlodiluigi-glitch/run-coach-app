@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/tokens.dart';
 import '../models/workout_step.dart';
 import '../utils/formatters.dart';
+import '../l10n/lingua.dart';
 
 /// Riga che dice se stai tenendo il passo richiesto dalla fase.
 ///
@@ -37,24 +38,24 @@ class PaceIndicator extends StatelessWidget {
       case PaceStatus.onTarget:
         color = p.green;
         icon = Icons.check_rounded;
-        text = 'Sei in ritmo';
+        text = tr('Sei in ritmo');
         break;
       case PaceStatus.tooFast:
         color = p.orange;
         icon = Icons.keyboard_arrow_up_rounded;
-        text = 'Stai spingendo troppo';
+        text = tr('Stai spingendo troppo');
         break;
       case PaceStatus.tooSlow:
         color = p.orange;
         icon = Icons.keyboard_arrow_down_rounded;
-        text = 'Stai rallentando';
+        text = tr('Stai rallentando');
         break;
       case PaceStatus.unknown:
         color = p.inkFaint;
         icon = Icons.more_horiz_rounded;
         text = paceTarget == null || paceTarget.isEmpty
-            ? 'Nessun passo obiettivo'
-            : 'In attesa del passo';
+            ? tr('Nessun passo obiettivo')
+            : tr('In attesa del passo');
         break;
     }
 
@@ -78,7 +79,7 @@ class PaceIndicator extends StatelessWidget {
         if (paceTarget != null && paceTarget.isNotEmpty) ...<Widget>[
           const SizedBox(width: 10),
           Text(
-            'obiettivo ${paceTarget.label}',
+            tr('obiettivo {label}', <String, Object?>{'label': paceTarget.label}),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.caption.copyWith(color: p.inkFaint),

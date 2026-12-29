@@ -369,9 +369,9 @@ class RunningProvider extends ChangeNotifier {
 
   String get activityName {
     if (_switchedToEasy) {
-      return 'Lento (al posto di ${_switchedFrom ?? 'una seduta'})';
+      return tr('Lento (al posto di {switchedFrom})', <String, Object?>{'switchedFrom': _switchedFrom ?? tr('una seduta')});
     }
-    return _workout?.name ?? (_tapis ? tr('Tapis roulant') : 'Corsa libera');
+    return _workout?.name ?? (_tapis ? tr('Tapis roulant') : tr('Corsa libera'));
   }
 
   // ------------------------------------------- il controllo nel riscaldamento
@@ -408,7 +408,7 @@ class RunningProvider extends ChangeNotifier {
     _switchedToEasy = true;
     _engine = null;
     unawaited(_coach.speak(
-      'Va bene: da qui corsa facile, senza ripetute. Fermati quando vuoi.',
+      tr('Va bene: da qui corsa facile, senza ripetute. Fermati quando vuoi.'),
       priority: SpeechPriority.high,
     ));
     notifyListeners();
@@ -419,8 +419,7 @@ class RunningProvider extends ChangeNotifier {
     if (!_warmChoicePending) return;
     _warmChoicePending = false;
     unawaited(_coach.speak(
-      'Va bene, si fa la seduta. Ascolta le gambe: se non rispondono, '
-      'rallenta.',
+      tr('Va bene, si fa la seduta. Ascolta le gambe: se non rispondono, rallenta.'),
     ));
     notifyListeners();
   }
@@ -758,16 +757,16 @@ class RunningProvider extends ChangeNotifier {
         background: background,
         notificationTitle: 'Falcata',
         notificationText: hasWorkout
-            ? 'Allenamento in corso'
-            : 'Registrazione della corsa in corso',
+            ? tr('Allenamento in corso')
+            : tr('Registrazione della corsa in corso'),
       );
       _gpsSub = _gps.samples.listen(_onGpsSample);
       _gpsErrorSub = _gps.errors.listen((Object error) {
-        _gpsError = 'Errore GPS: $error';
+        _gpsError = tr('Errore GPS: {error}', <String, Object?>{'error': error});
         notifyListeners();
       });
     } catch (error) {
-      _gpsError = 'Impossibile avviare il GPS: $error';
+      _gpsError = tr('Impossibile avviare il GPS: {error}', <String, Object?>{'error': error});
       notifyListeners();
     }
   }
@@ -973,7 +972,7 @@ class RunningProvider extends ChangeNotifier {
 
     if (bpm != null) {
       if (_heartWarned) {
-        unawaited(_coach.speak('Fascia cardio di nuovo collegata.'));
+        unawaited(_coach.speak(tr('Fascia cardio di nuovo collegata.')));
       }
       _heartSilentSince = null;
       _heartWarned = false;
@@ -988,8 +987,7 @@ class RunningProvider extends ChangeNotifier {
         now.difference(_heartSilentSince!).inSeconds >= heartSilenceSeconds) {
       _heartWarned = true;
       unawaited(_coach.speak(
-        'La fascia cardio non manda il battito. Controlla che sia ben '
-        'aderente.',
+        tr('La fascia cardio non manda il battito. Controlla che sia ben aderente.'),
       ));
     }
   }
@@ -1117,7 +1115,7 @@ class RunningProvider extends ChangeNotifier {
       if (!_warnedAboutStall) {
         _warnedAboutStall = true;
         _coach.speak(
-          'Attenzione: il telefono ha smesso di mandare la posizione.',
+          tr('Attenzione: il telefono ha smesso di mandare la posizione.'),
           priority: SpeechPriority.high,
         );
       }
@@ -1381,11 +1379,11 @@ class RunningProvider extends ChangeNotifier {
     if (engine == null) return null;
     final double? metri = engine.remainingMeters;
     if (metri != null && metri > 50) {
-      return 'A fine fase mancano ${spokenDistance(metri)}.';
+      return tr('A fine fase mancano {spokenDistance}.', <String, Object?>{'spokenDistance': spokenDistance(metri)});
     }
     final int? secondi = engine.remainingSeconds;
     if (secondi != null && secondi > 30) {
-      return 'A fine fase mancano ${spokenDuration(secondi)}.';
+      return tr('A fine fase mancano {spokenDuration}.', <String, Object?>{'spokenDuration': spokenDuration(secondi)});
     }
     return null;
   }

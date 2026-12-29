@@ -29,6 +29,8 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> load() async {
     _settings = await _storage.loadSettings();
     activeUnits = _settings.units;
+    // Anche la lingua prima di tutto: la voce si sceglie nella lingua giusta.
+    Lingua.applica(_settings.lingua);
     _loaded = true;
     _errorMessage = _storage.lastError;
     await _coach.applySettings(_settings);
@@ -40,6 +42,7 @@ class SettingsProvider extends ChangeNotifier {
     // Chi formatta i numeri legge da qui: va aggiornata prima di ridisegnare,
     // altrimenti lo schermo si ricostruisce con l'unita' vecchia.
     activeUnits = next.units;
+    Lingua.applica(next.lingua);
     notifyListeners();
     final bool ok = await _storage.saveSettings(next);
     _errorMessage = ok ? null : _storage.lastError;
@@ -167,8 +170,8 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> previewVoice(CoachVoice voce) async {
     await _coach.previewVoice(
       voce,
-      'Giro tre. Un chilometro in cinque e dieci. '
-      'Due secondi più veloce. Cadenza centosessantotto.',
+      tr('Giro tre. Un chilometro in cinque e dieci. Due secondi più veloce. '
+          'Cadenza centosessantotto.'),
     );
     await _coach.applySettings(_settings);
   }

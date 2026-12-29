@@ -244,6 +244,9 @@ class PlanService {
     );
 
     final List<PlanWeek> built = <PlanWeek>[];
+    // Quante settimane di lavoro vero (Sviluppo e Specifico) ci sono gia'
+    // state: serve alla scala delle ripetute del metodo norvegese.
+    int settimaneDiLavoro = 0;
     for (int i = 0; i < weeks; i++) {
       built.add(_buildWeek(
         index: i,
@@ -252,7 +255,11 @@ class PlanService {
         config: config,
         paces: paces,
         isDownWeek: isDownWeek(i, phases[i]),
+        settimaneDiLavoro: settimaneDiLavoro,
       ));
+      if (phases[i] == PlanPhase.build || phases[i] == PlanPhase.peak) {
+        settimaneDiLavoro++;
+      }
     }
 
     return _applyRaces(
@@ -545,6 +552,7 @@ class PlanService {
     required PlanConfig config,
     required TrainingPaces paces,
     required bool isDownWeek,
+    int settimaneDiLavoro = 0,
   }) {
     final DateTime weekStart = piuGiorni(config.startDate, index * 7);
     // I giorni di QUESTA settimana: di norma quelli dichiarati una volta per
@@ -613,6 +621,8 @@ class PlanService {
         weekNumber: index + 1,
         weekKm: weekKm,
         budgetSeconds: availability.minutesOn(qualityDays[slot]) * 60,
+        settimaneDiLavoro: settimaneDiLavoro,
+        settimanaDiScarico: isDownWeek,
       );
       final double km = (built.workout.estimatedMeters) / 1000.0;
       qualityKm += km;
@@ -750,6 +760,8 @@ class PlanService {
     required int weekNumber,
     required double weekKm,
     int? budgetSeconds,
+    int settimaneDiLavoro = 0,
+    bool settimanaDiScarico = false,
   }) {
     final String idBase = 'plan-w$weekNumber-q$slot';
     final double easySec = paces.easy.slowestSecPerKm;
@@ -770,6 +782,8 @@ class PlanService {
         paces: paces,
         weekKm: weekKm,
         budgetSeconds: budgetSeconds,
+        settimaneDiLavoro: settimaneDiLavoro,
+        settimanaDiScarico: settimanaDiScarico,
       );
     }
     // L'80/20 cambia solo il lavoro vero: in Costruzione fartlek e allunghi
@@ -1090,6 +1104,31 @@ class PlanService {
   // settimana, che e' quanto indicano le guide del metodo.
   static const double subThresholdShareOfSession = 0.075;
 
+  /// Quante ripetute nel metodo norvegese, per le frazioni corte (1000) e
+  /// medie (2000). `null` per le lunghe (3000), che seguono i km.
+  ///
+  /// Si parte da 4 x 1000 e 3 x 2000 (in Costruzione si resta li', si impara
+  /// il ritmo); poi ogni due settimane di lavoro si aggiunge un 1000, fino a
+  /// 10, e ogni quattro un 2000, fino a 6. Nelle settimane di scarico due
+  /// 1000 e un 2000 in meno, senza scendere sotto la partenza.
+  static int? scalaNorvegese({
+    required int forma,
+    required int settimaneDiLavoro,
+    required bool scarico,
+  }) {
+    final int w = math.max(0, settimaneDiLavoro);
+    switch (forma) {
+      case 0:
+        final int n = math.min(10, 4 + w ~/ 2);
+        return scarico ? math.max(4, n - 2) : n;
+      case 2:
+        final int n = math.min(6, 3 + w ~/ 4);
+        return scarico ? math.max(3, n - 1) : n;
+      default:
+        return null;
+    }
+  }
+
   _QualitySession _subThresholdSession({
     required String idBase,
     required PlanPhase phase,
@@ -1098,6 +1137,8 @@ class PlanService {
     required TrainingPaces paces,
     required double weekKm,
     int? budgetSeconds,
+    int settimaneDiLavoro = 0,
+    bool settimanaDiScarico = false,
   }) {
     // 0 = corte, 1 = lunghe, 2 = medie
     int forma;
@@ -1117,7 +1158,9 @@ class PlanService {
         break;
       case PlanPhase.peak:
         // La prima e' il passo gara: qui arrivano la seconda e la terza.
-        forma = slot == 1 ? 1 : 2;
+        // La seconda sono i 1000, che qui arrivano in cima alla scala (fino
+        // al 10 x 1000); la terza i 3000.
+        forma = slot == 1 ? 0 : 1;
         break;
       case PlanPhase.build:
       case PlanPhase.recovery:
@@ -1144,8 +1187,24 @@ class PlanService {
       slowestSecPerKm: passo + 5,
     );
 
+    // LA SCALA DELLE RIPETUTE CORTE E MEDIE
+    //
+    // I 1000 e i 2000 non seguono i km della settimana: salgono con le
+    // settimane di lavoro, come si fa davvero col metodo. Con 60 km a
+    // settimana la quota sui km si fermava a 4-5 x 1000, e per un 10 km il
+    // traguardo e' il 10 x 1000 sotto soglia. I 3000 restano come prima:
+    // due o tre bastano, la seduta e' lunga di suo.
+    final int? scala = fisse == null
+        ? scalaNorvegese(
+            forma: forma,
+            settimaneDiLavoro: phase == PlanPhase.base ? 0 : settimaneDiLavoro,
+            scarico: settimanaDiScarico,
+          )
+        : null;
+
     final _Fitted fit = _fit(
       wantedReps: fisse ??
+          scala ??
           repsForShare(
             weekKm: weekKm,
             share: share,

@@ -7,6 +7,7 @@ import '../models/running_activity.dart';
 import '../models/training_plan.dart';
 import '../utils/formatters.dart';
 import 'workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// Il colore di una fase del piano, per la barra delle settimane.
 Color phaseColor(PlanPhase phase) {
@@ -205,7 +206,7 @@ class WeekVolumeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'VOLUME DELLA SETTIMANA',
+            tr('VOLUME DELLA SETTIMANA'),
             style: AppText.label.copyWith(color: WorkoutColors.cardInkFaint),
           ),
           const SizedBox(height: 4),

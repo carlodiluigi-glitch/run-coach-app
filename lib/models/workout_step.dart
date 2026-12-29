@@ -1,5 +1,6 @@
 import '../utils/formatters.dart';
 import '../utils/id_generator.dart';
+import '../l10n/lingua.dart';
 
 /// Tipo (fase) di uno step di allenamento.
 enum StepType { warmup, run, interval, recovery, cooldown, generic }
@@ -11,17 +12,17 @@ extension StepTypeLabel on StepType {
   String get label {
     switch (this) {
       case StepType.warmup:
-        return 'Riscaldamento';
+        return tr('Riscaldamento');
       case StepType.run:
-        return 'Corsa';
+        return tr('Corsa');
       case StepType.interval:
-        return 'Ripetuta';
+        return tr('Ripetuta');
       case StepType.recovery:
-        return 'Recupero';
+        return tr('Recupero');
       case StepType.cooldown:
-        return 'Defaticamento';
+        return tr('Defaticamento');
       case StepType.generic:
-        return 'Generico';
+        return tr('Generico');
     }
   }
 
@@ -39,7 +40,7 @@ extension StepTypeLabel on StepType {
 }
 
 extension StepGoalTypeLabel on StepGoalType {
-  String get label => this == StepGoalType.distance ? 'Distanza' : 'Tempo';
+  String get label => this == StepGoalType.distance ? tr('Distanza') : tr('Tempo');
 
   static StepGoalType fromStorage(String? value) =>
       value == 'time' ? StepGoalType.time : StepGoalType.distance;
@@ -103,13 +104,13 @@ extension PaceStatusLabel on PaceStatus {
   String get label {
     switch (this) {
       case PaceStatus.tooSlow:
-        return 'troppo lento';
+        return tr('troppo lento');
       case PaceStatus.onTarget:
-        return 'ritmo corretto';
+        return tr('ritmo corretto');
       case PaceStatus.tooFast:
-        return 'troppo veloce';
+        return tr('troppo veloce');
       case PaceStatus.unknown:
-        return 'in attesa dati';
+        return tr('in attesa dati');
     }
   }
 

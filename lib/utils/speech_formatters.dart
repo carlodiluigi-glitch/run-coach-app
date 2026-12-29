@@ -51,11 +51,22 @@ const List<String> _unita = <String>[
   'venti',
 ];
 
+/// Gli stessi in inglese.
+const List<String> _units = <String>[
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
+  'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen',
+  'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty',
+];
+
 /// Scrive in lettere i numeri piccoli (0-20); sopra restituisce la cifra.
 ///
 /// Non serve un convertitore completo: oltre il venti la sintesi vocale legge
 /// correttamente le cifre.
 String spokenNumber(int value) {
+  if (Lingua.inglese) {
+    if (value >= 0 && value < _units.length) return _units[value];
+    return value.toString();
+  }
   if (value >= 0 && value < _unita.length) return _unita[value];
   return value.toString();
 }
@@ -64,6 +75,7 @@ String spokenNumber(int value) {
 /// trentacinque secondi", `45` -> "quarantacinque secondi".
 String spokenDuration(int totalSeconds) {
   final int seconds = totalSeconds < 0 ? 0 : totalSeconds;
+  if (Lingua.inglese) return _spokenDurationEn(seconds);
 
   if (seconds < 60) {
     return '$seconds second${seconds == 1 ? 'o' : 'i'}';
@@ -90,12 +102,15 @@ String spokenDuration(int totalSeconds) {
 /// Distanza parlata: `400` -> "quattrocento metri",
 /// `8540` -> "otto chilometri e cinquecento metri", `2000` -> "due chilometri".
 String spokenDistance(double meters, {UnitSystem? units}) {
-  if (meters.isNaN || meters.isInfinite || meters < 0) return 'zero metri';
+  if (meters.isNaN || meters.isInfinite || meters < 0) {
+    return Lingua.inglese ? 'zero metres' : 'zero metri';
+  }
 
   final UnitSystem u = units ?? activeUnits;
 
   if (meters < shortDistanceLimitMeters) {
     final int rounded = meters.round();
+    if (Lingua.inglese) return rounded == 1 ? 'one metre' : '$rounded metres';
     return '$rounded metr${rounded == 1 ? 'o' : 'i'}';
   }
 
@@ -107,7 +122,8 @@ String spokenDistance(double meters, {UnitSystem? units}) {
   if (u.isImperial) {
     final double value = u.distanceFrom(meters);
     final String text = value.toStringAsFixed(1).replaceAll('.', Lingua.virgola);
-    return value < 1.05 && value > 0.95 ? 'un miglio' : '$text miglia';
+    if (value < 1.05 && value > 0.95) return u.spokenOne;
+    return '$text ${u.spokenMany}';
   }
 
   final int restMeters = ((meters % per) / 100).round() * 100;
@@ -117,7 +133,22 @@ String spokenDistance(double meters, {UnitSystem? units}) {
     final int next = whole + 1;
     return next == 1 ? u.spokenOne : '$next ${u.spokenMany}';
   }
+  if (Lingua.inglese) return '$wholePart and $restMeters metres';
   return '$wholePart e $restMeters metri';
+}
+
+String _spokenDurationEn(int seconds) {
+  String conta(int n, String una) => n == 1 ? 'one $una' : '$n ${una}s';
+  if (seconds < 60) return conta(seconds, 'second');
+  final int hours = seconds ~/ 3600;
+  final int minutes = (seconds % 3600) ~/ 60;
+  final int rest = seconds % 60;
+  final List<String> parts = <String>[];
+  if (hours > 0) parts.add(conta(hours, 'hour'));
+  if (minutes > 0) parts.add(conta(minutes, 'minute'));
+  if (rest > 0 && hours == 0) parts.add(conta(rest, 'second'));
+  if (parts.isEmpty) return 'zero seconds';
+  return parts.join(' and ');
 }
 
 /// Passo parlato: `323` -> "cinque e ventitre al chilometro".
@@ -137,6 +168,12 @@ String? spokenPace(double? secondsPerKm, {UnitSystem? units}) {
   final int minutes = total ~/ 60;
   final int seconds = total % 60;
 
+  if (Lingua.inglese) {
+    // In inglese il passo si legge come un orario: "five twenty-three",
+    // "five oh five". Il motore vocale inglese lo fa da solo con i due punti.
+    if (seconds == 0) return '$minutes minutes flat ${u.spokenPer}';
+    return '$minutes:${seconds.toString().padLeft(2, '0')} ${u.spokenPer}';
+  }
   if (seconds == 0) {
     return '$minutes minuti netti ${u.spokenPer}';
   }
@@ -150,7 +187,7 @@ String spokenSpeed(double? metersPerSecond, {UnitSystem? units}) {
       metersPerSecond.isNaN ||
       metersPerSecond.isInfinite ||
       metersPerSecond <= 0) {
-    return 'velocita non disponibile';
+    return Lingua.inglese ? 'speed not available' : 'velocita non disponibile';
   }
   final UnitSystem u = units ?? activeUnits;
   final String text =

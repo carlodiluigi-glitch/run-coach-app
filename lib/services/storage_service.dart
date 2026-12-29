@@ -40,6 +40,9 @@ class StorageService {
   static const String coachWeeksFileName = 'settimane_coach.json';
   static const String pausaFileName = 'pausa_piano.json';
 
+  /// Le sedute scambiate fra due giorni (qualita' fatta il giorno prima).
+  static const String scambiFileName = 'scambi_sedute.json';
+
   /// Scritti da altri (ForzaStore, WarmupStore) con readExtra/writeExtra: i
   /// nomi stanno anche qui perche' la copia di sicurezza li deve conoscere.
   /// Un test controlla che siano gli stessi.
@@ -379,6 +382,7 @@ class StorageService {
     // dalla 2.23: prima restavano fuori dalla copia
     coachWeeksFileName,
     pausaFileName,
+    scambiFileName,
     forzaFileName,
     riscaldamentiFileName,
   ];
@@ -533,6 +537,7 @@ class BackupReport {
       StorageService.checkInsFileName: 'i check-in',
       StorageService.coachWeeksFileName: 'le settimane del coach',
       StorageService.pausaFileName: 'la pausa',
+      StorageService.scambiFileName: 'le sedute scambiate',
       StorageService.forzaFileName: 'la forza',
       StorageService.riscaldamentiFileName: 'i controlli della forma',
     };

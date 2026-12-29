@@ -1,5 +1,6 @@
 import '../utils/id_generator.dart';
 import 'workout_step.dart';
+import '../l10n/lingua.dart';
 
 /// Un blocco di allenamento: uno o piu' step ripetuti N volte.
 ///
@@ -170,7 +171,7 @@ class Workout {
         (json['blocks'] as List<dynamic>?) ?? <dynamic>[];
     return Workout(
       id: json['id'] as String?,
-      name: json['name'] as String? ?? 'Allenamento',
+      name: json['name'] as String? ?? tr('Allenamento'),
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? ''),
       note: json['note'] as String?,
       blocks: rawBlocks

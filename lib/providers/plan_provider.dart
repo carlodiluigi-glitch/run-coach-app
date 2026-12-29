@@ -7,6 +7,7 @@ import '../models/training_plan.dart';
 import '../models/weekly_availability.dart';
 import '../services/plan_service.dart';
 import '../services/rientro_service.dart';
+import '../services/scambio_sedute.dart';
 import '../services/storage_service.dart';
 import '../utils/giorni.dart';
 
@@ -31,6 +32,7 @@ class PlanProvider extends ChangeNotifier {
 
   /// Le settimane concordate col coach, appoggiate sopra il piano.
   List<CoachWeek> _coachWeeks = <CoachWeek>[];
+  List<ScambioSedute> _scambi = <ScambioSedute>[];
   List<CoachWeek> get coachWeeks => List<CoachWeek>.unmodifiable(_coachWeeks);
 
   /// Il piano com'e' senza le settimane del coach: per mostrare il "prima".
@@ -50,6 +52,7 @@ class PlanProvider extends ChangeNotifier {
     _config = await _storage.loadPlanConfig();
     await _loadCoachWeeks();
     await _loadPausa();
+    await _loadScambi();
     _recompute();
     _loaded = true;
     notifyListeners();
@@ -189,8 +192,78 @@ class PlanProvider extends ChangeNotifier {
   void _recompute() {
     final PlanConfig? current = _config;
     _basePlan = current == null ? null : _service.generate(current);
-    _plan = _conPausa(_conCoach(_basePlan));
+    _plan = _conPausa(
+        ScambioSeduteService.applica(_conCoach(_basePlan), _scambi));
   }
+
+  // ------------------------------------------------- le sedute scambiate
+  //
+  // Vedi services/scambio_sedute.dart: la qualita' corsa il giorno prima, al
+  // posto del facile. Come le settimane del coach, gli scambi si appoggiano
+  // sul piano senza cambiarlo.
+
+  /// Gli scambi salvati (anche quelli rifiutati).
+  List<ScambioSedute> get scambi => List<ScambioSedute>.unmodifiable(_scambi);
+
+  /// Scambia i due giorni: la qualita' e' fatta, oggi si corre il facile.
+  Future<bool> scambia(ScambioSedute scambio) => _salvaScambio(scambio);
+
+  /// "No, la faccio lo stesso": non si scambia, e non si chiede piu'.
+  Future<bool> rifiutaScambio(ScambioSedute scambio) => _salvaScambio(
+        ScambioSedute(
+          giornoFatto: scambio.giornoFatto,
+          giornoPrevisto: scambio.giornoPrevisto,
+          rifiutato: true,
+        ),
+      );
+
+  /// Annulla uno scambio (o un rifiuto) su [giorno].
+  Future<bool> annullaScambio(DateTime giorno) async {
+    _scambi = _scambi
+        .where((ScambioSedute x) =>
+            giorniFra(x.giornoFatto, giorno) != 0 &&
+            giorniFra(x.giornoPrevisto, giorno) != 0)
+        .toList();
+    _recompute();
+    notifyListeners();
+    return _saveScambi();
+  }
+
+  Future<bool> _salvaScambio(ScambioSedute scambio) async {
+    _scambi = <ScambioSedute>[
+      for (final ScambioSedute x in _scambi)
+        if (!x.riguarda(scambio.giornoFatto, scambio.giornoPrevisto)) x,
+      scambio,
+    ];
+    _recompute();
+    notifyListeners();
+    return _saveScambi();
+  }
+
+  Future<void> _loadScambi() async {
+    final String? raw = await _storage.readExtra(StorageService.scambiFileName);
+    if (raw == null || raw.trim().isEmpty) return;
+    try {
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      // Gli scambi di piu' di due mesi fa non servono piu'.
+      final DateTime limite = piuGiorni(DateTime.now(), -60);
+      _scambi = decoded
+          .whereType<Map<dynamic, dynamic>>()
+          .map((Map<dynamic, dynamic> e) =>
+              ScambioSedute.fromJson(e.cast<String, dynamic>()))
+          .whereType<ScambioSedute>()
+          .where((ScambioSedute x) => x.giornoPrevisto.isAfter(limite))
+          .toList();
+    } catch (_) {
+      _scambi = <ScambioSedute>[];
+    }
+  }
+
+  Future<bool> _saveScambi() => _storage.writeExtra(
+        StorageService.scambiFileName,
+        jsonEncode(_scambi.map((ScambioSedute x) => x.toJson()).toList()),
+      );
 
   // ------------------------------------------------- settimane del coach
   //

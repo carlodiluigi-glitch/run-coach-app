@@ -1,3 +1,4 @@
+import 'en_corsa.dart';
 import 'en_principale.dart';
 
 /// Tutte le frasi inglesi, unite in una mappa sola.
@@ -8,4 +9,5 @@ import 'en_principale.dart';
 /// l'ultima, e il controllo delle doppie lo fa lo strumento di verifica).
 final Map<String, String> testiInglesi = <String, String>{
   ...inglesePrincipale,
+  ...ingleseCorsa,
 };

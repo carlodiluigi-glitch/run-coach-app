@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/tokens.dart';
 import '../models/effort.dart';
 import 'faccine.dart';
+import '../l10n/lingua.dart';
 
 /// Chiede com'e' andata la seduta.
 ///
@@ -138,7 +139,7 @@ class _EffortSheetState extends State<_EffortSheet> {
               ),
             ),
             Text(
-              'Com\'è andata?',
+              tr("Com'è andata?"),
               style: AppText.largeTitle.copyWith(color: p.ink, fontSize: 26),
             ),
             const SizedBox(height: 12),
@@ -149,10 +150,10 @@ class _EffortSheetState extends State<_EffortSheet> {
 
             if (widget.workoutName != null) ...<Widget>[
               const SizedBox(height: 18),
-              Text('IL LAVORO', style: AppText.label.copyWith(color: p.inkFaint)),
+              Text(tr('IL LAVORO'), style: AppText.label.copyWith(color: p.inkFaint)),
               const SizedBox(height: 4),
               Text(
-                'Era previsto: ${widget.workoutName}',
+                tr('Era previsto: {workoutName}', <String, Object?>{'workoutName': widget.workoutName}),
                 style: AppText.body.copyWith(color: p.inkSoft),
               ),
               const SizedBox(height: 8),
@@ -161,13 +162,13 @@ class _EffortSheetState extends State<_EffortSheet> {
                 runSpacing: 8,
                 children: <Widget>[
                   ChoiceChip(
-                    label: const Text('L\'ho fatto'),
+                    label: Text(tr("L'ho fatto")),
                     selected: _lavoroFatto == true,
                     onSelected: (bool on) =>
                         setState(() => _lavoroFatto = on ? true : null),
                   ),
                   ChoiceChip(
-                    label: const Text('Non l\'ho fatto'),
+                    label: Text(tr("Non l'ho fatto")),
                     selected: _lavoroFatto == false,
                     onSelected: (bool on) =>
                         setState(() => _lavoroFatto = on ? false : null),
@@ -178,8 +179,8 @@ class _EffortSheetState extends State<_EffortSheet> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    'La salvo come corsa libera: i tratti di lavoro non '
-                    'contano come ripetute e non toccano l\'indice di forma.',
+                    tr('La salvo come corsa libera: i tratti di lavoro non contano come ripetute '
+                        "e non toccano l'indice di forma."),
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                 ),
@@ -187,13 +188,13 @@ class _EffortSheetState extends State<_EffortSheet> {
 
             const SizedBox(height: 22),
             Text(
-              'Quanto ti è costata?',
+              tr('Quanto ti è costata?'),
               style: AppText.title.copyWith(color: p.ink),
             ),
             const SizedBox(height: 6),
             Text(
-              'Serve a capire se stai migliorando o se sei solo stanco. '
-              'Due corse allo stesso passo possono costare molto diverso.',
+              tr('Serve a capire se stai migliorando o se sei solo stanco. Due corse allo '
+                  'stesso passo possono costare molto diverso.'),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
             const SizedBox(height: 18),
@@ -222,7 +223,7 @@ class _EffortSheetState extends State<_EffortSheet> {
               alignment: Alignment.topLeft,
               child: rpe == null
                   ? Text(
-                      'Tocca un numero: 1 è una passeggiata, 10 è il limite.',
+                      tr('Tocca un numero: 1 è una passeggiata, 10 è il limite.'),
                       style: AppText.body.copyWith(color: p.inkFaint),
                     )
                   : Column(
@@ -242,7 +243,7 @@ class _EffortSheetState extends State<_EffortSheet> {
             ),
 
             const SizedBox(height: 22),
-            Text('GAMBE', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('GAMBE'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             Row(
               children: <Widget>[
@@ -267,17 +268,17 @@ class _EffortSheetState extends State<_EffortSheet> {
               onChanged: (bool value) => setState(() => _pain = value),
               contentPadding: EdgeInsets.zero,
               title: Text(
-                'Ho sentito un dolore',
+                tr('Ho sentito un dolore'),
                 style: AppText.row.copyWith(color: p.ink),
               ),
               subtitle: Text(
-                'Non un normale affaticamento: un punto preciso che fa male.',
+                tr('Non un normale affaticamento: un punto preciso che fa male.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
 
             const SizedBox(height: 14),
-            Text('IL TEMPO', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('IL TEMPO'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -294,7 +295,7 @@ class _EffortSheetState extends State<_EffortSheet> {
             ),
 
             const SizedBox(height: 18),
-            Text('NOTE', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('NOTE'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             TextField(
               controller: _note,
@@ -303,8 +304,8 @@ class _EffortSheetState extends State<_EffortSheet> {
               maxLength: 600,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                hintText: 'Facoltative. Com\'è andata, cosa ti ha '
-                    'limitato, cosa avresti potuto fare in più...',
+                hintText: tr("Facoltative. Com'è andata, cosa ti ha limitato, cosa avresti potuto fare "
+                              'in più...'),
                 hintStyle: AppText.body.copyWith(color: p.inkFaint),
                 filled: true,
                 fillColor: p.surface,
@@ -343,14 +344,14 @@ class _EffortSheetState extends State<_EffortSheet> {
                   disabledBackgroundColor: p.separator,
                   disabledForegroundColor: p.inkFaint,
                 ),
-                child: const Text('Salva'),
+                child: Text(tr('Salva')),
               ),
             ),
             Center(
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(
-                  'Salta',
+                  tr('Salta'),
                   style: TextStyle(color: p.inkFaint),
                 ),
               ),

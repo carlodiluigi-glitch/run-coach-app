@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app/tokens.dart';
 import '../services/run_profile.dart';
 import '../utils/formatters.dart';
+import '../l10n/lingua.dart';
 
 /// Il passo, la cadenza e la quota lungo la corsa.
 ///
@@ -101,8 +102,8 @@ class _RunProfileChartState extends State<RunProfileChart> {
               Text(
                 scelto == null
                     ? (RunProfile.mostlyFromSpeed(dati)
-                        ? 'PASSO'
-                        : 'PASSO · DALLE POSIZIONI')
+                        ? tr('PASSO')
+                        : tr('PASSO · DALLE POSIZIONI'))
                     : '${formatDistance(scelto.meters, decimals: 2)} km',
                 style: TextStyle(
                   fontSize: 10,
@@ -169,7 +170,7 @@ class _RunProfileChartState extends State<RunProfileChart> {
 
   /// Cosa si legge quando il dito sta su un punto.
   String _letturaPunto(ProfileSample s) {
-    if (s.paceSecondsPerKm == null) return 'fermo';
+    if (s.paceSecondsPerKm == null) return tr('fermo');
     final StringBuffer b = StringBuffer('${formatPace(s.paceSecondsPerKm)} /km');
     final double? cad = s.cadenceStepsPerMinute;
     if (cad != null) b.write('  ·  ${cad.round()} ppm');
@@ -341,7 +342,7 @@ class _ProfilePainter extends CustomPainter {
           colore: cadenza,
           spessore: 1.6,
         );
-        _scritta(canvas, 'CADENZA', 0, cimaCadenza - 1);
+        _scritta(canvas, tr('CADENZA'), 0, cimaCadenza - 1);
       }
     }
 
@@ -370,7 +371,7 @@ class _ProfilePainter extends CustomPainter {
           colore: battito,
           spessore: 1.6,
         );
-        _scritta(canvas, 'BATTITO', 0, cimaBattito - 1);
+        _scritta(canvas, tr('BATTITO'), 0, cimaBattito - 1);
       }
     }
 
@@ -427,7 +428,7 @@ class _ProfilePainter extends CustomPainter {
               ..strokeWidth = 1.4
               ..color = quota.withValues(alpha: 0.9),
           );
-          _scritta(canvas, 'QUOTA', 0, cimaQuota - 1);
+          _scritta(canvas, tr('QUOTA'), 0, cimaQuota - 1);
         }
       }
     }

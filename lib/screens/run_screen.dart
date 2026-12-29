@@ -77,7 +77,7 @@ class _RunScreenState extends State<RunScreen> {
       return PopScope(
         canPop: true,
         child: Scaffold(
-          appBar: AppBar(title: Text(widget.workout?.name ?? 'Corsa libera')),
+          appBar: AppBar(title: Text(widget.workout?.name ?? tr('Corsa libera'))),
           body: SafeArea(child: _buildPreStart(context, run)),
         ),
       );
@@ -147,7 +147,7 @@ class _RunScreenState extends State<RunScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        gpsPronto ? 'Stato GPS' : 'GPS non disponibile',
+                        gpsPronto ? tr('Stato GPS') : tr('GPS non disponibile'),
                         style: AppText.title.copyWith(
                           color: gpsPronto ? p.ink : p.red,
                           fontSize: 17,
@@ -175,7 +175,7 @@ class _RunScreenState extends State<RunScreen> {
                 await run.prepare();
               },
               icon: const Icon(Icons.settings),
-              label: const Text('Attiva la localizzazione'),
+              label: Text(tr('Attiva la localizzazione')),
             )
           else if (availability == GpsAvailability.deniedForever)
             OutlinedButton.icon(
@@ -185,13 +185,13 @@ class _RunScreenState extends State<RunScreen> {
                 await run.prepare(request: false);
               },
               icon: const Icon(Icons.app_settings_alt),
-              label: const Text('Apri impostazioni app'),
+              label: Text(tr('Apri impostazioni app')),
             )
           else
             OutlinedButton.icon(
               onPressed: () => run.prepare(),
               icon: const Icon(Icons.lock_open),
-              label: const Text('Concedi il permesso posizione'),
+              label: Text(tr('Concedi il permesso posizione')),
             ),
         ],
         if (run.gpsError != null && !run.tapis) ...<Widget>[
@@ -212,7 +212,7 @@ class _RunScreenState extends State<RunScreen> {
         ],
 
         if (workout != null) ...<Widget>[
-          const SectionTitle('Allenamento'),
+          SectionTitle(tr('Allenamento')),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,9 +220,8 @@ class _RunScreenState extends State<RunScreen> {
                 Text(workout.name, style: AppText.title.copyWith(color: p.ink)),
                 const SizedBox(height: 4),
                 Text(
-                  '${workout.totalSteps} fasi  ·  stima '
-                  '${formatDistanceWithUnit(workout.estimatedMeters, decimals: 1)} '
-                  'in ${formatDurationShort(workout.estimatedSeconds)}',
+                  tr('{totalSteps} fasi  ·  stima {formatDistanceWithUnit} in '
+                      '{formatDurationShort}', <String, Object?>{'totalSteps': workout.totalSteps, 'formatDistanceWithUnit': formatDistanceWithUnit(workout.estimatedMeters, decimals: 1), 'formatDurationShort': formatDurationShort(workout.estimatedSeconds)}),
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
                 const SizedBox(height: 12),
@@ -246,7 +245,7 @@ class _RunScreenState extends State<RunScreen> {
                   ),
                 if (workout.totalSteps > 6)
                   Text(
-                    'e altre ${workout.totalSteps - 6} fasi',
+                    tr('e altre {workout} fasi', <String, Object?>{'workout': workout.totalSteps - 6}),
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
               ],
@@ -276,7 +275,7 @@ class _RunScreenState extends State<RunScreen> {
                 children: <Widget>[
                   const Icon(Icons.play_arrow_rounded, size: 36),
                   const SizedBox(height: 1),
-                  Text('START', style: AppText.label),
+                  Text(tr('START'), style: AppText.label),
                 ],
               ),
             ),
@@ -304,10 +303,10 @@ class _RunScreenState extends State<RunScreen> {
                         'sul leggio. Quando cambi la velocità del nastro, cambiala '
                         'anche qui con + e −.')
                     : run.backgroundTrackingRequested
-                    ? 'Puoi mettere il telefono in tasca e spegnere lo schermo: '
-                        'la corsa continua a registrarsi e resta una notifica attiva.'
-                    : 'Registrazione in background disattivata: tieni l\'app aperta '
-                        'e lo schermo acceso, altrimenti la corsa si interrompe.',
+                    ? tr('Puoi mettere il telefono in tasca e spegnere lo schermo: la corsa '
+                          'continua a registrarsi e resta una notifica attiva.')
+                    : tr("Registrazione in background disattivata: tieni l'app aperta e lo schermo "
+                          'acceso, altrimenti la corsa si interrompe.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -320,21 +319,20 @@ class _RunScreenState extends State<RunScreen> {
   String _gpsQualityLabel(RunningProvider run) {
     final String segnale = _gpsSignalLabel(run);
     if (!run.provaInAuto) return segnale;
-    return '$segnale\nPROVA IN AUTO: limite di velocità spento. '
-        'Si spegne da solo alla chiusura dell\'app.';
+    return tr('{segnale}\nPROVA IN AUTO: limite di velocità spento. Si spegne da solo '
+               "alla chiusura dell'app.", <String, Object?>{'segnale': segnale});
   }
 
   String _gpsSignalLabel(RunningProvider run) {
     switch (run.gpsQuality) {
       case 3:
-        return 'Segnale ottimo (precisione ${run.accuracy?.round()} m).';
+        return tr('Segnale ottimo (precisione {run} m).', <String, Object?>{'run': run.accuracy?.round()});
       case 2:
-        return 'Segnale buono (precisione ${run.accuracy?.round()} m).';
+        return tr('Segnale buono (precisione {run} m).', <String, Object?>{'run': run.accuracy?.round()});
       case 1:
-        return 'Segnale debole (precisione ${run.accuracy?.round()} m). '
-            'Attendi qualche secondo all\'aperto.';
+        return tr("Segnale debole (precisione {run} m). Attendi qualche secondo all'aperto.", <String, Object?>{'run': run.accuracy?.round()});
       default:
-        return 'In attesa del segnale GPS...';
+        return tr('In attesa del segnale GPS...');
     }
   }
 
@@ -390,11 +388,11 @@ class _RunScreenState extends State<RunScreen> {
               // cui si chiude la ripetuta, ed e' su quello che ci si regola.
               // Tutti e due si colorano rispetto al target.
               BigMetric(
-                label: hasWorkout ? 'Passo fase' : 'Passo attuale',
+                label: hasWorkout ? tr('Passo fase') : tr('Passo attuale'),
                 value: formatPace(hasWorkout
                     ? engine?.stepAveragePaceSecPerKm
                     : run.currentPaceSecPerKm),
-                unit: '/km',
+                unit: activeUnits.paceUnit,
                 size: hasWorkout ? 96 : 74,
                 color: _paceColor(run, p),
                 footnote: hasWorkout
@@ -412,16 +410,16 @@ class _RunScreenState extends State<RunScreen> {
                 children: <Widget>[
                   Expanded(
                     child: BigMetric(
-                      label: 'Tempo',
+                      label: tr('Tempo'),
                       value: formatDuration(run.elapsed),
                       size: 34,
                     ),
                   ),
                   Expanded(
                     child: BigMetric(
-                      label: 'Distanza',
+                      label: tr('Distanza'),
                       value: formatDistance(run.distanceMeters),
-                      unit: 'km',
+                      unit: activeUnits.distanceUnit,
                       size: 34,
                     ),
                   ),
@@ -433,7 +431,7 @@ class _RunScreenState extends State<RunScreen> {
                 children: <Widget>[
                   Expanded(
                     child: BigMetric(
-                      label: hasWorkout ? 'Questa fase' : 'Giro in corso',
+                      label: hasWorkout ? tr('Questa fase') : tr('Giro in corso'),
                       value: formatDuration(
                         Duration(seconds: run.currentLapSeconds),
                       ),
@@ -445,11 +443,11 @@ class _RunScreenState extends State<RunScreen> {
                   // niente. In basso va il passo di questo momento.
                   Expanded(
                     child: BigMetric(
-                      label: hasWorkout ? 'Passo attuale' : 'Passo medio',
+                      label: hasWorkout ? tr('Passo attuale') : tr('Passo medio'),
                       value: formatPace(hasWorkout
                           ? run.currentPaceSecPerKm
                           : run.averagePaceSecPerKm),
-                      unit: '/km',
+                      unit: activeUnits.paceUnit,
                       size: 24,
                     ),
                   ),
@@ -488,10 +486,9 @@ class _RunScreenState extends State<RunScreen> {
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(
-                          'Il telefono ha smesso di mandare la posizione da '
-                          '${run.stalledSeconds} secondi. Tieni l\'app aperta '
-                          'e controlla il risparmio energetico: da qui in '
-                          'avanti i chilometri non si contano.',
+                          tr('Il telefono ha smesso di mandare la posizione da {stalledSeconds} '
+                              "secondi. Tieni l'app aperta e controlla il risparmio energetico: da qui "
+                              'in avanti i chilometri non si contano.', <String, Object?>{'stalledSeconds': run.stalledSeconds}),
                           style: AppText.caption
                               .copyWith(color: p.red, height: 1.35),
                         ),
@@ -507,7 +504,7 @@ class _RunScreenState extends State<RunScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Segnale GPS assente: la distanza non si aggiorna.',
+                        tr('Segnale GPS assente: la distanza non si aggiorna.'),
                         style: AppText.caption.copyWith(color: p.orange),
                       ),
                     ),
@@ -518,7 +515,7 @@ class _RunScreenState extends State<RunScreen> {
               if (run.laps.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 26),
                 Text(
-                  'PARZIALI',
+                  tr('PARZIALI'),
                   style: AppText.label.copyWith(color: p.inkFaint),
                 ),
                 const SizedBox(height: 8),
@@ -579,17 +576,17 @@ class _RunScreenState extends State<RunScreen> {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Terminare la corsa?'),
-        content: const Text(
-            'La registrazione verra chiusa e potrai salvare l\'attivita.'),
+        title: Text(tr('Terminare la corsa?')),
+        content: Text(
+            tr("La registrazione verra chiusa e potrai salvare l'attivita.")),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Termina'),
+            child: Text(tr('Termina')),
           ),
         ],
       ),
@@ -612,17 +609,17 @@ class _RunScreenState extends State<RunScreen> {
       final bool? keep = await showDialog<bool>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
-          title: const Text('Attivita molto breve'),
-          content: const Text(
-              'Hai registrato pochissimi dati. Vuoi salvarla comunque?'),
+          title: Text(tr('Attivita molto breve')),
+          content: Text(
+              tr('Hai registrato pochissimi dati. Vuoi salvarla comunque?')),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Scarta'),
+              child: Text(tr('Scarta')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Salva'),
+              child: Text(tr('Salva')),
             ),
           ],
         ),
@@ -674,7 +671,7 @@ class _RunScreenState extends State<RunScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(activities.errorMessage ??
-              'Salvataggio non riuscito: controlla lo spazio disponibile.'),
+              tr('Salvataggio non riuscito: controlla lo spazio disponibile.')),
         ),
       );
       // Niente reset: il file di recupero resta, ed e' l'unica copia della
@@ -729,7 +726,7 @@ class _RunScreenState extends State<RunScreen> {
         note: risposte?.note,
         temperature: risposte?.temperature,
         satisfaction: risposte?.satisfaction,
-        name: lavoroSaltato ? 'Corsa libera' : null,
+        name: lavoroSaltato ? tr('Corsa libera') : null,
         skippedWorkoutName: lavoroSaltato ? appenaFinita.name : null,
       ));
     }
@@ -818,13 +815,14 @@ class _RunScreenState extends State<RunScreen> {
       await showDialog<void>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
-          title: const Text('Nessuna scarpa'),
-          content: const Text(
-              'Non hai ancora inserito nessuna scarpa. Puoi aggiungerla dalla sezione Scarpe e assegnarla in seguito.'),
+          title: Text(tr('Nessuna scarpa')),
+          content: Text(
+              tr('Non hai ancora inserito nessuna scarpa. Puoi aggiungerla dalla sezione '
+                  'Scarpe e assegnarla in seguito.')),
           actions: <Widget>[
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Ho capito'),
+              child: Text(tr('Ho capito')),
             ),
           ],
         ),
@@ -835,7 +833,7 @@ class _RunScreenState extends State<RunScreen> {
     return showDialog<String>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Quali scarpe hai usato?'),
+        title: Text(tr('Quali scarpe hai usato?')),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView.builder(
@@ -855,7 +853,7 @@ class _RunScreenState extends State<RunScreen> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Nessuna'),
+            child: Text(tr('Nessuna')),
           ),
         ],
       ),
@@ -879,13 +877,13 @@ class _TopBar extends StatelessWidget {
     final String pillText;
     final Color dotColor;
     if (paused) {
-      pillText = 'In pausa';
+      pillText = tr('In pausa');
       dotColor = p.orange;
     } else if (step != null) {
       pillText = step.label;
       dotColor = p.accent;
     } else {
-      pillText = 'Corsa libera';
+      pillText = tr('Corsa libera');
       dotColor = p.green;
     }
 
@@ -928,13 +926,13 @@ class _TopBar extends StatelessWidget {
   String _signalLabel(RunningProvider run) {
     switch (run.gpsQuality) {
       case 3:
-        return 'GPS OTTIMO';
+        return tr('GPS OTTIMO');
       case 2:
-        return 'GPS BUONO';
+        return tr('GPS BUONO');
       case 1:
-        return 'GPS DEBOLE';
+        return tr('GPS DEBOLE');
       default:
-        return 'GPS ASSENTE';
+        return tr('GPS ASSENTE');
     }
   }
 }
@@ -951,7 +949,7 @@ class _WarmupChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String testo = run.warmupVerdict?.message ??
-        'Oggi il cuore è stanco: ti consiglio un lento.';
+        tr('Oggi il cuore è stanco: ti consiglio un lento.');
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
@@ -968,7 +966,7 @@ class _WarmupChoice extends StatelessWidget {
                   color: WorkoutColors.steady, size: 20),
               const SizedBox(width: 8),
               Text(
-                'CONTROLLO DEL RISCALDAMENTO',
+                tr('CONTROLLO DEL RISCALDAMENTO'),
                 style: AppText.label.copyWith(color: WorkoutColors.steady),
               ),
             ],
@@ -997,7 +995,7 @@ class _WarmupChoice extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    child: const Text('FACCIO IL LENTO'),
+                    child: Text(tr('FACCIO IL LENTO')),
                   ),
                 ),
               ),
@@ -1015,7 +1013,7 @@ class _WarmupChoice extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    child: const Text('FACCIO LA SEDUTA'),
+                    child: Text(tr('FACCIO LA SEDUTA')),
                   ),
                 ),
               ),
@@ -1048,9 +1046,8 @@ class _StepProgress extends StatelessWidget {
 
     if (obiettivo != null) {
       righe.add(_riga(
-        'Obiettivo',
-        '${step.step.goalLabel} in '
-            '${formatDuration(Duration(seconds: obiettivo))}',
+        tr('Obiettivo'),
+        tr('{goalLabel} in {formatDuration}', <String, Object?>{'goalLabel': step.step.goalLabel, 'formatDuration': formatDuration(Duration(seconds: obiettivo))}),
         p.inkSoft,
       ));
     }
@@ -1063,7 +1060,7 @@ class _StepProgress extends StatelessWidget {
         colore = scarto <= 0.03 ? p.green : p.orange;
       }
       righe.add(_riga(
-        'A questo passo',
+        tr('A questo passo'),
         '${formatDuration(Duration(seconds: previsto))}  ·  '
             '${formatPaceWithUnit(engine.stepAveragePaceSecPerKm)}',
         colore,
@@ -1071,7 +1068,7 @@ class _StepProgress extends StatelessWidget {
     }
     if (avvio != null) {
       righe.add(_riga(
-        'Primi ${WorkoutEngine.openingMeters.round()} m',
+        tr('Primi {WorkoutEngine} m', <String, Object?>{'WorkoutEngine': WorkoutEngine.openingMeters.round()}),
         formatPaceWithUnit(avvio),
         p.accent,
       ));
@@ -1111,7 +1108,7 @@ class _StepProgress extends StatelessWidget {
           const SizedBox(width: 9),
           Expanded(
             child: Text(
-              'Allenamento completato. Metti in pausa per terminare.',
+              tr('Allenamento completato. Metti in pausa per terminare.'),
               style: AppText.body.copyWith(color: p.green),
             ),
           ),
@@ -1124,11 +1121,10 @@ class _StepProgress extends StatelessWidget {
     final ResolvedStep? next = engine.nextStep;
 
     final String remaining = metersLeft != null
-        ? 'mancano ${metersLeft.round()} m'
-        : 'mancano ${formatDuration(Duration(seconds: secondsLeft ?? 0))}';
+        ? tr('mancano {metersLeft} m', <String, Object?>{'metersLeft': metersLeft.round()})
+        : tr('mancano {formatDuration}', <String, Object?>{'formatDuration': formatDuration(Duration(seconds: secondsLeft ?? 0))});
     final String fatto = metersLeft != null && step.step.isDistanceBased
-        ? '${(step.step.goalDistanceMeters - metersLeft).clamp(0, step.step.goalDistanceMeters).round()} m '
-            'di ${step.step.goalLabel}'
+        ? tr('{step} m di {goalLabel}', <String, Object?>{'step': (step.step.goalDistanceMeters - metersLeft).clamp(0, step.step.goalDistanceMeters).round(), 'goalLabel': step.step.goalLabel})
         : step.step.goalLabel;
     final Color colore = WorkoutColors.forStep(step.step.type);
     final List<Widget> righe = _righeRipetuta(engine, p);
@@ -1198,7 +1194,7 @@ class _StepProgress extends StatelessWidget {
         if (next != null) ...<Widget>[
           const SizedBox(height: 8),
           Text(
-            'poi ${next.label.toLowerCase()} · ${next.step.goalLabel}',
+            tr('poi {toLowerCase} · {goalLabel}', <String, Object?>{'toLowerCase': next.label.toLowerCase(), 'goalLabel': next.step.goalLabel}),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.caption.copyWith(color: p.inkFaint),
@@ -1229,7 +1225,7 @@ class _HeartRow extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: BigMetric(
-            label: 'Battito',
+            label: tr('Battito'),
             value: bpm == null ? '--' : '$bpm',
             unit: 'bpm',
             size: 34,
@@ -1238,15 +1234,15 @@ class _HeartRow extends StatelessWidget {
         ),
         Expanded(
           child: BigMetric(
-            label: 'Zona',
+            label: tr('Zona'),
             value: z == null ? '--' : 'Z$z',
             size: 34,
             color: z == null ? p.inkFaint : colore,
             footnote: Text(
               bpm == null
-                  ? 'la fascia non manda il battito'
+                  ? tr('la fascia non manda il battito')
                   : (z == null
-                      ? 'zone: scrivi il massimo nella pagina della fascia'
+                      ? tr('zone: scrivi il massimo nella pagina della fascia')
                       : HeartZones.nameOf(z)),
               style: AppText.caption.copyWith(color: p.inkSoft),
             ),
@@ -1268,23 +1264,21 @@ class _StrapCard extends StatelessWidget {
     final String testo;
     final Color colore;
     if (bpm != null) {
-      testo = '${strap.strapName ?? 'Fascia'} collegata: $bpm bpm.';
+      testo = tr('{strap} collegata: {bpm} bpm.', <String, Object?>{'strap': strap.strapName ?? tr('Fascia'), 'bpm': bpm});
       colore = p.green;
     } else if (strap.state == StrapState.connected) {
       testo = strap.skinContact
-          ? 'Fascia collegata, aspetto il battito...'
-          : 'Fascia collegata ma non sente la pelle: inumidisci gli '
-              'elettrodi.';
+          ? tr('Fascia collegata, aspetto il battito...')
+          : tr('Fascia collegata ma non sente la pelle: inumidisci gli elettrodi.');
       colore = p.orange;
     } else if (strap.state == StrapState.connecting ||
         strap.state == StrapState.lost) {
-      testo = 'Cerco la fascia... Indossala: si accende a contatto con la '
-          'pelle. Se non arriva puoi partire lo stesso.';
+      testo = tr('Cerco la fascia... Indossala: si accende a contatto con la pelle. Se non '
+                  'arriva puoi partire lo stesso.');
       colore = p.inkSoft;
     } else {
-      testo = 'Fascia non collegata (Bluetooth spento o permesso mancante). '
-          'Puoi partire lo stesso, o sistemarla in Impostazioni > Fascia '
-          'cardio.';
+      testo = tr('Fascia non collegata (Bluetooth spento o permesso mancante). Puoi partire '
+                  'lo stesso, o sistemarla in Impostazioni > Fascia cardio.');
       colore = p.inkSoft;
     }
 

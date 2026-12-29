@@ -5,6 +5,7 @@ import '../models/running_activity.dart';
 import '../services/elevation_service.dart';
 import '../utils/formatters.dart';
 import 'route_shape.dart';
+import '../l10n/lingua.dart';
 
 /// L'immagine della corsa, quella che finisce su WhatsApp.
 ///
@@ -42,7 +43,7 @@ class ShareCard extends StatelessWidget {
     final String km = formatDistance(activity.distanceMeters, decimals: 2);
     final String tempo = formatDuration(activity.duration);
     final String passo = formatPace(activity.averagePaceSecondsPerKm);
-    return '$km km in $tempo a $passo/km. Registrata con Falcata.';
+    return tr('{km} km in {tempo} a {passo}/km. Registrata con Falcata.', <String, Object?>{'km': km, 'tempo': tempo, 'passo': passo});
   }
 
   @override
@@ -95,7 +96,7 @@ class ShareCard extends StatelessWidget {
             style: AppText.number(64, color: p.ink).copyWith(height: 1.0),
           ),
           Text(
-            'chilometri',
+            tr('chilometri'),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
 
@@ -103,19 +104,19 @@ class ShareCard extends StatelessWidget {
           Row(
             children: <Widget>[
               _Voce(
-                etichetta: 'Tempo',
+                etichetta: tr('Tempo'),
                 valore: formatDuration(activity.duration),
               ),
               const SizedBox(width: 26),
               _Voce(
-                etichetta: 'Passo',
+                etichetta: tr('Passo'),
                 valore: formatPace(activity.averagePaceSecondsPerKm),
                 unita: '/km',
               ),
               if (elevation.isKnown && !elevation.isFlat) ...<Widget>[
                 const SizedBox(width: 26),
                 _Voce(
-                  etichetta: 'Dislivello',
+                  etichetta: tr('Dislivello'),
                   valore: '${elevation.gainMeters.round()}',
                   unita: 'm',
                 ),

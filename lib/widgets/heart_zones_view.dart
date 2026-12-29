@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/tokens.dart';
 import '../services/heart_rate.dart';
 import '../utils/formatters.dart';
+import '../l10n/lingua.dart';
 
 /// Il colore di una zona: dal freddo del recupero al rosso del massimo, come
 /// sugli orologi, cosi' si legge senza leggere.
@@ -66,7 +67,7 @@ class HeartZonesBars extends StatelessWidget {
         if (secondsInZones[0] > 0)
           _riga(
             p,
-            etichetta: 'Sotto Z1',
+            etichetta: tr('Sotto Z1'),
             secondi: secondsInZones[0],
             totale: totale,
             massimo: massimo,

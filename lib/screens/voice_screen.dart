@@ -8,6 +8,7 @@ import '../services/audio_coach_service.dart';
 import '../services/native_bridge.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
+import '../l10n/lingua.dart';
 
 /// "La voce": quale usa, quali ci sono, e come averne una migliore.
 ///
@@ -58,7 +59,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
     final UserSettings settings = provider.settings;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('La voce')),
+      appBar: AppBar(title: Text(tr('La voce'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -69,21 +70,21 @@ class _VoiceScreenState extends State<VoiceScreen> {
           ),
           children: <Widget>[
             Text(
-              'La voce non è dell\'app',
+              tr("La voce non è dell'app"),
               style: AppText.title.copyWith(color: p.ink, fontSize: 20),
             ),
             const SizedBox(height: 8),
             Text(
-              'È del telefono. Falcata può solo chiedergli di parlare e '
-              'scegliere fra le voci che ci sono già. Quasi tutti i telefoni '
-              'ne hanno più d\'una: una di base, piccola, che è quella che '
-              'suona meccanica, e altre migliori da scaricare.',
+              tr('È del telefono. Falcata può solo chiedergli di parlare e scegliere fra le '
+                  "voci che ci sono già. Quasi tutti i telefoni ne hanno più d'una: una di "
+                  'base, piccola, che è quella che suona meccanica, e altre migliori da '
+                  'scaricare.'),
               style: AppText.body.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 20),
 
             // ----------------------------------------- quanto deve dire
-            const SectionTitle('Quanto deve dire'),
+            SectionTitle(tr('Quanto deve dire')),
             AppCard(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Column(
@@ -104,9 +105,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 8),
               child: Text(
-                'Esempio con "Completo": «Giro tre, un chilometro in cinque e '
-                'dieci. Due secondi più veloce. Totale tre chilometri in '
-                'quindici minuti.»',
+                tr('Esempio con "Completo": «Giro tre, un chilometro in cinque e dieci. Due '
+                    'secondi più veloce. Totale tre chilometri in quindici minuti.»'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -114,7 +114,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
             const SizedBox(height: 20),
 
             // ----------------------------------------------- quale voce
-            const SectionTitle('Quale voce'),
+            SectionTitle(tr('Quale voce')),
             if (!_caricate)
               const Padding(
                 padding: EdgeInsets.all(16),
@@ -123,10 +123,9 @@ class _VoiceScreenState extends State<VoiceScreen> {
             else if (_voci.isEmpty)
               AppCard(
                 child: Text(
-                  'Non sono riuscito a leggere l\'elenco delle voci di questo '
-                  'telefono. Il coach parla lo stesso, con la voce '
-                  'predefinita: da qui non si può cambiarla, ma la trovi '
-                  'nelle impostazioni Android sotto "Sintesi vocale".',
+                  tr("Non sono riuscito a leggere l'elenco delle voci di questo telefono. Il "
+                      'coach parla lo stesso, con la voce predefinita: da qui non si può '
+                      'cambiarla, ma la trovi nelle impostazioni Android sotto "Sintesi vocale".'),
                   style: AppText.body.copyWith(color: p.inkSoft),
                 ),
               )
@@ -134,10 +133,10 @@ class _VoiceScreenState extends State<VoiceScreen> {
               InsetList(
                 children: <Widget>[
                   _VoceRow(
-                    titolo: 'Scegli tu (consigliato)',
+                    titolo: tr('Scegli tu (consigliato)'),
                     sottotitolo:
-                        'Falcata prende la migliore fra quelle installate, e '
-                        'si aggiorna da sola se ne installi una nuova.',
+                        tr('Falcata prende la migliore fra quelle installate, e si aggiorna da sola '
+                            'se ne installi una nuova.'),
                     scelta: settings.ttsVoice.isEmpty,
                     onTap: () => provider.setVoice(''),
                     onProva: null,
@@ -146,9 +145,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
                     _VoceRow(
                       titolo: _voci[i].readableName(i + 1),
                       sottotitolo: _voci[i].needsNetwork
-                          ? 'Suona meglio, ma ha bisogno della rete: dove non '
-                              'c\'è campo resta muta.'
-                          : 'Funziona anche senza rete.',
+                          ? tr("Suona meglio, ma ha bisogno della rete: dove non c'è campo resta muta.")
+                          : tr('Funziona anche senza rete.'),
                       scelta: settings.ttsVoice == _voci[i].name,
                       onTap: () => provider.setVoice(_voci[i].name),
                       onProva: () => provider.previewVoice(_voci[i]),
@@ -159,29 +157,27 @@ class _VoiceScreenState extends State<VoiceScreen> {
             const SizedBox(height: 20),
 
             // -------------------------------- come averne una migliore
-            const SectionTitle('Se nessuna ti convince'),
+            SectionTitle(tr('Se nessuna ti convince')),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Le voci italiane più naturali su Android sono quelle di '
-                    'Google, e si scaricano gratis. Due passaggi:',
+                    tr('Le voci italiane più naturali su Android sono quelle di Google, e si '
+                        'scaricano gratis. Due passaggi:'),
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                   const SizedBox(height: 10),
                   _Passo(
                     numero: '1',
-                    testo: 'Nelle impostazioni del telefono cerca "Sintesi '
-                        'vocale" (a volte sta sotto Accessibilità, a volte '
-                        'sotto Sistema o Gestione generale).',
+                    testo: tr('Nelle impostazioni del telefono cerca "Sintesi vocale" (a volte sta sotto '
+                               'Accessibilità, a volte sotto Sistema o Gestione generale).'),
                   ),
                   _Passo(
                     numero: '2',
-                    testo: 'Scegli "Sintesi vocale di Google" come motore, poi '
-                        'apri le sue impostazioni e scarica la voce italiana. '
-                        'Se ce ne sono più d\'una, prendile tutte e qui le '
-                        'provi.',
+                    testo: tr('Scegli "Sintesi vocale di Google" come motore, poi apri le sue '
+                               "impostazioni e scarica la voce italiana. Se ce ne sono più d'una, "
+                               'prendile tutte e qui le provi.'),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -189,14 +185,13 @@ class _VoiceScreenState extends State<VoiceScreen> {
                       await _native.openAppSettings();
                     },
                     icon: const Icon(Icons.open_in_new),
-                    label: const Text('Apri le impostazioni'),
+                    label: Text(tr('Apri le impostazioni')),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Il pulsante apre la pagina di Falcata: da lì si torna '
-                    'indietro alle impostazioni del telefono. Android non '
-                    'lascia aprire direttamente la pagina della sintesi '
-                    'vocale.',
+                    tr('Il pulsante apre la pagina di Falcata: da lì si torna indietro alle '
+                        'impostazioni del telefono. Android non lascia aprire direttamente la '
+                        'pagina della sintesi vocale.'),
                     style: AppText.caption.copyWith(color: p.inkFaint),
                   ),
                 ],
@@ -204,8 +199,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Dopo aver scaricato una voce nuova, torna qui: compare '
-              'nell\'elenco.',
+              tr("Dopo aver scaricato una voce nuova, torna qui: compare nell'elenco."),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
             const SizedBox(height: 8),
@@ -216,7 +210,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
                   _carica();
                 },
                 icon: const Icon(Icons.refresh),
-                label: const Text('Rileggi l\'elenco'),
+                label: Text(tr("Rileggi l'elenco")),
               ),
             ),
           ],
@@ -256,7 +250,7 @@ class _VoceRow extends StatelessWidget {
       trailing: onProva == null
           ? null
           : IconButton(
-              tooltip: 'Prova',
+              tooltip: tr('Prova'),
               icon: Icon(Icons.volume_up, color: p.blue),
               onPressed: onProva,
             ),

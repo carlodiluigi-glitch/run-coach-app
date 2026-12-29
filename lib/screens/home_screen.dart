@@ -14,6 +14,7 @@ import '../providers/plan_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/daily_steps.dart';
 import '../services/readiness_engine.dart';
+import '../services/scambio_sedute.dart';
 import '../services/session_classifier.dart';
 import '../services/stats_service.dart';
 import '../utils/formatters.dart';
@@ -140,6 +141,9 @@ class HomeScreen extends StatelessWidget {
 
             // ------------------------------- una corsa che non si e' persa
             const _RecoveryCard(),
+
+            // ------------------- la qualita' fatta ieri al posto del facile
+            const _ScambioCard(),
 
             // ------------------------------------------------------- OGGI
             _OggiCard(session: today),
@@ -1191,6 +1195,100 @@ class _WeekStrip extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+
+/// "Ieri hai gia' fatto la qualita'": propone di scambiare i due giorni.
+///
+/// Vedi services/scambio_sedute.dart. Compare solo la mattina dopo una
+/// qualita' corsa al posto di un facile (o del riposo), se oggi il piano ha
+/// un'altra qualita'.
+class _ScambioCard extends StatelessWidget {
+  const _ScambioCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = AppPalette.of(context);
+    final ActivityProvider activities = context.watch<ActivityProvider>();
+    final PlanProvider plans = context.watch<PlanProvider>();
+    final PropostaScambio? proposta = ScambioSeduteService.proponi(
+      piano: plans.plan,
+      corse: activities.activities,
+      eraQualita: (RunningActivity a) =>
+          activities.analysisOf(a)?.intensity.countsAsQuality ?? false,
+      scambi: plans.scambi,
+    );
+    if (proposta == null) return const SizedBox.shrink();
+
+    final PlannedSession? facile = proposta.facile;
+    final String testo = facile == null
+        ? tr('Ieri era riposo e hai corso una seduta di qualità. Rifare oggi '
+            '{qualita} vorrebbe dire due sedute dure di fila. Scambio i giorni? '
+            'La qualità di oggi conta come fatta, e oggi riposi.',
+            <String, Object?>{'qualita': proposta.qualita.title})
+        : tr('Ieri c\'era {facile} e hai corso una seduta di qualità. Rifare '
+            'oggi {qualita} vorrebbe dire due sedute dure di fila. Scambio i '
+            'giorni? La qualità di oggi conta come fatta, e oggi corri {facile}.',
+            <String, Object?>{
+              'facile': facile.title,
+              'qualita': proposta.qualita.title,
+            });
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(Icons.swap_horiz_rounded, size: 20, color: p.accent),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    tr('Ieri hai già fatto la qualità'),
+                    style: AppText.title.copyWith(color: p.ink, fontSize: 17),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(testo, style: AppText.body.copyWith(color: p.inkSoft)),
+            const SizedBox(height: 14),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: SizedBox(
+                    height: 46,
+                    child: FilledButton(
+                      onPressed: () => plans.scambia(proposta.scambio),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: p.onAccent,
+                      ),
+                      child: Text(tr('Sì, scambia')),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  height: 46,
+                  child: TextButton(
+                    onPressed: () => plans.rifiutaScambio(proposta.scambio),
+                    child: Text(
+                      tr('No, la faccio'),
+                      style: TextStyle(color: p.inkFaint),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

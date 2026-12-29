@@ -9,6 +9,7 @@ import '../services/session_classifier.dart';
 import '../utils/formatters.dart';
 import 'route_shape.dart';
 import 'workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// LE LOCANDINE PER I SOCIAL
 /// =========================
@@ -52,7 +53,19 @@ String _dataOra(DateTime t) {
     'gen', 'feb', 'mar', 'apr', 'mag', 'giu',
     'lug', 'ago', 'set', 'ott', 'nov', 'dic',
   ];
+  const List<String> days = <String>[
+    'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
+  ];
+  const List<String> months = <String>[
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
   final DateTime l = t.toLocal();
+  if (Lingua.inglese) {
+    return '${days[l.weekday - 1]} ${l.day} ${months[l.month - 1]} · '
+        '${l.hour.toString().padLeft(2, '0')}:'
+        '${l.minute.toString().padLeft(2, '0')}';
+  }
   return '${giorni[l.weekday - 1]} ${l.day} ${mesi[l.month - 1]} · '
       '${l.hour.toString().padLeft(2, '0')}:'
       '${l.minute.toString().padLeft(2, '0')}';
@@ -132,8 +145,8 @@ class PosterTabellone extends StatelessWidget {
     final int? cadenza = activity.dynamics?.cadenceSpm;
     final List<String> piede = <String>[
       if (elevation.isKnown && !elevation.isFlat)
-        'Dislivello ${elevation.gainMeters.round()} m',
-      if (cadenza != null) 'Cadenza $cadenza',
+        tr('Dislivello {elevation} m', <String, Object?>{'elevation': elevation.gainMeters.round()}),
+      if (cadenza != null) tr('Cadenza {cadenza}', <String, Object?>{'cadenza': cadenza}),
     ];
 
     return Container(
@@ -189,7 +202,7 @@ class PosterTabellone extends StatelessWidget {
                 : const SizedBox.shrink(),
           ),
           const SizedBox(height: 12),
-          Text('DISTANZA', style: _lab(WorkoutColors.cardInkFaint)),
+          Text(tr('DISTANZA'), style: _lab(WorkoutColors.cardInkFaint)),
           // Una mezza maratona ("21,10") deve starci come un 5 km.
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -212,22 +225,22 @@ class PosterTabellone extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _Valore(
-                  label: 'PASSO',
+                  label: tr('PASSO'),
                   value: formatPace(activity.averagePaceSecondsPerKm),
                 ),
               ),
               Expanded(
                 child: _Valore(
-                  label: 'TEMPO',
+                  label: tr('TEMPO'),
                   value: formatDuration(activity.duration),
                 ),
               ),
               Expanded(
                 child: fc != null
-                    ? _Valore(label: 'BATTITO', value: '$fc')
+                    ? _Valore(label: tr('BATTITO'), value: '$fc')
                     : elevation.isKnown && !elevation.isFlat
                         ? _Valore(
-                            label: 'DISLIVELLO',
+                            label: tr('DISLIVELLO'),
                             value: '${elevation.gainMeters.round()} m',
                           )
                         : const SizedBox.shrink(),
@@ -254,7 +267,7 @@ class PosterTabellone extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'FATTA DA CHI CORRE',
+                  tr('FATTA DA CHI CORRE'),
                   maxLines: 1,
                   style: _num(14, WorkoutColors.work)
                       .copyWith(letterSpacing: 1.4),
@@ -313,7 +326,7 @@ String sessionComment(List<Lap> reps) {
     for (final Lap l in reps)
       if (l.paceSecondsPerKm != null) l.paceSecondsPerKm!,
   ];
-  if (passi.length < 2) return 'Seduta completata';
+  if (passi.length < 2) return tr('Seduta completata');
   double piuVeloce = passi.first;
   double piuLento = passi.first;
   int indiceVeloce = 0;
@@ -330,16 +343,15 @@ String sessionComment(List<Lap> reps) {
     if (passi[i] > passi[i - 1] + 0.5) progressione = false;
   }
   if (progressione && passi.last < passi.first - 1) {
-    return 'In progressione: ogni ripetuta più veloce della prima';
+    return tr('In progressione: ogni ripetuta più veloce della prima');
   }
   if (scarto <= 4) {
-    return 'Regolari: tutte entro ${scarto.round()} secondi al km';
+    return tr('Regolari: tutte entro {scarto} secondi al km', <String, Object?>{'scarto': scarto.round()});
   }
   if (passi.last > passi.first + 4) {
-    return 'In calo verso la fine: la più veloce è stata la '
-        '${indiceVeloce + 1}ª';
+    return tr('In calo verso la fine: la più veloce è stata la {indiceVeloce}ª', <String, Object?>{'indiceVeloce': indiceVeloce + 1});
   }
-  return 'La più veloce è stata la ${indiceVeloce + 1}ª';
+  return tr('La più veloce è stata la {indiceVeloce}ª', <String, Object?>{'indiceVeloce': indiceVeloce + 1});
 }
 
 class PosterSeduta extends StatelessWidget {
@@ -397,9 +409,7 @@ class PosterSeduta extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${_dataOra(activity.startTime)} · '
-            '${formatDistance(activity.distanceMeters)} km in '
-            '${formatDuration(activity.duration)}',
+            tr('{dataOra} · {formatDistance} km in {formatDuration}', <String, Object?>{'dataOra': _dataOra(activity.startTime), 'formatDistance': formatDistance(activity.distanceMeters), 'formatDuration': formatDuration(activity.duration)}),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 13, color: _inchiostroSoft),
@@ -431,8 +441,8 @@ class PosterSeduta extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       reps.length > maxRighe
-                          ? 'LE RIPETUTE · ${reps.length} (le prime $maxRighe)'
-                          : 'LE RIPETUTE',
+                          ? tr('LE RIPETUTE · {reps} (le prime {maxRighe})', <String, Object?>{'reps': reps.length, 'maxRighe': maxRighe})
+                          : tr('LE RIPETUTE'),
                       style: _lab(_inchiostroSoft),
                     ),
                     for (int i = 0; i < mostrate.length; i++)
@@ -537,12 +547,12 @@ class PosterSeduta extends StatelessWidget {
                 child: Text(
                   fc == null
                       ? ''
-                      : '♥ medio $fc${fcMax == null ? '' : ' · max $fcMax'}',
+                      : tr('♥ medio {fc}{fcMax}', <String, Object?>{'fc': fc, 'fcMax': fcMax == null ? '' : ' · max $fcMax'}),
                   style: const TextStyle(fontSize: 11, color: _inchiostroSoft),
                 ),
               ),
               Text(
-                'FATTA DA CHI CORRE',
+                tr('FATTA DA CHI CORRE'),
                 style: _num(14, _inchiostro).copyWith(letterSpacing: 1.4),
               ),
             ],

@@ -4,6 +4,7 @@ import '../app/tokens.dart';
 import '../models/training_plan.dart';
 import '../models/workout.dart';
 import '../models/workout_step.dart';
+import '../l10n/lingua.dart';
 
 /// I colori delle sedute e dei blocchi di un allenamento.
 ///
@@ -274,11 +275,11 @@ class WorkoutBlocksLegend extends StatelessWidget {
   }
 
   static String _nome(Color c) {
-    if (c == WorkoutColors.easy) return 'Facile';
-    if (c == WorkoutColors.work) return 'Ripetuta';
-    if (c == WorkoutColors.recovery) return 'Recupero';
-    if (c == WorkoutColors.long) return 'Lungo';
-    if (c == WorkoutColors.race) return 'Gara';
-    return 'Medio';
+    if (c == WorkoutColors.easy) return tr('Facile');
+    if (c == WorkoutColors.work) return tr('Ripetuta');
+    if (c == WorkoutColors.recovery) return tr('Recupero');
+    if (c == WorkoutColors.long) return tr('Lungo');
+    if (c == WorkoutColors.race) return tr('Gara');
+    return tr('Medio');
   }
 }

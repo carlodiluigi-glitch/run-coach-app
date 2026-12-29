@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/tokens.dart';
+import '../l10n/lingua.dart';
 
 /// Comandi della corsa: pulsanti tondi, grandi, premibili senza guardare.
 ///
@@ -39,7 +40,7 @@ class RunControlButtons extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           _RoundButton(
-            label: 'Termina',
+            label: tr('Termina'),
             icon: Icons.stop_rounded,
             background: p.red,
             foreground: Colors.white,
@@ -48,7 +49,7 @@ class RunControlButtons extends StatelessWidget {
           ),
           const SizedBox(width: 26),
           _RoundButton(
-            label: 'Riprendi',
+            label: tr('Riprendi'),
             icon: Icons.play_arrow_rounded,
             background: p.green,
             foreground: Colors.black,
@@ -64,7 +65,7 @@ class RunControlButtons extends StatelessWidget {
       children: <Widget>[
         if (onLap != null)
           _RoundButton(
-            label: 'Giro',
+            label: tr('Giro'),
             icon: Icons.flag_rounded,
             background: p.surfaceElevated,
             foreground: p.ink,
@@ -73,7 +74,7 @@ class RunControlButtons extends StatelessWidget {
           ),
         if (onLap != null) const SizedBox(width: 22),
         _RoundButton(
-          label: 'Pausa',
+          label: tr('Pausa'),
           icon: Icons.pause_rounded,
           background: p.orange,
           foreground: Colors.black,
@@ -83,7 +84,7 @@ class RunControlButtons extends StatelessWidget {
         if (onSkipStep != null) const SizedBox(width: 22),
         if (onSkipStep != null)
           _RoundButton(
-            label: 'Salta',
+            label: tr('Salta'),
             icon: Icons.skip_next_rounded,
             background: p.surfaceElevated,
             foreground: p.ink,

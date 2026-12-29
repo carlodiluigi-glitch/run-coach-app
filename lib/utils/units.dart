@@ -23,6 +23,7 @@
 /// soprattutto - puo' sempre passarla come parametro.
 library;
 
+import '../l10n/lingua.dart';
 import '../models/user_settings.dart';
 
 /// Metri in un miglio terrestre.
@@ -44,11 +45,19 @@ extension UnitSystemMeasures on UnitSystem {
   String get paceUnit => isImperial ? '/mi' : '/km';
   String get speedUnit => isImperial ? 'mph' : 'km/h';
 
-  /// Come si dice ad alta voce.
-  String get spokenOne => isImperial ? 'un miglio' : 'un chilometro';
-  String get spokenMany => isImperial ? 'miglia' : 'chilometri';
-  String get spokenPer => isImperial ? 'al miglio' : 'al chilometro';
-  String get spokenSpeed => isImperial ? 'miglia orarie' : 'chilometri orari';
+  /// Come si dice ad alta voce, nella lingua dell'app.
+  String get spokenOne => Lingua.inglese
+      ? (isImperial ? 'one mile' : 'one kilometre')
+      : (isImperial ? 'un miglio' : 'un chilometro');
+  String get spokenMany => Lingua.inglese
+      ? (isImperial ? 'miles' : 'kilometres')
+      : (isImperial ? 'miglia' : 'chilometri');
+  String get spokenPer => Lingua.inglese
+      ? (isImperial ? 'per mile' : 'per kilometre')
+      : (isImperial ? 'al miglio' : 'al chilometro');
+  String get spokenSpeed => Lingua.inglese
+      ? (isImperial ? 'miles per hour' : 'kilometres per hour')
+      : (isImperial ? 'miglia orarie' : 'chilometri orari');
 
   /// Metri -> unita' scelta.
   double distanceFrom(double meters) => meters / metersPerUnit;

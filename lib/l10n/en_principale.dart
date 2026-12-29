@@ -728,4 +728,14 @@ const Map<String, String> inglesePrincipale = <String, String>{
       'Indoors, no GPS: the distance comes from the belt speed.',
   'VELOCITÀ DEL NASTRO':
       'BELT SPEED',
+  'Ieri era riposo e hai corso una seduta di qualità. Rifare oggi {qualita} vorrebbe dire due sedute dure di fila. Scambio i giorni? La qualità di oggi conta come fatta, e oggi riposi.':
+      "Yesterday was a rest day and you ran a quality session. Doing {qualita} today would mean two hard sessions in a row. Shall I swap the days? Today's quality counts as done, and today you rest.",
+  "Ieri c'era {facile} e hai corso una seduta di qualità. Rifare oggi {qualita} vorrebbe dire due sedute dure di fila. Scambio i giorni? La qualità di oggi conta come fatta, e oggi corri {facile}.":
+      "Yesterday's plan was {facile} and you ran a quality session. Doing {qualita} today would mean two hard sessions in a row. Shall I swap the days? Today's quality counts as done, and today you run {facile}.",
+  'Ieri hai già fatto la qualità':
+      'You already did your quality session yesterday',
+  'Sì, scambia':
+      'Yes, swap',
+  'No, la faccio':
+      "No, I'll do it",
 };

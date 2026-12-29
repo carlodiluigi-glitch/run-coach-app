@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/tokens.dart';
 import '../services/training_load_engine.dart';
+import '../l10n/lingua.dart';
 
 /// Condizione e fatica negli ultimi mesi, una linea ciascuna.
 ///
@@ -62,12 +63,12 @@ class LoadChart extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: <Widget>[
-            _Legenda(color: p.accent, label: 'Condizione', spessa: true),
+            _Legenda(color: p.accent, label: tr('Condizione'), spessa: true),
             const SizedBox(width: 16),
-            _Legenda(color: p.orange, label: 'Fatica', spessa: false),
+            _Legenda(color: p.orange, label: tr('Fatica'), spessa: false),
             const Spacer(),
             Text(
-              '${points.length} giorni',
+              tr('{points} giorni', <String, Object?>{'points': points.length}),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
           ],

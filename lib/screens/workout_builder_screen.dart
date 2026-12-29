@@ -8,6 +8,7 @@ import '../providers/workout_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/workout_step_widget.dart';
+import '../l10n/lingua.dart';
 
 /// Editor di allenamenti personalizzati.
 ///
@@ -32,7 +33,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
     super.initState();
     final Workout? existing = widget.existing;
     _nameController =
-        TextEditingController(text: existing?.name ?? 'Nuovo allenamento');
+        TextEditingController(text: existing?.name ?? tr('Nuovo allenamento'));
     _blocks = existing == null
         ? <WorkoutBlock>[]
         : existing.blocks
@@ -63,13 +64,13 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.existing == null
-            ? 'Nuovo allenamento'
-            : 'Modifica allenamento'),
+            ? tr('Nuovo allenamento')
+            : tr('Modifica allenamento')),
         actions: <Widget>[
           TextButton.icon(
             onPressed: _save,
             icon: const Icon(Icons.check),
-            label: const Text('SALVA'),
+            label: Text(tr('SALVA')),
           ),
         ],
       ),
@@ -80,8 +81,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
             TextField(
               controller: _nameController,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Nome allenamento',
+              decoration: InputDecoration(
+                labelText: tr('Nome allenamento'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -94,7 +95,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Un blocco puo essere ripetuto piu volte: imposta le ripetizioni con l\'icona a forma di frecce circolari.',
+                      tr('Un blocco puo essere ripetuto piu volte: imposta le ripetizioni con '
+                          "l'icona a forma di frecce circolari."),
                       style: TextStyle(
                           fontSize: 13, color: scheme.onSurfaceVariant),
                     ),
@@ -103,20 +105,20 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const SectionTitle('Blocchi'),
+            SectionTitle(tr('Blocchi')),
             if (_blocks.isEmpty)
               AppCard(
                 child: Column(
                   children: <Widget>[
                     Text(
-                      'Nessun blocco. Aggiungi il primo per iniziare.',
+                      tr('Nessun blocco. Aggiungi il primo per iniziare.'),
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: _addBlock,
                       icon: const Icon(Icons.add),
-                      label: const Text('Aggiungi blocco'),
+                      label: Text(tr('Aggiungi blocco')),
                     ),
                   ],
                 ),
@@ -144,7 +146,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
               OutlinedButton.icon(
                 onPressed: _addBlock,
                 icon: const Icon(Icons.add),
-                label: const Text('Aggiungi blocco'),
+                label: Text(tr('Aggiungi blocco')),
               ),
               const SizedBox(height: 16),
               AppCard(
@@ -154,7 +156,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Totale: $_totalSteps fasi da eseguire.',
+                        tr('Totale: {totalSteps} fasi da eseguire.', <String, Object?>{'totalSteps': _totalSteps}),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -274,7 +276,7 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
     final String name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Inserisci un nome per l\'allenamento.')),
+        SnackBar(content: Text(tr("Inserisci un nome per l'allenamento."))),
       );
       return;
     }
@@ -285,8 +287,8 @@ class _WorkoutBuilderScreenState extends State<WorkoutBuilderScreen> {
 
     if (cleaned.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Aggiungi almeno una fase prima di salvare.')),
+        SnackBar(
+            content: Text(tr('Aggiungi almeno una fase prima di salvare.'))),
       );
       return;
     }
@@ -323,7 +325,7 @@ class _RepeatDialogState extends State<_RepeatDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Ripetizioni del blocco'),
+      title: Text(tr('Ripetizioni del blocco')),
       content: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: <Widget>[
@@ -346,11 +348,11 @@ class _RepeatDialogState extends State<_RepeatDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annulla'),
+          child: Text(tr('Annulla')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_value),
-          child: const Text('Conferma'),
+          child: Text(tr('Conferma')),
         ),
       ],
     );
@@ -461,13 +463,13 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
             ),
             const SizedBox(height: 16),
             Text(
-              widget.initial == null ? 'Nuova fase' : 'Modifica fase',
+              widget.initial == null ? tr('Nuova fase') : tr('Modifica fase'),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 16),
 
             // ------------------------------------------------- tipo di fase
-            const SectionTitle('Tipo di fase'),
+            SectionTitle(tr('Tipo di fase')),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -483,17 +485,17 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
             const SizedBox(height: 20),
 
             // ------------------------------------------------- obiettivo
-            const SectionTitle('La fase termina per'),
+            SectionTitle(tr('La fase termina per')),
             SegmentedButton<StepGoalType>(
-              segments: const <ButtonSegment<StepGoalType>>[
+              segments: <ButtonSegment<StepGoalType>>[
                 ButtonSegment<StepGoalType>(
                   value: StepGoalType.distance,
-                  label: Text('Distanza'),
+                  label: Text(tr('Distanza')),
                   icon: Icon(Icons.straighten),
                 ),
                 ButtonSegment<StepGoalType>(
                   value: StepGoalType.time,
-                  label: Text('Tempo'),
+                  label: Text(tr('Tempo')),
                   icon: Icon(Icons.timer_outlined),
                 ),
               ],
@@ -511,9 +513,9 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
                 inputFormatters: <TextInputFormatter>[
                   FilteringTextInputFormatter.digitsOnly,
                 ],
-                decoration: const InputDecoration(
-                  labelText: 'Distanza in metri',
-                  helperText: 'Esempi: 400, 1000, 2000',
+                decoration: InputDecoration(
+                  labelText: tr('Distanza in metri'),
+                  helperText: tr('Esempi: 400, 1000, 2000'),
                   border: OutlineInputBorder(),
                 ),
               )
@@ -527,8 +529,8 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
                       inputFormatters: <TextInputFormatter>[
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Minuti',
+                      decoration: InputDecoration(
+                        labelText: tr('Minuti'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -541,8 +543,8 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
                       inputFormatters: <TextInputFormatter>[
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      decoration: const InputDecoration(
-                        labelText: 'Secondi',
+                      decoration: InputDecoration(
+                        labelText: tr('Secondi'),
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -557,8 +559,8 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
               contentPadding: EdgeInsets.zero,
               value: _useTarget,
               onChanged: (bool value) => setState(() => _useTarget = value),
-              title: const Text('Ritmo target'),
-              subtitle: const Text('Es. da 4:00 a 4:10 al km'),
+              title: Text(tr('Ritmo target')),
+              subtitle: Text(tr('Es. da 4:00 a 4:10 al km')),
             ),
             if (_useTarget)
               Row(
@@ -567,8 +569,8 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
                     child: TextField(
                       controller: _paceFastController,
                       keyboardType: TextInputType.datetime,
-                      decoration: const InputDecoration(
-                        labelText: 'Piu veloce',
+                      decoration: InputDecoration(
+                        labelText: tr('Piu veloce'),
                         hintText: '4:00',
                         border: OutlineInputBorder(),
                       ),
@@ -579,8 +581,8 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
                     child: TextField(
                       controller: _paceSlowController,
                       keyboardType: TextInputType.datetime,
-                      decoration: const InputDecoration(
-                        labelText: 'Piu lento',
+                      decoration: InputDecoration(
+                        labelText: tr('Piu lento'),
                         hintText: '4:10',
                         border: OutlineInputBorder(),
                       ),
@@ -597,12 +599,12 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
             const SizedBox(height: 20),
             FilledButton(
               onPressed: _submit,
-              child: const Text('CONFERMA FASE'),
+              child: Text(tr('CONFERMA FASE')),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Annulla'),
+              child: Text(tr('Annulla')),
             ),
           ],
         ),
@@ -617,7 +619,7 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
     if (_goalType == StepGoalType.distance) {
       distance = double.tryParse(_distanceController.text.trim()) ?? 0;
       if (distance < 10) {
-        setState(() => _error = 'Inserisci una distanza di almeno 10 metri.');
+        setState(() => _error = tr('Inserisci una distanza di almeno 10 metri.'));
         return;
       }
     } else {
@@ -625,7 +627,7 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
       final int seconds = int.tryParse(_secondsController.text.trim()) ?? 0;
       totalSeconds = minutes * 60 + seconds;
       if (totalSeconds < 10) {
-        setState(() => _error = 'Inserisci una durata di almeno 10 secondi.');
+        setState(() => _error = tr('Inserisci una durata di almeno 10 secondi.'));
         return;
       }
     }
@@ -636,12 +638,12 @@ class _StepEditorSheetState extends State<StepEditorSheet> {
       final double? slow = _parsePace(_paceSlowController.text);
       if (fast == null && slow == null) {
         setState(() =>
-            _error = 'Inserisci almeno un ritmo nel formato minuti:secondi.');
+            _error = tr('Inserisci almeno un ritmo nel formato minuti:secondi.'));
         return;
       }
       if (fast != null && slow != null && fast > slow) {
         setState(() => _error =
-            'Il ritmo piu veloce deve avere un valore minore di quello piu lento.');
+            tr('Il ritmo piu veloce deve avere un valore minore di quello piu lento.'));
         return;
       }
       target = PaceTarget(fastestSecPerKm: fast, slowestSecPerKm: slow);

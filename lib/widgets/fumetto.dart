@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../app/tokens.dart';
 import '../providers/settings_provider.dart';
 import 'omino.dart';
+import '../l10n/lingua.dart';
 
 /// Un fumetto di spiegazione: compare una volta sola su una schermata, la
 /// prima volta che ci si arriva, e indica la cosa di cui parla.
@@ -37,30 +38,29 @@ class Fumetto {
 class Fumetti {
   Fumetti._();
 
-  static const Fumetto forma = Fumetto(
+  static Fumetto get forma => Fumetto(
     chiave: 'forma',
-    titolo: 'Questo è il tuo indice di forma.',
-    testo: 'Lo calcolo dalle gare, dai test e dalle ripetute: le corse lente '
-        'non lo abbassano. Da qui vengono i ritmi del tuo piano.',
+    titolo: tr('Questo è il tuo indice di forma.'),
+    testo: tr('Lo calcolo dalle gare, dai test e dalle ripetute: le corse lente non lo '
+               'abbassano. Da qui vengono i ritmi del tuo piano.'),
     posa: OminoPose.pensa,
   );
 
-  static const Fumetto piano = Fumetto(
+  static Fumetto get piano => Fumetto(
     chiave: 'piano',
-    titolo: 'Vuoi discutere la settimana?',
-    testo: 'Da quest\'icona porti le tue ultime corse in una chat con un\'AI. '
-        'Ne parlate, e la settimana che ti propone la puoi rimettere qui.',
+    titolo: tr('Vuoi discutere la settimana?'),
+    testo: tr("Da quest'icona porti le tue ultime corse in una chat con un'AI. Ne "
+               'parlate, e la settimana che ti propone la puoi rimettere qui.'),
     posa: OminoPose.indica,
     ominoADestra: true,
   );
 
-  static const Fumetto coach = Fumetto(
+  static Fumetto get coach => Fumetto(
     chiave: 'coach',
-    titolo: 'Il giro col coach, in due tocchi.',
-    testo: 'Il primo copia le tue settimane: incollale in ChatGPT o nell\'AI '
-        'che usi e raccontale com\'è andata. Alla fine l\'AI ti scrive la '
-        'settimana nuova: la incolli col secondo, e io la controllo prima di '
-        'metterla nel piano.',
+    titolo: tr('Il giro col coach, in due tocchi.'),
+    testo: tr("Il primo copia le tue settimane: incollale in ChatGPT o nell'AI che usi e "
+               "raccontale com'è andata. Alla fine l'AI ti scrive la settimana nuova: la "
+               'incolli col secondo, e io la controllo prima di metterla nel piano.'),
     posa: OminoPose.saluta,
     ominoADestra: true,
   );
@@ -300,7 +300,7 @@ class _VistaFumetto extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    child: const Text('Capito'),
+                    child: Text(tr('Capito')),
                   ),
                 ),
               ),

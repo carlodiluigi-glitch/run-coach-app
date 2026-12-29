@@ -16,6 +16,8 @@
 /// Stesso passo, significato opposto. Nessun GPS puo' distinguerli.
 library;
 
+import '../l10n/lingua.dart';
+
 /// Scala di fatica percepita, da 1 a 10.
 ///
 /// E' la scala RPE usata in allenamento (una versione compatta della scala di
@@ -31,25 +33,25 @@ class PerceivedEffort {
   static String label(int value) {
     switch (value.clamp(min, max)) {
       case 1:
-        return 'Niente';
+        return tr('Niente');
       case 2:
-        return 'Facilissimo';
+        return tr('Facilissimo');
       case 3:
-        return 'Facile';
+        return tr('Facile');
       case 4:
-        return 'Scorrevole';
+        return tr('Scorrevole');
       case 5:
-        return 'Moderato';
+        return tr('Moderato');
       case 6:
-        return 'Sostenuto';
+        return tr('Sostenuto');
       case 7:
-        return 'Impegnativo';
+        return tr('Impegnativo');
       case 8:
-        return 'Molto duro';
+        return tr('Molto duro');
       case 9:
-        return 'Quasi al limite';
+        return tr('Quasi al limite');
       default:
-        return 'Al limite';
+        return tr('Al limite');
     }
   }
 
@@ -58,22 +60,22 @@ class PerceivedEffort {
     switch (value.clamp(min, max)) {
       case 1:
       case 2:
-        return 'Potresti andare avanti per ore chiacchierando.';
+        return tr('Potresti andare avanti per ore chiacchierando.');
       case 3:
       case 4:
-        return 'Parli a frasi intere senza problemi.';
+        return tr('Parli a frasi intere senza problemi.');
       case 5:
-        return 'Parli, ma a frasi corte.';
+        return tr('Parli, ma a frasi corte.');
       case 6:
-        return 'Qualche parola alla volta.';
+        return tr('Qualche parola alla volta.');
       case 7:
-        return 'Poche parole, e le paghi.';
+        return tr('Poche parole, e le paghi.');
       case 8:
-        return 'Una parola per volta. Contavi i minuti.';
+        return tr('Una parola per volta. Contavi i minuti.');
       case 9:
-        return 'Non parlavi. Volevi che finisse.';
+        return tr('Non parlavi. Volevi che finisse.');
       default:
-        return 'Non avresti retto un minuto in più.';
+        return tr('Non avresti retto un minuto in più.');
     }
   }
 
@@ -110,11 +112,11 @@ extension LegsFeelInfo on LegsFeel {
   String get label {
     switch (this) {
       case LegsFeel.fresh:
-        return 'Leggere';
+        return tr('Leggere');
       case LegsFeel.normal:
-        return 'Normali';
+        return tr('Normali');
       case LegsFeel.heavy:
-        return 'Pesanti';
+        return tr('Pesanti');
     }
   }
 
@@ -146,15 +148,15 @@ extension FeltTemperatureInfo on FeltTemperature {
   String get label {
     switch (this) {
       case FeltTemperature.freddo:
-        return 'Freddo';
+        return tr('Freddo');
       case FeltTemperature.fresco:
-        return 'Fresco';
+        return tr('Fresco');
       case FeltTemperature.mite:
-        return 'Mite';
+        return tr('Mite');
       case FeltTemperature.caldo:
-        return 'Caldo';
+        return tr('Caldo');
       case FeltTemperature.moltoCaldo:
-        return 'Molto caldo';
+        return tr('Molto caldo');
     }
   }
 
@@ -183,15 +185,15 @@ extension RunSatisfactionInfo on RunSatisfaction {
   String get label {
     switch (this) {
       case RunSatisfaction.benissimo:
-        return 'Benissimo';
+        return tr('Benissimo');
       case RunSatisfaction.bene:
-        return 'Bene';
+        return tr('Bene');
       case RunSatisfaction.cosiCosi:
-        return 'Così così';
+        return tr('Così così');
       case RunSatisfaction.male:
-        return 'Male';
+        return tr('Male');
       case RunSatisfaction.malissimo:
-        return 'Malissimo';
+        return tr('Malissimo');
     }
   }
 

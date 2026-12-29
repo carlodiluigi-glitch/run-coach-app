@@ -5,6 +5,7 @@ import '../models/workout_step.dart';
 import '../models/lap.dart';
 import '../utils/formatters.dart';
 import 'workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// Elenco dei parziali.
 ///
@@ -45,7 +46,7 @@ class LapTable extends StatelessWidget {
         ),
         padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
         child: Text(
-          'Nessun parziale registrato.',
+          tr('Nessun parziale registrato.'),
           style: AppText.body.copyWith(color: p.inkFaint),
         ),
       );
@@ -99,7 +100,10 @@ class _LapRow extends StatelessWidget {
   bool get _isRecovery {
     final String? label = lap.stepLabel;
     if (label == null) return false;
-    return label.toLowerCase().startsWith('recupero');
+    // I giri si salvano con il nome della fase nella lingua del momento:
+    // nello storico ci possono essere tutte e due.
+    final String l = label.toLowerCase();
+    return l.startsWith('recupero') || l.startsWith('recovery');
   }
 
   static Color? _colore(String? kind) {
@@ -150,7 +154,7 @@ class _LapRow extends StatelessWidget {
                   children: <Widget>[
                     Flexible(
                       child: Text(
-                        (step ?? 'Giro ${lap.number}').toUpperCase(),
+                        (step ?? tr('Giro {number}', <String, Object?>{'number': lap.number})).toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.label.copyWith(color: headingColor),
