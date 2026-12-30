@@ -303,3 +303,103 @@ Quell'indirizzo va incollato nella Play Console, in *Informativa sulla privacy*.
    sblocco da sviluppatore.
 6. **Test chiuso**: 12 persone iscritte per 14 giorni consecutivi.
 7. **Richiesta di accesso alla produzione**, con il modulo in tre parti.
+
+---
+
+## In inglese (English - United States)
+
+Da aggiungere nella Play Console come traduzione della scheda: **Presenza
+nello store → Scheda dello store principale → Gestisci traduzioni → Aggiungi
+traduzioni → Inglese (Stati Uniti) – en-US**. Poi si incollano i tre testi qui
+sotto. I paragrafi della descrizione sono su una riga sola apposta: il Play
+Store mostra gli "a capo" così come sono.
+
+### App name (30)
+
+```
+Falcata: Running Coach
+```
+
+22 caratteri.
+
+### Short description (80)
+
+```
+A running plan built on your real week, with paces from your fitness.
+```
+
+69 caratteri.
+
+### Full description (4000)
+
+```
+Falcata is a running coach that works with the phone you already have. No watch to buy, no subscription, no account.
+
+A PLAN BUILT ON YOUR WEEK, NOT ON A TYPICAL WEEK
+
+Most training plans are written for people with free weekends: quality on Tuesday and Thursday, long run on Sunday. If you work shifts, in hospitality or healthcare, your week is the other way round.
+
+In Falcata you say how many minutes you have, day by day. The plan takes it from there: the long run goes where you have the most time, quality never falls the day before the long run or twice in a row, and no session asks for more time than you have. If your shifts change this week, you change the days of that week only: the others stay as they are.
+
+PACES FROM YOUR CURRENT FITNESS
+
+Falcata looks at the runs you have recorded and works out where your fitness is today. From that number come the paces of every session - easy, threshold, intervals - and race predictions for 5 km, 10 km, half and full marathon.
+
+It always tells you what it based this on: which runs, how much it trusts them, and when it does not have enough data it says so instead of guessing.
+
+HOW MUCH LOAD YOU ARE TAKING ON
+
+Ten easy kilometres and ten kilometres of intervals are the same line in a diary and two very different things in your legs. Falcata measures effort, not just kilometres: what a session cost you, how much fatigue you still carry, how fit you are, and whether you are loading faster than your body can adapt.
+
+In the morning it asks how you slept and how your legs feel, and tells you whether today is a day to push or to keep it easy.
+
+A VOICE IN YOUR EAR
+
+Pace, distance and laps out loud at every kilometre. Intervals guided step by step, with your target pace. Works on the treadmill too, with the speed of the belt.
+
+YOUR RUN IS NOT LOST
+
+The number one cause of runs lost halfway is not the GPS: it is Android closing apps to save battery. Falcata writes the run to storage every fifteen seconds, so even if the phone closes it you do not lose anything. And if the signal disappears for more than half a minute, it tells you while you run.
+
+There is also a guide explaining, brand by brand, where to find the setting to change: on Xiaomi, Huawei, Samsung and Oppo it has a different name and sits in a different place.
+
+WHAT'S INSIDE
+
+• GPS recording with the screen off, automatic laps, voice coach
+• Voice-guided interval workouts with target pace
+• Treadmill runs, with speed cues and distance correction
+• Heart rate strap support (Bluetooth), zones and heart rate recovery
+• Route and elevation, with an optional map
+• Personal bests over every distance, monthly statistics
+• Training plan with phases, recovery weeks and races in the calendar
+• Fitness index, training paces, race predictions
+• Load, fatigue, fitness, morning readiness
+• Strength for runners: bodyweight sessions at home, guided by voice
+• Shoe tracking, kilometres or miles, Italian or English
+• Import from GPX, TCX and FIT (Strava, Garmin, Polar, Suunto)
+
+FREE AND PAID
+
+Recording runs, interval workouts, the voice coach, records, statistics, route and elevation are free and stay free.
+
+The training plan, the paces worked out from your fitness and the load engine are unlocked with a one-time purchase. Once, not a subscription.
+
+YOUR DATA STAYS ON YOUR PHONE
+
+No account, no server, no sign-up. Your runs are stored on the phone and are not sent anywhere.
+
+The only feature that uses the internet is the map under the route, and it is off until you turn it on. Even when it is on, all that is sent is "give me the map tile for this area": no run, no recorded position and no name ever leaves the phone. Everything else works in airplane mode.
+```
+
+3698 caratteri.
+
+### Privacy policy
+
+La pagina inglese è [`docs/privacy-en.html`](../docs/privacy-en.html), e le
+due pagine hanno in alto il link per passare dall'una all'altra. Nella Play
+Console l'indirizzo dell'informativa è uno solo e resta quello italiano: chi
+legge in inglese tocca "English" in cima.
+
+```
+https://carlodiluigi-glitch.github.io/run-coach-app/privacy-en.html
+```

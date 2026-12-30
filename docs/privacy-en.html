@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falcata — Privacy policy</title>
+<style>
+  :root{
+    --bg:#E8E4E1; --sur:#FBFAF9; --ink:#1A1718; --soft:#5B5558;
+    --faint:#8A8286; --sep:#D6D0CD; --acc:#E02047;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000; --sur:#1C1C1E; --ink:#fff; --soft:#AEAEB2;
+      --faint:#8E8E93; --sep:#38383A; --acc:#FF375F;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:28px 16px 64px;
+  }
+  main{max-width:720px;margin:0 auto}
+  h1{font-size:30px;line-height:1.15;letter-spacing:-.6px;margin-bottom:6px}
+  .sub{color:var(--faint);font-size:14px;margin-bottom:28px}
+  h2{font-size:19px;margin:30px 0 10px;letter-spacing:-.2px}
+  p{color:var(--soft);margin-bottom:12px}
+  .card{
+    background:var(--sur);border-radius:14px;padding:18px 20px;margin:18px 0;
+  }
+  .big{
+    font-size:21px;font-weight:700;color:var(--ink);line-height:1.35;
+  }
+  ul{margin:8px 0 12px 20px;color:var(--soft)}
+  li{margin-bottom:6px}
+  strong{color:var(--ink)}
+  footer{
+    margin-top:38px;padding-top:18px;border-top:1px solid var(--sep);
+    color:var(--faint);font-size:14px;
+  }
+  a{color:var(--acc)}
+  .lang{font-size:14px;margin-bottom:18px}
+</style>
+</head>
+<body>
+<main>
+
+  <div class="lang"><a href="privacy.html">Italiano</a> · <strong>English</strong></div>
+
+  <h1>Privacy policy</h1>
+  <div class="sub">Falcata — updated 30 December 2026</div>
+
+  <div class="card">
+    <p class="big">Falcata collects nothing, has no server, and unless you
+    turn the map on it sends nothing to anyone.</p>
+    <p style="margin-top:12px;margin-bottom:0">Everything you record stays on
+    your phone. The person who makes the app cannot see your runs, does not
+    know you exist and has no way of finding out.</p>
+  </div>
+
+  <h2>The internet is only used for the map, and the map is off</h2>
+  <p>Up to version 2.21 Falcata did not even ask for permission to access the
+  internet. From 2.22 it asks for it for <strong>one thing only</strong>: the
+  real map under the route of your runs. The map is <strong>off until you
+  turn it on</strong>, in Settings → Map.</p>
+  <p>With the map off, Falcata does not open any connection.</p>
+  <p>With the map on, when you open a run Falcata downloads the map images of
+  that area from <a href="https://www.tomtom.com/privacy/">TomTom</a> (at most
+  24 tiles). To know which ones to ask for, the request contains the tile
+  number, that is the approximate area of the run, and the phone's internet
+  address, like any request on the network. <strong>The route, the times, your
+  name and everything else never leave the phone.</strong> Downloaded tiles stay
+  on the phone: opening the same run again does not ask for anything.</p>
+
+  <h2>What stays on your phone</h2>
+  <p>In the app's private storage, in files that only Falcata can read:</p>
+  <ul>
+    <li>recorded runs: route, distance, times, splits, elevation, steps and,
+    if you use a heart rate strap, your heart rate;</li>
+    <li>your name, if you chose to give it, and the data you enter yourself
+        (personal bests, shoes, training plan, strength sessions);</li>
+    <li>your answers to the morning check-in: sleep, legs, motivation, pain;</li>
+    <li>your settings.</li>
+  </ul>
+  <p>When you uninstall the app, Android deletes all of this. That is why
+  there is the backup copy: you write it wherever you like — phone, USB stick,
+  your own cloud service — and read it back from there. You manage that file;
+  it never goes through us.</p>
+  <p>In addition, if <strong>Google backup</strong> is on in your phone's
+  settings, Android copies these files to your Google Drive space, encrypted,
+  and restores them when you install Falcata on a new phone with the same
+  account. This is an Android and Google service, not ours: we never see that
+  data. The copy does not include the map tiles or the run you are recording.
+  You can turn backup off in the phone's settings.</p>
+
+  <h2>The text for the coach</h2>
+  <p>Falcata can prepare a text with your last two weeks of training, to
+  discuss with an AI chat of your choice. The app does not send it anywhere:
+  it is copied to the clipboard only when you press the button, and it leaves
+  the phone only if you paste it yourself. What happens to it after that
+  depends on the service you paste it into.</p>
+
+  <h2>If the app closes because of an error</h2>
+  <p>If Falcata closes unexpectedly, it writes the technical error, the app
+  version and the phone model on the phone. When you reopen it, it asks
+  whether you want to send this report: if you say yes, Android's share panel
+  opens and you send it yourself, to whom and how you want. If you say no, it
+  is deleted. The report contains no runs and no positions, and it is never
+  sent on its own.</p>
+
+  <h2>Location</h2>
+  <p>Falcata asks for permission to access your precise location, because a
+  run cannot be measured without GPS. Location is used only while you are
+  recording, to calculate distance, pace and route, and it stays on the phone
+  together with the run.</p>
+  <p>It is not sent to anyone, not used for advertising and not shared with
+  third parties. The only exception is the map, if you turn it on: TomTom
+  receives the approximate area of the run, as explained above, and never the
+  route. Falcata does <strong>not</strong> ask for background location access
+  ("Allow all the time").</p>
+
+  <h2>The step sensor</h2>
+  <p>To measure cadence, Falcata asks to read the phone's step counter. It is
+  used only for that: the number of steps stays in the run, like everything
+  else. If you deny the permission, the app works anyway, without cadence.</p>
+
+  <h2>The heart rate strap</h2>
+  <p>If you connect a heart rate strap, Falcata uses Bluetooth to find it and
+  read your heart rate. The "Nearby devices" permission is used only for this:
+  the search is declared as not using location. Your heart rate stays in the
+  run, on the phone, like everything else.</p>
+
+  <h2>No account, no tracking, no advertising</h2>
+  <ul>
+    <li>There is no sign-up and no login.</li>
+    <li>There are no analytics tools, usage statistics or advertising
+        identifiers.</li>
+    <li>There are no third-party libraries that collect data.</li>
+    <li>Nothing is sold, transferred or shared, because there is nothing to
+        transfer.</li>
+  </ul>
+
+  <h2>The purchase</h2>
+  <p>Falcata is unlocked with a one-time purchase. Payment is handled entirely
+  by Google Play: card details never pass through the app and we never see
+  them. Falcata receives from Google only the answer "this device has
+  purchased", and keeps it on the phone.</p>
+
+  <h2>Children</h2>
+  <p>Falcata is not aimed at children and does not collect data from anyone,
+  whatever their age.</p>
+
+  <h2>If something changes</h2>
+  <p>If a future version ever used the internet for anything other than the
+  map, this page would be updated first, and it would also be stated clearly
+  inside the app.</p>
+
+  <h2>Contact</h2>
+  <p>For any question about this policy:
+  <a href="mailto:carlodiluigi@gmail.com">carlodiluigi@gmail.com</a></p>
+
+  <footer>
+    Falcata — created by Carlo Di Luigi.<br>
+    Data controller: Carlo Di Luigi, carlodiluigi@gmail.com.
+  </footer>
+
+</main>
+</body>
+</html>
