@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/workout.dart';
 import '../models/workout_step.dart';
 import '../services/storage_service.dart';
+import '../l10n/lingua.dart';
 
 /// Stato della libreria di allenamenti programmati.
 class WorkoutProvider extends ChangeNotifier {
@@ -57,7 +58,7 @@ class WorkoutProvider extends ChangeNotifier {
 
   Future<void> duplicate(Workout workout) async {
     final Workout copy = Workout(
-      name: '${workout.name} (copia)',
+      name: tr('{name} (copia)', <String, Object?>{'name': workout.name}),
       note: workout.note,
       blocks: workout.blocks
           .map((WorkoutBlock b) => WorkoutBlock(
@@ -77,7 +78,7 @@ class WorkoutProvider extends ChangeNotifier {
   /// aggiungerlo dal pulsante dedicato nella libreria.
   static Workout sampleIntervalWorkout() => Workout(
         name: '10 x 400 m',
-        note: 'Esempio: riscaldamento, ripetute, defaticamento.',
+        note: tr('Esempio: riscaldamento, ripetute, defaticamento.'),
         blocks: <WorkoutBlock>[
           WorkoutBlock(
             repeat: 1,

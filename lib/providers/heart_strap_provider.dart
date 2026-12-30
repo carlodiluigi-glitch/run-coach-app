@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../services/heart_rate.dart';
 import '../services/storage_service.dart';
+import '../l10n/lingua.dart';
 
 /// A che punto e' la fascia.
 enum StrapState {
@@ -139,7 +140,7 @@ class HeartStrapProvider extends ChangeNotifier {
       final Object? j = jsonDecode(raw);
       if (j is Map<String, dynamic> && j['id'] is String) {
         _savedId = j['id'] as String;
-        _savedName = j['name'] as String? ?? 'Fascia cardio';
+        _savedName = j['name'] as String? ?? tr('Fascia cardio');
       }
     } catch (_) {
       // Un file rovinato vuol dire solo "nessuna fascia": si ricerca.
@@ -199,7 +200,7 @@ class HeartStrapProvider extends ChangeNotifier {
         if (id == null) break;
         _found[id] = FoundStrap(
           id: id,
-          name: e['name'] as String? ?? 'Fascia cardio',
+          name: e['name'] as String? ?? tr('Fascia cardio'),
           rssi: (e['rssi'] as num?)?.toInt(),
         );
         notifyListeners();

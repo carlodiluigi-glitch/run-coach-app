@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/tokens.dart';
 import '../models/license.dart';
 import '../widgets/app_card.dart';
+import '../l10n/lingua.dart';
 
 /// Cosa c'e' dentro Falcata completa, e quanto costa.
 ///
@@ -29,7 +30,7 @@ class UnlockScreen extends StatelessWidget {
         Feature.values.where((Feature f) => !f.isFree).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Falcata completa')),
+      appBar: AppBar(title: Text(tr('Falcata completa'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -44,24 +45,23 @@ class UnlockScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Un allenatore, non un contachilometri',
+                    tr('Un allenatore, non un contachilometri'),
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Tutto quello che fa una normale app di corsa, in Falcata '
-                    'è gratis e resta gratis. Si paga solo la parte che le '
-                    'altre non hanno: il piano che si scrive sui giorni che hai '
-                    'davvero, i passi calcolati sulla tua forma di adesso, e il '
-                    'conto di quanto ti stai caricando.\n\n'
-                    'Una volta sola. Nessun abbonamento.',
+                    tr('Tutto quello che fa una normale app di corsa, in Falcata è gratis e resta '
+                        'gratis. Si paga solo la parte che le altre non hanno: il piano che si '
+                        'scrive sui giorni che hai davvero, i passi calcolati sulla tua forma di '
+                        'adesso, e il conto di quanto ti stai caricando.\n\nUna volta sola. Nessun '
+                        'abbonamento.'),
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
               ),
             ),
 
-            const SectionTitle('Gratis, per sempre'),
+            SectionTitle(tr('Gratis, per sempre')),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +72,7 @@ class UnlockScreen extends StatelessWidget {
               ),
             ),
 
-            const SectionTitle('Con Falcata completa'),
+            SectionTitle(tr('Con Falcata completa')),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,10 +93,9 @@ class UnlockScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Falcata non è ancora sul Play Store, quindi per ora '
-                        'hai tutto aperto. Quando ci sarà, questa schermata '
-                        'avrà il pulsante per comprare: '
-                        '${LicenseState.priceLabel}, una volta sola.',
+                        tr('Falcata non è ancora sul Play Store, quindi per ora hai tutto aperto. '
+                            'Quando ci sarà, questa schermata avrà il pulsante per comprare: '
+                            '{priceLabel}, una volta sola.', <String, Object?>{'priceLabel': LicenseState.priceLabel}),
                         style: AppText.body.copyWith(color: p.inkSoft),
                       ),
                     ),
@@ -113,7 +112,7 @@ class UnlockScreen extends StatelessWidget {
                     foregroundColor: p.onAccent,
                   ),
                   child: Text(
-                    'Sblocca tutto - ${LicenseState.priceLabel}',
+                    tr('Sblocca tutto - {priceLabel}', <String, Object?>{'priceLabel': LicenseState.priceLabel}),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -124,9 +123,9 @@ class UnlockScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 10),
                 child: Text(
-                  'Pagamento una volta sola, gestito dal Play Store. Niente '
-                  'rinnovi, niente scadenze. Se cambi telefono lo riprendi '
-                  'con lo stesso account Google, senza ripagare.',
+                  tr('Pagamento una volta sola, gestito dal Play Store. Niente rinnovi, niente '
+                      'scadenze. Se cambi telefono lo riprendi con lo stesso account Google, '
+                      'senza ripagare.'),
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
@@ -135,10 +134,9 @@ class UnlockScreen extends StatelessWidget {
             const SizedBox(height: 22),
             AppCard(
               child: Text(
-                'Le corse che hai registrato restano tue in ogni caso. Non '
-                'esiste nessuna condizione in cui Falcata smette di farti '
-                'vedere il tuo archivio: sono allenamenti che hai fatto tu, '
-                'non contenuti in prestito.',
+                tr('Le corse che hai registrato restano tue in ogni caso. Non esiste nessuna '
+                    'condizione in cui Falcata smette di farti vedere il tuo archivio: sono '
+                    'allenamenti che hai fatto tu, non contenuti in prestito.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),

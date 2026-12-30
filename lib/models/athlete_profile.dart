@@ -14,6 +14,7 @@
 library;
 
 import 'estimate.dart';
+import '../l10n/lingua.dart';
 
 /// Sesso biologico. Facoltativo: serve solo alla stima della frequenza
 /// cardiaca massima quando non e' misurata, e a niente altro.
@@ -23,11 +24,11 @@ extension AthleteSexInfo on AthleteSex {
   String get label {
     switch (this) {
       case AthleteSex.unspecified:
-        return 'Preferisco non dirlo';
+        return tr('Preferisco non dirlo');
       case AthleteSex.female:
-        return 'Femmina';
+        return tr('Femmina');
       case AthleteSex.male:
-        return 'Maschio';
+        return tr('Maschio');
     }
   }
 
@@ -144,7 +145,7 @@ class AthleteProfile {
       confidence: 0.3,
       source: EstimateSource.derived,
       updatedAt: DateTime.now(),
-      note: 'Stimata dall\'età: può sbagliare di dieci battiti.',
+      note: tr("Stimata dall'età: può sbagliare di dieci battiti."),
     );
   }
 
@@ -209,26 +210,26 @@ class AthleteProfile {
     final List<String> reasons = <String>[];
     final int? years = age;
     if (years != null && years >= 40) {
-      reasons.add('a $years anni il recupero è più lento');
+      reasons.add(tr('a {years} anni il recupero è più lento', <String, Object?>{'years': years}));
     }
     final int? experience = runningYears;
     if (experience == null) {
-      reasons.add('non so da quanto corri');
+      reasons.add(tr('non so da quanto corri'));
     } else if (experience < 3) {
-      reasons.add('corri da $experience ${experience == 1 ? 'anno' : 'anni'}: '
-          'tendini e ossa si adattano più lentamente dei muscoli');
+      reasons.add(tr('corri da {experience} {experience2}: tendini e ossa si adattano più '
+                      'lentamente dei muscoli', <String, Object?>{'experience': experience, 'experience2': experience == 1 ? tr('anno') : tr('anni')}));
     } else if (experience >= 8) {
-      reasons.add('$experience anni di corsa sono una base solida');
+      reasons.add(tr('{experience} anni di corsa sono una base solida', <String, Object?>{'experience': experience}));
     }
     final int? stop = inactiveSinceWeeks;
     if (stop != null && stop >= 2) {
-      reasons.add('hai ripreso da poco dopo $stop settimane di stop');
+      reasons.add(tr('hai ripreso da poco dopo {stop} settimane di stop', <String, Object?>{'stop': stop}));
     }
 
     if (reasons.isEmpty) {
-      return 'Progressione standard.';
+      return tr('Progressione standard.');
     }
-    return 'Progressione calibrata perché ${reasons.join('; ')}.';
+    return tr('Progressione calibrata perché {join}.', <String, Object?>{'join': reasons.join('; ')});
   }
 
   AthleteProfile copyWith({

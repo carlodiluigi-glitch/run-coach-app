@@ -1,3 +1,4 @@
+import '../l10n/lingua.dart';
 import '../models/athlete_profile.dart';
 import '../models/daily_checkin.dart';
 import '../models/effort.dart';
@@ -78,6 +79,18 @@ class CoachExport {
     b.writeln('FALCATA - DATI PER IL COACH');
     b.writeln('Esportati il ${_data(now)} alle ${_ora(now)}.');
     b.writeln();
+    // L'app in inglese: i dati e le istruzioni restano in italiano (l'AI li
+    // legge comunque, e il blocco di risposta deve restare uguale perche'
+    // Falcata lo legge), ma con l'atleta si parla in inglese.
+    if (Lingua.inglese) {
+      b.writeln('NOTE FOR THE COACH: the athlete uses Falcata in English. '
+          'Talk to them in English. The data and the instructions below are '
+          'in Italian: read them as they are. In the block at the end keep '
+          'the keys and the allowed values exactly as written, in Italian, '
+          'because the app reads them; write "motivo", "titolo" and '
+          '"sensazioni" in English.');
+      b.writeln();
+    }
     b.writeln('Legenda: [misurato] = GPS, cronometro o contapassi. '
         '[dichiarato] = detto dall\'atleta. [calcolato] = ricavato dall\'app. '
         '"non noto" = il dato non c\'è: non va stimato.');

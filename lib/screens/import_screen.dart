@@ -13,6 +13,7 @@ import '../services/native_bridge.dart';
 import '../services/run_file_import.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
+import '../l10n/lingua.dart';
 
 /// Portare dentro le corse che hai gia' fatto.
 ///
@@ -70,7 +71,7 @@ class _ImportScreenState extends State<ImportScreen> {
     final ImportTally? conto = _conto;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Importa ed esporta')),
+      appBar: AppBar(title: Text(tr('Importa ed esporta'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -85,21 +86,19 @@ class _ImportScreenState extends State<ImportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Se corri già da prima',
+                    tr('Se corri già da prima'),
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Falcata ricava la tua forma, i ritmi di allenamento e il '
-                    'volume di partenza del piano dalle corse che ha in '
-                    'archivio. Appena installata non ne ha nessuna, e per '
-                    'qualche settimana non può dirti granché.\n\n'
-                    'Se hai le tue corse in file GPX, TCX o FIT - Strava, '
-                    'Garmin, Polar, Suunto e quasi tutti li esportano così - '
-                    'portale dentro e l\'app parte sapendo chi sei.\n\n'
-                    'Puoi sceglierne tanti insieme, oppure lo zip con '
-                    'l\'archivio completo che Garmin ti manda per email: '
-                    'leggo io tutto quello che c\'è dentro.',
+                    tr('Falcata ricava la tua forma, i ritmi di allenamento e il volume di '
+                        'partenza del piano dalle corse che ha in archivio. Appena installata non '
+                        'ne ha nessuna, e per qualche settimana non può dirti granché.\n\nSe hai le '
+                        'tue corse in file GPX, TCX o FIT - Strava, Garmin, Polar, Suunto e quasi '
+                        "tutti li esportano così - portale dentro e l'app parte sapendo chi "
+                        "sei.\n\nPuoi sceglierne tanti insieme, oppure lo zip con l'archivio "
+                        "completo che Garmin ti manda per email: leggo io tutto quello che c'è "
+                        'dentro.'),
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
@@ -120,8 +119,8 @@ class _ImportScreenState extends State<ImportScreen> {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     _lavorando
-                        ? (_progresso ?? 'Leggo...')
-                        : 'Scegli i file (GPX, TCX, FIT o ZIP)',
+                        ? (_progresso ?? tr('Leggo...'))
+                        : tr('Scegli i file (GPX, TCX, FIT o ZIP)'),
                   ),
                 ),
               ),
@@ -133,14 +132,14 @@ class _ImportScreenState extends State<ImportScreen> {
                   onPressed: _fermati
                       ? null
                       : () => setState(() => _fermati = true),
-                  child: Text(_fermati ? 'Mi fermo...' : 'Fermati qui'),
+                  child: Text(_fermati ? tr('Mi fermo...') : tr('Fermati qui')),
                 ),
               ),
             ],
 
             // ------------------------------------------- cosa ho trovato
             if (conto != null) ...<Widget>[
-              const SectionTitle('Cosa ho trovato'),
+              SectionTitle(tr('Cosa ho trovato')),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,7 +172,7 @@ class _ImportScreenState extends State<ImportScreen> {
                         ),
                       if (_nuove.length > 5)
                         Text(
-                          '... e altre ${_nuove.length - 5}',
+                          tr('... e altre {nuove}', <String, Object?>{'nuove': _nuove.length - 5}),
                           style: AppText.caption.copyWith(color: p.inkFaint),
                         ),
                       const SizedBox(height: 14),
@@ -187,10 +186,10 @@ class _ImportScreenState extends State<ImportScreen> {
                           ),
                           child: Text(
                             _lavorando
-                                ? (_progresso ?? 'Aggiungo...')
+                                ? (_progresso ?? tr('Aggiungo...'))
                                 : _nuove.length == 1
-                                    ? 'Aggiungi questa corsa'
-                                    : 'Aggiungi ${_nuove.length} corse',
+                                    ? tr('Aggiungi questa corsa')
+                                    : tr('Aggiungi {nuove} corse', <String, Object?>{'nuove': _nuove.length}),
                           ),
                         ),
                       ),
@@ -224,16 +223,15 @@ class _ImportScreenState extends State<ImportScreen> {
             ],
 
             // ------------------------------------------------ esportare
-            const SectionTitle('Portale fuori'),
+            SectionTitle(tr('Portale fuori')),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Tutte le corse insieme, in GPX: si caricano su Garmin '
-                    'Connect, Strava o qualunque altra app. Le corse senza '
-                    'GPS (tapis roulant, inserite a mano) non hanno un '
-                    'percorso da esportare e restano fuori.',
+                    tr('Tutte le corse insieme, in GPX: si caricano su Garmin Connect, Strava o '
+                        'qualunque altra app. Le corse senza GPS (tapis roulant, inserite a mano) '
+                        'non hanno un percorso da esportare e restano fuori.'),
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                   const SizedBox(height: 14),
@@ -252,8 +250,8 @@ class _ImportScreenState extends State<ImportScreen> {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           _esportando
-                              ? (_progressoExport ?? 'Preparo...')
-                              : 'Esporta tutto in un file ZIP',
+                              ? (_progressoExport ?? tr('Preparo...'))
+                              : tr('Esporta tutto in un file ZIP'),
                         ),
                       ),
                     ),
@@ -266,9 +264,9 @@ class _ImportScreenState extends State<ImportScreen> {
                           ? null
                           : () => _esporta('folder'),
                       icon: const Icon(Icons.folder_outlined, size: 19),
-                      label: const FittedBox(
+                      label: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Esporta in una cartella, un file per corsa'),
+                        child: Text(tr('Esporta in una cartella, un file per corsa')),
                       ),
                     ),
                   ),
@@ -301,15 +299,12 @@ class _ImportScreenState extends State<ImportScreen> {
             const SizedBox(height: 22),
             AppCard(
               child: Text(
-                'La distanza delle corse importate viene ricalcolata con lo '
-                'stesso metodo che Falcata usa durante una corsa, non copiata '
-                'dal file: così una corsa importata e una registrata si '
-                'possono confrontare. Pedalate, camminate, tapis roulant e '
-                'tracce in macchina vengono riconosciute e lasciate fuori; '
-                'la stessa corsa in due file diversi entra una volta sola.\n\n'
-                'Hai ${attivita.activities.length} '
-                '${attivita.activities.length == 1 ? 'corsa' : 'corse'} in '
-                'archivio adesso.',
+                tr('La distanza delle corse importate viene ricalcolata con lo stesso metodo '
+                    'che Falcata usa durante una corsa, non copiata dal file: così una corsa '
+                    'importata e una registrata si possono confrontare. Pedalate, camminate, '
+                    'tapis roulant e tracce in macchina vengono riconosciute e lasciate fuori; '
+                    'la stessa corsa in due file diversi entra una volta sola.\n\nHai {attivita} '
+                    '{attivita2} in archivio adesso.', <String, Object?>{'attivita': attivita.activities.length, 'attivita2': attivita.activities.length == 1 ? tr('corsa') : tr('corse')}),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -335,9 +330,8 @@ class _ImportScreenState extends State<ImportScreen> {
       setState(() {
         _lavorando = false;
         _esito = nomi == null
-            ? 'Nessun file scelto.'
-            : 'In quello che hai scelto non ho trovato file di corse '
-                '(GPX, TCX o FIT).';
+            ? tr('Nessun file scelto.')
+            : tr('In quello che hai scelto non ho trovato file di corse (GPX, TCX o FIT).');
         _esitoBuono = false;
       });
       return;
@@ -349,8 +343,8 @@ class _ImportScreenState extends State<ImportScreen> {
     for (int i = 0; i < nomi.length; i++) {
       if (_fermati) break;
       setState(() => _progresso = nomi.length == 1
-          ? 'Leggo il file...'
-          : 'Leggo ${i + 1} di ${nomi.length}...');
+          ? tr('Leggo il file...')
+          : tr('Leggo {i} di {nomi}...', <String, Object?>{'i': i + 1, 'nomi': nomi.length}));
       final Uint8List? bytes = await _native.readRunFile(i);
       if (!mounted) return;
       if (bytes == null || bytes.isEmpty) {
@@ -361,7 +355,7 @@ class _ImportScreenState extends State<ImportScreen> {
       try {
         r = await compute(_leggiFile, <Object>[bytes, nomi[i]]);
       } catch (_) {
-        r = GpxResult.failed('${nomi[i]} non si è potuto leggere.');
+        r = GpxResult.failed(tr('{nomi} non si è potuto leggere.', <String, Object?>{'nomi': nomi[i]}));
       }
       if (!mounted) return;
       conto.aggiungi(r);
@@ -377,9 +371,8 @@ class _ImportScreenState extends State<ImportScreen> {
       _conto = conto;
       _nuove = conto.nuoveInOrdine;
       if (fermato) {
-        _esito = 'Ti sei fermato: ho letto ${conto.file} file su '
-            '${nomi.length}. Le corse trovate fin qui le puoi aggiungere lo '
-            'stesso.';
+        _esito = tr('Ti sei fermato: ho letto {file} file su {nomi}. Le corse trovate fin qui '
+                     'le puoi aggiungere lo stesso.', <String, Object?>{'file': conto.file, 'nomi': nomi.length});
         _esitoBuono = true;
       }
     });
@@ -398,7 +391,7 @@ class _ImportScreenState extends State<ImportScreen> {
 
     if (corse.isEmpty) {
       setState(() {
-        _esitoExport = 'Non c\'è nessuna corsa con il GPS da esportare.';
+        _esitoExport = tr("Non c'è nessuna corsa con il GPS da esportare.");
         _esitoExportBuono = false;
       });
       return;
@@ -420,7 +413,7 @@ class _ImportScreenState extends State<ImportScreen> {
     if (!aperto) {
       setState(() {
         _esportando = false;
-        _esitoExport = 'Esportazione annullata.';
+        _esitoExport = tr('Esportazione annullata.');
         _esitoExportBuono = false;
       });
       return;
@@ -432,7 +425,7 @@ class _ImportScreenState extends State<ImportScreen> {
     for (int i = 0; i < corse.length; i++) {
       if (corse.length == 1 || i % 5 == 0 || i == corse.length - 1) {
         setState(() =>
-            _progressoExport = 'Scrivo ${i + 1} di ${corse.length}...');
+            _progressoExport = tr('Scrivo {i} di {corse}...', <String, Object?>{'i': i + 1, 'corse': corse.length}));
       }
       final bool ok = await _native.exportRunsAdd(
         name: nomi[i],
@@ -451,26 +444,25 @@ class _ImportScreenState extends State<ImportScreen> {
     final bool chiuso = await _native.exportRunsEnd();
     if (!mounted) return;
 
-    final String quante = scritte == 1 ? '1 corsa' : '$scritte corse';
+    final String quante = scritte == 1 ? tr('1 corsa') : tr('{scritte} corse', <String, Object?>{'scritte': scritte});
     final String dove = modo == 'zip'
-        ? 'Lo zip si apre sul computer; poi su Garmin Connect ("Importa '
-            'dati") o su Strava ("Carica attività") scegli i file tutti '
-            'insieme.'
-        : 'Su Garmin Connect ("Importa dati") o su Strava ("Carica '
-            'attività") puoi sceglierli tutti insieme.';
+        ? tr('Lo zip si apre sul computer; poi su Garmin Connect ("Importa dati") o su '
+              'Strava ("Carica attività") scegli i file tutti insieme.')
+        : tr('Su Garmin Connect ("Importa dati") o su Strava ("Carica attività") puoi '
+              'sceglierli tutti insieme.');
     final List<String> righe = <String>[
-      if (scritte > 0) 'Esportate $quante in GPX. $dove',
-      if (scritte == 0) 'Non sono riuscito a scrivere i file.',
+      if (scritte > 0) tr('Esportate {quante} in GPX. {dove}', <String, Object?>{'quante': quante, 'dove': dove}),
+      if (scritte == 0) tr('Non sono riuscito a scrivere i file.'),
       if (fallite > 0 && scritte > 0)
         fallite == 1
-            ? 'Una non si è potuta scrivere.'
-            : '$fallite non si sono potute scrivere.',
+            ? tr('Una non si è potuta scrivere.')
+            : tr('{fallite} non si sono potute scrivere.', <String, Object?>{'fallite': fallite}),
       if (!chiuso && scritte > 0 && modo == 'zip')
-        'Lo zip potrebbe essere incompleto: riprova.',
+        tr('Lo zip potrebbe essere incompleto: riprova.'),
       if (senzaGps > 0)
         senzaGps == 1
-            ? 'Una corsa senza GPS è rimasta fuori.'
-            : '$senzaGps corse senza GPS sono rimaste fuori.',
+            ? tr('Una corsa senza GPS è rimasta fuori.')
+            : tr('{senzaGps} corse senza GPS sono rimaste fuori.', <String, Object?>{'senzaGps': senzaGps}),
     ];
 
     setState(() {
@@ -494,11 +486,10 @@ class _ImportScreenState extends State<ImportScreen> {
       _nuove = const <RunningActivity>[];
       _esitoBuono = fatte > 0;
       _esito = fatte == 0
-          ? 'Non sono riuscito ad aggiungerle.'
+          ? tr('Non sono riuscito ad aggiungerle.')
           : fatte == 1
-              ? 'Aggiunta 1 corsa. L\'indice di forma si aggiorna da solo.'
-              : 'Aggiunte $fatte corse. L\'indice di forma e i ritmi si '
-                  'aggiornano da soli.';
+              ? tr("Aggiunta 1 corsa. L'indice di forma si aggiorna da solo.")
+              : tr("Aggiunte {fatte} corse. L'indice di forma e i ritmi si aggiornano da soli.", <String, Object?>{'fatte': fatte});
     });
   }
 }

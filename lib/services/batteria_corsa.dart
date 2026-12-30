@@ -1,3 +1,5 @@
+import '../l10n/lingua.dart';
+
 /// La batteria durante la corsa.
 ///
 /// La corsa si salva su disco ogni quindici secondi, quindi un telefono che
@@ -23,16 +25,16 @@ AvvisoBatteria? avvisoBatteria(int? livello, int giaDetta) {
   if (livello == null) return null;
   if (livello <= 5 && giaDetta > 5) {
     return AvvisoBatteria(
-      frase: 'Batteria al $livello per cento. La corsa è salvata: se il '
-          'telefono si spegne, la ritrovi quando lo riaccendi.',
+      frase: tr('Batteria al {livello} per cento. La corsa è salvata: se il telefono si '
+                 'spegne, la ritrovi quando lo riaccendi.', <String, Object?>{'livello': livello}),
       soglia: 5,
       salvaSubito: true,
     );
   }
   if (livello <= 15 && giaDetta > 15) {
     return AvvisoBatteria(
-      frase: 'Batteria al $livello per cento. La corsa si salva da sola, '
-          'non perdi niente.',
+      frase: tr('Batteria al {livello} per cento. La corsa si salva da sola, non perdi '
+                 'niente.', <String, Object?>{'livello': livello}),
       soglia: 15,
       salvaSubito: false,
     );

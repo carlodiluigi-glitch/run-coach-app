@@ -6,6 +6,7 @@ import '../app/tokens.dart';
 import '../models/coach_week.dart';
 import '../models/running_activity.dart';
 import '../models/training_plan.dart';
+import '../models/weekly_availability.dart';
 import '../providers/activity_provider.dart';
 import '../providers/plan_provider.dart';
 import '../services/coach_export.dart';
@@ -13,6 +14,7 @@ import '../services/coach_import.dart';
 import '../utils/giorni.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
+import '../l10n/lingua.dart';
 
 /// "Incolla dal coach": il secondo pezzo del giro.
 ///
@@ -43,7 +45,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
     final ClipboardData? dati = await Clipboard.getData(Clipboard.kTextPlain);
     final String? t = dati?.text;
     if (t == null || t.trim().isEmpty) {
-      _avviso('Negli appunti non c\'è testo. Copia la risposta dell\'AI.');
+      _avviso(tr("Negli appunti non c'è testo. Copia la risposta dell'AI."));
       return;
     }
     _testo.text = t;
@@ -73,13 +75,12 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
   String _perAi() {
     final CoachImportResult? r = _risultato;
     final List<String> righe = <String>[
-      'Falcata non accetta il blocco, per questi motivi:',
+      tr('Falcata non accetta il blocco, per questi motivi:'),
       for (final String e in r?.errors ?? <String>[]) '- $e',
       for (final CoachCheck c in _controlli)
         if (c.blocking) '- ${c.message}',
       '',
-      'Riscrivi il blocco ${CoachExport.inizioBlocco} corretto, nello '
-          'stesso formato.',
+      tr('Riscrivi il blocco {inizioBlocco} corretto, nello stesso formato.', <String, Object?>{'inizioBlocco': CoachExport.inizioBlocco}),
     ];
     return righe.join('\n');
   }
@@ -102,12 +103,12 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
     if (!mounted) return;
     setState(() => _salvando = false);
     if (!ok) {
-      _avviso('Salvataggio non riuscito. Riprova.');
+      _avviso(tr('Salvataggio non riuscito. Riprova.'));
       return;
     }
     _avviso(riepiloghi == 0
-        ? 'Settimana applicata al piano.'
-        : 'Settimana applicata. Salvati $riepiloghi riepiloghi delle corse.');
+        ? tr('Settimana applicata al piano.')
+        : tr('Settimana applicata. Salvati {riepiloghi} riepiloghi delle corse.', <String, Object?>{'riepiloghi': riepiloghi}));
     Navigator.of(context).pop();
   }
 
@@ -133,7 +134,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
             orElse: () => null);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Incolla dal coach')),
+      appBar: AppBar(title: Text(tr('Incolla dal coach'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -142,8 +143,8 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
             if (!piani.hasPlan)
               AppCard(
                 child: Text(
-                  'Serve un piano attivo: la settimana del coach si appoggia '
-                  'sopra le sedute del piano. Crea prima un piano.',
+                  tr('Serve un piano attivo: la settimana del coach si appoggia sopra le sedute '
+                      'del piano. Crea prima un piano.'),
                   style: AppText.body.copyWith(color: p.inkSoft),
                 ),
               )
@@ -154,8 +155,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'La settimana dal ${_data(attiva.from)} è '
-                        'concordata col coach.',
+                        tr('La settimana dal {data} è concordata col coach.', <String, Object?>{'data': _data(attiva.from)}),
                         style: AppText.row.copyWith(color: p.ink),
                       ),
                       const SizedBox(height: 6),
@@ -163,9 +163,9 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                         onPressed: () async {
                           await piani.removeCoachWeek(attiva.from);
                           if (!mounted) return;
-                          _avviso('Tornata la settimana del piano.');
+                          _avviso(tr('Tornata la settimana del piano.'));
                         },
-                        child: const Text('Torna alla settimana del piano'),
+                        child: Text(tr('Torna alla settimana del piano')),
                       ),
                     ],
                   ),
@@ -173,8 +173,8 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                 const SizedBox(height: 16),
               ],
               Text(
-                'Copia la risposta dell\'AI - anche tutta, il blocco lo trovo '
-                'io - e incollala qui.',
+                tr("Copia la risposta dell'AI - anche tutta, il blocco lo trovo io - e "
+                    'incollala qui.'),
                 style: AppText.body.copyWith(color: p.inkSoft),
               ),
               const SizedBox(height: 12),
@@ -187,7 +187,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                     foregroundColor: p.onAccent,
                   ),
                   icon: const Icon(Icons.content_paste_rounded, size: 19),
-                  label: const Text('Incolla e controlla'),
+                  label: Text(tr('Incolla e controlla')),
                 ),
               ),
               const SizedBox(height: 12),
@@ -198,7 +198,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                 style: AppText.caption.copyWith(
                     color: p.ink, fontFamily: 'monospace'),
                 decoration: InputDecoration(
-                  hintText: 'Oppure incolla qui a mano...',
+                  hintText: tr('Oppure incolla qui a mano...'),
                   filled: true,
                   fillColor: p.surface,
                   border: OutlineInputBorder(
@@ -211,13 +211,13 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: _controlla,
-                  child: const Text('Controlla'),
+                  child: Text(tr('Controlla')),
                 ),
               ),
 
               // ------------------------------------------------- errori
               if (r != null && !r.isOk) ...<Widget>[
-                const SectionTitle('Da correggere'),
+                SectionTitle(tr('Da correggere')),
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,14 +236,13 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
 
               // ---------------------------------------- settimana letta
               if (w != null) ...<Widget>[
-                const SectionTitle('La proposta'),
+                SectionTitle(tr('La proposta')),
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        '${w.decisionLabel} · dal ${_data(w.from)} '
-                        'al ${_data(w.to)}',
+                        tr('{decisionLabel} · dal {data} al {data2}', <String, Object?>{'decisionLabel': w.decisionLabel, 'data': _data(w.from), 'data2': _data(w.to)}),
                         style: AppText.title.copyWith(color: p.ink),
                       ),
                       if (w.reason.isNotEmpty) ...<Widget>[
@@ -254,7 +253,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                     ],
                   ),
                 ),
-                const SectionTitle('Giorno per giorno'),
+                SectionTitle(tr('Giorno per giorno')),
                 InsetList(
                   children: <Widget>[
                     for (int g = 0; g < 7; g++)
@@ -262,7 +261,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                   ],
                 ),
                 if (_controlli.isNotEmpty) ...<Widget>[
-                  const SectionTitle('Controlli di Falcata'),
+                  SectionTitle(tr('Controlli di Falcata')),
                   AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,17 +296,16 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 10, left: 4),
                     child: Text(
-                      'Con la settimana arrivano ${r.summaries.length} '
-                      'riepiloghi delle corse: li trovi nelle note di ogni '
-                      'corsa, marcati come scritti dal coach.',
+                      tr('Con la settimana arrivano {r} riepiloghi delle corse: li trovi nelle note '
+                          'di ogni corsa, marcati come scritti dal coach.', <String, Object?>{'r': r.summaries.length}),
                       style: AppText.caption.copyWith(color: p.inkFaint),
                     ),
                   ),
                 const SizedBox(height: 16),
                 if (bloccato) ...<Widget>[
                   Text(
-                    'Prima di confermare vanno corretti i punti in rosso: '
-                    'chiedi all\'AI di spostare le sedute.',
+                    tr("Prima di confermare vanno corretti i punti in rosso: chiedi all'AI di "
+                        'spostare le sedute.'),
                     style: AppText.body.copyWith(color: p.red),
                   ),
                   _copiaPerAi(p),
@@ -319,7 +317,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                           setState(() => _avvisiLetti = v ?? false),
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
-                      title: Text('Ho letto gli avvisi e la voglio lo stesso',
+                      title: Text(tr('Ho letto gli avvisi e la voglio lo stesso'),
                           style: AppText.row.copyWith(color: p.ink)),
                     ),
                   SizedBox(
@@ -334,7 +332,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
                         disabledBackgroundColor: p.separator,
                         disabledForegroundColor: p.inkFaint,
                       ),
-                      child: const Text('Conferma la settimana'),
+                      child: Text(tr('Conferma la settimana')),
                     ),
                   ),
                 ],
@@ -352,10 +350,10 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: _perAi()));
             if (!mounted) return;
-            _avviso('Copiato: incollalo nella chat con l\'AI.');
+            _avviso(tr("Copiato: incollalo nella chat con l'AI."));
           },
           icon: const Icon(Icons.copy_rounded, size: 18),
-          label: const Text('Copia la richiesta di correzione per l\'AI'),
+          label: Text(tr("Copia la richiesta di correzione per l'AI")),
         ),
       );
 
@@ -366,7 +364,7 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
         .toList();
     final List<PlannedSession> prima = piani.baseSessionsOn(giorno);
     final String primaTesto = prima.isEmpty
-        ? 'riposo'
+        ? tr('riposo')
         : prima.map((PlannedSession s) => s.title).join(', ');
 
     return AppListRow(
@@ -374,23 +372,13 @@ class _CoachImportScreenState extends State<CoachImportScreen> {
           '${nuove.isEmpty ? 'riposo' : nuove.map((PlannedSession s) => '${s.kind.label} - ${s.title}').join(', ')}',
       subtitle: <String>[
         for (final PlannedSession s in nuove) s.detail,
-        'Nel piano: $primaTesto',
+        tr('Nel piano: {primaTesto}', <String, Object?>{'primaTesto': primaTesto}),
       ].join('\n'),
       showChevron: false,
     );
   }
 
-  static const List<String> _nomi = <String>[
-    'Lun',
-    'Mar',
-    'Mer',
-    'Gio',
-    'Ven',
-    'Sab',
-    'Dom',
-  ];
-
-  static String _nome(DateTime d) => _nomi[d.weekday - 1];
+  static String _nome(DateTime d) => WeeklyAvailability.dayShort(d.weekday);
 
   static String _data(DateTime d) => '${d.day}/${d.month}';
 }

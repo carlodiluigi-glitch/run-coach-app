@@ -1,5 +1,6 @@
 import '../models/running_activity.dart';
 import 'gps_filter.dart';
+import '../l10n/lingua.dart';
 
 /// Quanto hai salito e quanto hai sceso.
 ///
@@ -278,7 +279,7 @@ class ElevationSummary {
   /// "Pianeggiante", oppure "120 m".
   String get label {
     if (!isKnown) return '--';
-    if (isFlat) return 'Pianeggiante';
+    if (isFlat) return tr('Pianeggiante');
     return '${gainMeters.round()} m';
   }
 }

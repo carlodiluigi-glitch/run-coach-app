@@ -2,6 +2,7 @@ import '../services/heart_rate.dart';
 import 'health_data.dart';
 import 'lap.dart';
 import 'running_activity.dart';
+import '../l10n/lingua.dart';
 
 /// Una corsa in corso, scritta su disco mentre la si registra.
 ///
@@ -116,7 +117,7 @@ class RunSnapshot {
           DateTime.tryParse(json['savedAt'] as String? ?? '') ?? DateTime.now(),
       elapsedSeconds: (json['elapsedSeconds'] as num?)?.toInt() ?? 0,
       distanceMeters: (json['distanceMeters'] as num?)?.toDouble() ?? 0,
-      name: json['name'] as String? ?? 'Corsa recuperata',
+      name: json['name'] as String? ?? tr('Corsa recuperata'),
       type: ActivityTypeLabel.fromStorage(json['type'] as String?),
       workoutId: json['workoutId'] as String?,
       tapis: json['tapis'] as bool? ?? false,

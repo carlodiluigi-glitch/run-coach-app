@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/lingua.dart';
+
 /// Ponte verso il codice nativo Android dell'app (`MainActivity.kt`).
 ///
 /// Serve per le due cose che richiedono l'Activity e che altrimenti
@@ -73,11 +75,11 @@ class NativeBridge {
   }
 
   /// Apre il pannello di condivisione di Android con un testo.
-  Future<bool> condividiTesto(String testo, {String titolo = 'Condividi'}) async {
+  Future<bool> condividiTesto(String testo, {String? titolo}) async {
     try {
       final bool? ok = await _channel.invokeMethod<bool>(
         'condividiTesto',
-        <String, dynamic>{'testo': testo, 'titolo': titolo},
+        <String, dynamic>{'testo': testo, 'titolo': titolo ?? tr('Condividi')},
       );
       return ok ?? false;
     } catch (error) {

@@ -8,6 +8,7 @@ import '../providers/activity_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
+import '../l10n/lingua.dart';
 
 /// Chi sei e cosa hai gia' fatto.
 ///
@@ -54,15 +55,15 @@ class ProfileScreen extends StatelessWidget {
             32,
           ),
           children: <Widget>[
-            Text('Profilo', style: AppText.largeTitle.copyWith(color: p.ink)),
+            Text(tr('Profilo'), style: AppText.largeTitle.copyWith(color: p.ink)),
             const SizedBox(height: 16),
 
             // ------------------------------------------------ i personali
             SectionTitle(
-              'I tuoi personali',
+              tr('I tuoi personali'),
               trailing: TextButton(
                 onPressed: () => _addBest(context, activities, profile),
-                child: const Text('Aggiungi'),
+                child: Text(tr('Aggiungi')),
               ),
             ),
             if (bests.isEmpty)
@@ -75,9 +76,8 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Non ne hai ancora dichiarato nessuno. Finché non '
-                        'lo fai, il motore può andare solo da quello che '
-                        'hai corso con l\'app.',
+                        tr('Non ne hai ancora dichiarato nessuno. Finché non lo fai, il motore può '
+                            "andare solo da quello che hai corso con l'app."),
                         style: AppText.body.copyWith(color: p.inkSoft),
                       ),
                     ),
@@ -101,25 +101,24 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _Note(
               icon: Icons.workspace_premium_outlined,
-              text: 'Una prestazione fatta in gara vale il massimo: in gara '
-                  'ci si spreme davvero. Un test o una prova in allenamento '
-                  'vale un po\' meno, perché quasi nessuno arriva fino in '
-                  'fondo da solo. Metti la data vera: una prestazione di un '
-                  'anno fa pesa poco, ed è giusto così.',
+              text: tr('Una prestazione fatta in gara vale il massimo: in gara ci si spreme '
+                        "davvero. Un test o una prova in allenamento vale un po' meno, perché "
+                        'quasi nessuno arriva fino in fondo da solo. Metti la data vera: una '
+                        'prestazione di un anno fa pesa poco, ed è giusto così.'),
             ),
 
             // --------------------------------------------------- chi sei
-            const SectionTitle('Chi sei'),
+            SectionTitle(tr('Chi sei')),
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Anno di nascita',
+                  title: tr('Anno di nascita'),
                   value: profile.birthYear == null
-                      ? 'Non detto'
+                      ? tr('Non detto')
                       : '${profile.birthYear}',
                   onTap: () => _pickNumber(
                     context,
-                    title: 'Anno di nascita',
+                    title: tr('Anno di nascita'),
                     from: DateTime.now().year - 90,
                     to: DateTime.now().year - 8,
                     current: profile.birthYear,
@@ -132,13 +131,13 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 AppListRow(
-                  title: 'Da quanti anni corri',
+                  title: tr('Da quanti anni corri'),
                   value: profile.runningYears == null
-                      ? 'Non detto'
+                      ? tr('Non detto')
                       : _years(profile.runningYears!),
                   onTap: () => _pickNumber(
                     context,
-                    title: 'Da quanti anni corri',
+                    title: tr('Da quanti anni corri'),
                     from: 0,
                     to: 40,
                     current: profile.runningYears,
@@ -151,14 +150,14 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 AppListRow(
-                  title: 'Peso',
-                  subtitle: 'Serve solo a stimare le calorie',
+                  title: tr('Peso'),
+                  subtitle: tr('Serve solo a stimare le calorie'),
                   value: profile.weightKg == null
-                      ? 'Non detto'
+                      ? tr('Non detto')
                       : '${profile.weightKg!.round()} kg',
                   onTap: () => _pickNumber(
                     context,
-                    title: 'Peso',
+                    title: tr('Peso'),
                     from: 35,
                     to: 150,
                     current: profile.weightKg?.round(),
@@ -174,16 +173,16 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 AppListRow(
-                  title: 'Giorni a settimana',
-                  subtitle: 'Quanti ne hai davvero, non quanti vorresti',
+                  title: tr('Giorni a settimana'),
+                  subtitle: tr('Quanti ne hai davvero, non quanti vorresti'),
                   value: '${profile.availableDays}',
                   onTap: () => _pickNumber(
                     context,
-                    title: 'Giorni a settimana',
+                    title: tr('Giorni a settimana'),
                     from: 2,
                     to: 7,
                     current: profile.availableDays,
-                    label: (int v) => '$v giorni',
+                    label: (int v) => tr('{v} giorni', <String, Object?>{'v': v}),
                     allowNone: false,
                     onPicked: (int? v) => activities.updateAthleteProfile(
                       profile.copyWith(availableDays: v ?? 4),
@@ -191,19 +190,19 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 AppListRow(
-                  title: 'Stop recente',
-                  subtitle: 'Settimane ferme, se hai appena ripreso',
+                  title: tr('Stop recente'),
+                  subtitle: tr('Settimane ferme, se hai appena ripreso'),
                   value: profile.inactiveSinceWeeks == null
-                      ? 'Nessuno'
-                      : '${profile.inactiveSinceWeeks} settimane',
+                      ? tr('Nessuno')
+                      : tr('{inactiveSinceWeeks} settimane', <String, Object?>{'inactiveSinceWeeks': profile.inactiveSinceWeeks}),
                   onTap: () => _pickNumber(
                     context,
-                    title: 'Settimane di stop',
+                    title: tr('Settimane di stop'),
                     from: 1,
                     to: 26,
                     current: profile.inactiveSinceWeeks,
-                    label: (int v) => v == 1 ? '1 settimana' : '$v settimane',
-                    noneLabel: 'Nessuno stop',
+                    label: (int v) => v == 1 ? tr('1 settimana') : tr('{v} settimane', <String, Object?>{'v': v}),
+                    noneLabel: tr('Nessuno stop'),
                     onPicked: (int? v) => activities.updateAthleteProfile(
                       v == null
                           ? profile.copyWith(clearInactive: true)
@@ -216,13 +215,12 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _Note(
               icon: Icons.speed_outlined,
-              text: 'Questi dati NON decidono i tuoi ritmi. I ritmi vengono '
-                  'solo da quello che hai corso: due persone con la stessa '
-                  'prestazione si allenano agli stessi passi, che pesino '
-                  'cinquanta chili o novanta. Servono a un\'altra cosa, '
-                  'quanto in fretta alzare il carico: a parità di '
-                  'prestazione un cinquantenne che corre da un anno recupera '
-                  'più lentamente di un venticinquenne che corre da dieci.',
+              text: tr('Questi dati NON decidono i tuoi ritmi. I ritmi vengono solo da quello che '
+                        'hai corso: due persone con la stessa prestazione si allenano agli stessi '
+                        "passi, che pesino cinquanta chili o novanta. Servono a un'altra cosa, "
+                        'quanto in fretta alzare il carico: a parità di prestazione un '
+                        'cinquantenne che corre da un anno recupera più lentamente di un '
+                        'venticinquenne che corre da dieci.'),
             ),
             if (profile.hasBasics) ...<Widget>[
               const SizedBox(height: 10),
@@ -230,7 +228,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('COME TI CARICO',
+                    Text(tr('COME TI CARICO'),
                         style: AppText.label.copyWith(color: p.inkFaint)),
                     const SizedBox(height: 8),
                     Text(
@@ -297,13 +295,13 @@ class ProfileScreen extends StatelessWidget {
   }
 
   static String _bestSubtitle(PersonalBest best) {
-    final String kind = best.wasRace ? 'In gara' : 'In allenamento';
+    final String kind = best.wasRace ? tr('In gara') : tr('In allenamento');
     final DateTime? date = best.date;
-    if (date == null) return '$kind, data non indicata';
+    if (date == null) return tr('{kind}, data non indicata', <String, Object?>{'kind': kind});
     return '$kind, ${formatDateShort(date)}';
   }
 
-  static String _years(int value) => value == 1 ? '1 anno' : '$value anni';
+  static String _years(int value) => value == 1 ? tr('1 anno') : tr('{value} anni', <String, Object?>{'value': value});
 
   static String _distanceLabel(double meters) {
     for (final _Distance d in _Distance.all) {
@@ -328,7 +326,7 @@ class ProfileScreen extends StatelessWidget {
     required String Function(int) label,
     required void Function(int?) onPicked,
     bool allowNone = true,
-    String noneLabel = 'Non lo dico',
+    String? noneLabel,
     bool fromTop = true,
   }) async {
     final List<int> values = <int>[for (int v = from; v <= to; v++) v];
@@ -354,7 +352,7 @@ class ProfileScreen extends StatelessWidget {
                 children: <Widget>[
                   if (allowNone)
                     ListTile(
-                      title: Text(noneLabel,
+                      title: Text(noneLabel ?? tr('Non lo dico'),
                           style: AppText.row.copyWith(color: p.inkSoft)),
                       trailing: current == null
                           ? Icon(Icons.check, color: p.accent)
@@ -389,10 +387,17 @@ class ProfileScreen extends StatelessWidget {
 
 /// Una distanza proponibile come personale.
 class _Distance {
-  const _Distance(this.label, this.meters);
+  const _Distance(this._label, this.meters);
 
-  final String label;
+  final String _label;
   final double meters;
+
+  /// Il nome della distanza, nella lingua dell'app.
+  String get label {
+    if (meters == 21097.5) return tr('Mezza maratona');
+    if (meters == 42195) return tr('Maratona');
+    return _label;
+  }
 
   static const List<_Distance> all = <_Distance>[
     _Distance('1500 m', 1500),
@@ -473,13 +478,13 @@ class _BestSheetState extends State<_BestSheet> {
   /// entrare nel motore: meglio nessun dato che un dato finto.
   String? get _problem {
     final int total = _totalSeconds;
-    if (total <= 0) return 'Manca il tempo.';
+    if (total <= 0) return tr('Manca il tempo.');
     final double pace = total / (_meters / 1000.0);
     if (pace < 130) {
-      return 'Troppo veloce per essere vero: ricontrolla minuti e secondi.';
+      return tr('Troppo veloce per essere vero: ricontrolla minuti e secondi.');
     }
     if (pace > 1200) {
-      return 'Troppo lento: sicuro che sia quella la distanza?';
+      return tr('Troppo lento: sicuro che sia quella la distanza?');
     }
     return null;
   }
@@ -518,12 +523,12 @@ class _BestSheetState extends State<_BestSheet> {
               ),
             ),
             Text(
-              editing ? 'Modifica il personale' : 'Aggiungi un personale',
+              editing ? tr('Modifica il personale') : tr('Aggiungi un personale'),
               style: AppText.largeTitle.copyWith(color: p.ink, fontSize: 26),
             ),
             const SizedBox(height: 16),
 
-            Text('DISTANZA', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('DISTANZA'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -542,35 +547,35 @@ class _BestSheetState extends State<_BestSheet> {
             ),
 
             const SizedBox(height: 20),
-            Text('TEMPO', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('TEMPO'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             Row(
               children: <Widget>[
-                _TimeField(controller: _hours, hint: 'ore', onChanged: _redraw),
+                _TimeField(controller: _hours, hint: tr('ore'), onChanged: _redraw),
                 const SizedBox(width: 10),
                 _TimeField(
-                    controller: _minutes, hint: 'min', onChanged: _redraw),
+                    controller: _minutes, hint: tr('min'), onChanged: _redraw),
                 const SizedBox(width: 10),
                 _TimeField(
-                    controller: _seconds, hint: 'sec', onChanged: _redraw),
+                    controller: _seconds, hint: tr('sec'), onChanged: _redraw),
               ],
             ),
 
             const SizedBox(height: 20),
-            Text('QUANDO', style: AppText.label.copyWith(color: p.inkFaint)),
+            Text(tr('QUANDO'), style: AppText.label.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Data',
+                  title: tr('Data'),
                   value: formatDateShort(_date),
                   onTap: _pickDate,
                 ),
                 AppListRow(
-                  title: 'Era una gara',
+                  title: tr('Era una gara'),
                   subtitle: _wasRace
-                      ? 'Vale il massimo: in gara ci si spreme davvero'
-                      : 'Test o prova in allenamento: vale un po\' meno',
+                      ? tr('Vale il massimo: in gara ci si spreme davvero')
+                      : tr("Test o prova in allenamento: vale un po' meno"),
                   showChevron: false,
                   trailing: Switch.adaptive(
                     value: _wasRace,
@@ -608,7 +613,7 @@ class _BestSheetState extends State<_BestSheet> {
                   disabledBackgroundColor: p.separator,
                   disabledForegroundColor: p.inkFaint,
                 ),
-                child: const Text('Salva'),
+                child: Text(tr('Salva')),
               ),
             ),
             if (editing)
@@ -616,7 +621,7 @@ class _BestSheetState extends State<_BestSheet> {
                 child: TextButton(
                   onPressed: () =>
                       Navigator.of(context).pop(const _BestResult(null)),
-                  child: Text('Elimina', style: TextStyle(color: p.red)),
+                  child: Text(tr('Elimina'), style: TextStyle(color: p.red)),
                 ),
               ),
           ],
@@ -634,7 +639,7 @@ class _BestSheetState extends State<_BestSheet> {
       initialDate: _date,
       firstDate: DateTime(now.year - 20),
       lastDate: now,
-      helpText: 'Quando l\'hai fatto',
+      helpText: tr("Quando l'hai fatto"),
     );
     if (picked == null) return;
     setState(() => _date = picked);

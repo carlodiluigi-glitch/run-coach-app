@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../l10n/lingua.dart';
 import '../models/coach_week.dart';
 import '../models/running_activity.dart';
 import '../models/training_plan.dart';
@@ -66,12 +67,12 @@ class CoachImport {
     if (blocco == null) {
       if (RegExp(r'===FALCATA-SETTIMANA-\d+===').hasMatch(testo)) {
         return CoachImportResult.error(
-            'Il blocco è di una versione diversa del formato. Chiedi '
-            'all\'AI di riscriverlo esattamente come nelle istruzioni.');
+            tr("Il blocco è di una versione diversa del formato. Chiedi all'AI di "
+                'riscriverlo esattamente come nelle istruzioni.'));
       }
       return CoachImportResult.error(
-          'Non trovo il blocco. Deve cominciare con '
-          '${CoachExport.inizioBlocco} e finire con ${CoachExport.fineBlocco}.');
+          tr('Non trovo il blocco. Deve cominciare con {inizioBlocco} e finire con '
+              '{fineBlocco}.', <String, Object?>{'inizioBlocco': CoachExport.inizioBlocco, 'fineBlocco': CoachExport.fineBlocco}));
     }
 
     final Object? json;
@@ -79,11 +80,11 @@ class CoachImport {
       json = jsonDecode(blocco);
     } catch (_) {
       return CoachImportResult.error(
-          'Il blocco non è scritto bene (non è JSON valido). Chiedi '
-          'all\'AI di riscriverlo, senza testo dentro i due segni.');
+          tr("Il blocco non è scritto bene (non è JSON valido). Chiedi all'AI di "
+              'riscriverlo, senza testo dentro i due segni.'));
     }
     if (json is! Map) {
-      return CoachImportResult.error('Il blocco non ha la forma attesa.');
+      return CoachImportResult.error(tr('Il blocco non ha la forma attesa.'));
     }
     final Map<String, dynamic> m = json.cast<String, dynamic>();
 
@@ -93,10 +94,10 @@ class CoachImport {
     final DateTime? dal = _data(m['settimana_dal']);
     if (dal == null) {
       return CoachImportResult.error(
-          '"settimana_dal" manca o non è una data (AAAA-MM-GG).');
+          tr('"settimana_dal" manca o non è una data (AAAA-MM-GG).'));
     }
     if (giorniFra(dal, soloGiorno(now)) > 6) {
-      errori.add('La settimana del ${_g(dal)} è già passata.');
+      errori.add(tr('La settimana del {g} è già passata.', <String, Object?>{'g': _g(dal)}));
     }
 
     final String decisione = (m['decisione'] as String? ?? '').trim();
@@ -107,8 +108,7 @@ class CoachImport {
       'cambia',
     ];
     if (!decisioni.contains(decisione)) {
-      errori.add('"decisione" deve essere conferma, alleggerisci, aumenta '
-          'o cambia.');
+      errori.add(tr('"decisione" deve essere conferma, alleggerisci, aumenta o cambia.'));
     }
     final String motivo = (m['motivo'] as String? ?? '').trim();
 
@@ -116,13 +116,13 @@ class CoachImport {
     final List<PlannedSession> sedute = <PlannedSession>[];
     final Object? rawSedute = m['sedute'];
     if (rawSedute is! List) {
-      errori.add('"sedute" manca o non è un elenco.');
+      errori.add(tr('"sedute" manca o non è un elenco.'));
     } else {
       for (int i = 0; i < rawSedute.length; i++) {
         final Object? r = rawSedute[i];
-        final String dove = 'Seduta ${i + 1}';
+        final String dove = tr('Seduta {i}', <String, Object?>{'i': i + 1});
         if (r is! Map) {
-          errori.add('$dove: non ha la forma attesa.');
+          errori.add(tr('{dove}: non ha la forma attesa.', <String, Object?>{'dove': dove}));
           continue;
         }
         final PlannedSession? s =
@@ -174,17 +174,17 @@ class CoachImport {
   ) {
     final DateTime? data = _data(j['data']);
     if (data == null) {
-      errori.add('$dove: "data" manca o non è una data.');
+      errori.add(tr('{dove}: "data" manca o non è una data.', <String, Object?>{'dove': dove}));
       return null;
     }
     final int g = giorniFra(dal, data);
     if (g < 0 || g > 6) {
-      errori.add('$dove: il ${_g(data)} è fuori dalla settimana.');
+      errori.add(tr('{dove}: il {g} è fuori dalla settimana.', <String, Object?>{'dove': dove, 'g': _g(data)}));
       return null;
     }
     final SessionKind? tipo = _tipiSeduta[(j['tipo'] as String? ?? '').trim()];
     if (tipo == null) {
-      errori.add('$dove (${_g(data)}): tipo "${j['tipo']}" non previsto.');
+      errori.add(tr('{dove} ({g}): tipo "{j}" non previsto.', <String, Object?>{'dove': dove, 'g': _g(data), 'j': j['tipo']}));
       return null;
     }
     final String titolo = (j['titolo'] as String? ?? '').trim().isEmpty
@@ -193,31 +193,31 @@ class CoachImport {
 
     final Object? rawFasi = j['fasi'];
     if (rawFasi is! List || rawFasi.isEmpty) {
-      errori.add('$dove (${_g(data)}): mancano le fasi.');
+      errori.add(tr('{dove} ({g}): mancano le fasi.', <String, Object?>{'dove': dove, 'g': _g(data)}));
       return null;
     }
     final List<WorkoutBlock> blocchi = <WorkoutBlock>[];
     for (int f = 0; f < rawFasi.length; f++) {
       final Object? rf = rawFasi[f];
-      final String doveF = '$dove (${_g(data)}), fase ${f + 1}';
+      final String doveF = tr('{dove} ({g}), fase {f}', <String, Object?>{'dove': dove, 'g': _g(data), 'f': f + 1});
       if (rf is! Map) {
-        errori.add('$doveF: non ha la forma attesa.');
+        errori.add(tr('{doveF}: non ha la forma attesa.', <String, Object?>{'doveF': doveF}));
         return null;
       }
       final int ripeti = (rf['ripeti'] as num?)?.toInt() ?? 1;
       if (ripeti < 1 || ripeti > 30) {
-        errori.add('$doveF: "ripeti" deve stare fra 1 e 30.');
+        errori.add(tr('{doveF}: "ripeti" deve stare fra 1 e 30.', <String, Object?>{'doveF': doveF}));
         return null;
       }
       final Object? rawPassi = rf['passi'];
       if (rawPassi is! List || rawPassi.isEmpty) {
-        errori.add('$doveF: mancano i passi.');
+        errori.add(tr('{doveF}: mancano i passi.', <String, Object?>{'doveF': doveF}));
         return null;
       }
       final List<WorkoutStep> passi = <WorkoutStep>[];
       for (final Object? rp in rawPassi) {
         if (rp is! Map) {
-          errori.add('$doveF: un passo non ha la forma attesa.');
+          errori.add(tr('{doveF}: un passo non ha la forma attesa.', <String, Object?>{'doveF': doveF}));
           return null;
         }
         final WorkoutStep? st =
@@ -247,28 +247,28 @@ class CoachImport {
   ) {
     final StepType? tipo = _tipiPasso[(j['tipo'] as String? ?? '').trim()];
     if (tipo == null) {
-      errori.add('$dove: tipo di passo "${j['tipo']}" non previsto.');
+      errori.add(tr('{dove}: tipo di passo "{j}" non previsto.', <String, Object?>{'dove': dove, 'j': j['tipo']}));
       return null;
     }
     final num? metri = j['metri'] as num?;
     final num? secondi = j['secondi'] as num?;
     if ((metri == null) == (secondi == null)) {
-      errori.add('$dove: ogni passo vuole "metri" oppure "secondi", uno solo.');
+      errori.add(tr('{dove}: ogni passo vuole "metri" oppure "secondi", uno solo.', <String, Object?>{'dove': dove}));
       return null;
     }
     if (metri != null && (metri < 50 || metri > 50000)) {
-      errori.add('$dove: $metri metri non è una distanza plausibile.');
+      errori.add(tr('{dove}: {metri} metri non è una distanza plausibile.', <String, Object?>{'dove': dove, 'metri': metri}));
       return null;
     }
     if (secondi != null && (secondi < 10 || secondi > 14400)) {
-      errori.add('$dove: $secondi secondi non è una durata plausibile.');
+      errori.add(tr('{dove}: {secondi} secondi non è una durata plausibile.', <String, Object?>{'dove': dove, 'secondi': secondi}));
       return null;
     }
     final double? da = _passoKm(j['passo_da']);
     final double? a = _passoKm(j['passo_a']);
     if ((j['passo_da'] != null && da == null) ||
         (j['passo_a'] != null && a == null)) {
-      errori.add('$dove: il passo va scritto min:sec, fra 2:30 e 12:00.');
+      errori.add(tr('{dove}: il passo va scritto min:sec, fra 2:30 e 12:00.', <String, Object?>{'dove': dove}));
       return null;
     }
     PaceTarget? target;
@@ -303,8 +303,7 @@ class CoachImport {
     // Due sedute nello stesso giorno.
     for (int i = 1; i < s.length; i++) {
       if (giorniFra(s[i - 1].date, s[i].date) == 0) {
-        out.add(CoachCheck.block('Due sedute il ${_g(s[i].date)}: il piano ne '
-            'prevede una al giorno.'));
+        out.add(CoachCheck.block(tr('Due sedute il {g}: il piano ne prevede una al giorno.', <String, Object?>{'g': _g(s[i].date)})));
       }
     }
 
@@ -314,13 +313,12 @@ class CoachImport {
       final PlannedSession dopo = s[i];
       if (giorniFra(prima.date, dopo.date) != 1) continue;
       if (prima.isQuality && dopo.isQuality) {
-        out.add(CoachCheck.block('Due sedute di qualità attaccate '
-            '(${_g(prima.date)} e ${_g(dopo.date)}): fra due sedute dure ci '
-            'vuole almeno un giorno facile.'));
+        out.add(CoachCheck.block(tr('Due sedute di qualità attaccate ({g} e {g2}): fra due sedute dure ci '
+                                     'vuole almeno un giorno facile.', <String, Object?>{'g': _g(prima.date), 'g2': _g(dopo.date)})));
       }
       if (prima.isQuality && dopo.kind == SessionKind.long) {
-        out.add(CoachCheck.block('Qualità il giorno prima del lungo '
-            '(${_g(prima.date)}): il lungo va fatto con le gambe fresche.'));
+        out.add(CoachCheck.block(tr('Qualità il giorno prima del lungo ({g}): il lungo va fatto con le gambe '
+                                     'fresche.', <String, Object?>{'g': _g(prima.date)})));
       }
     }
 
@@ -334,14 +332,12 @@ class CoachImport {
             : config.availabilityForWeek(w.number);
         final int giorno = x.date.weekday;
         if (!disp.runsOn(giorno)) {
-          out.add(CoachCheck.warn('${_gMaiusc(x.date)} non è fra i giorni in cui '
-              'hai detto di poter correre.'));
+          out.add(CoachCheck.warn(tr('{gMaiusc} non è fra i giorni in cui hai detto di poter correre.', <String, Object?>{'gMaiusc': _gMaiusc(x.date)})));
         } else {
           final int minuti = disp.minutesOn(giorno);
           final int servono = ((x.durationSeconds ?? 0) / 60).round();
           if (minuti > 0 && servono > minuti * 1.1) {
-            out.add(CoachCheck.warn('${_gMaiusc(x.date)}: la seduta dura circa '
-                '$servono minuti, ne hai $minuti.'));
+            out.add(CoachCheck.warn(tr('{gMaiusc}: la seduta dura circa {servono} minuti, ne hai {minuti}.', <String, Object?>{'gMaiusc': _gMaiusc(x.date), 'servono': servono, 'minuti': minuti})));
           }
         }
       }
@@ -359,9 +355,8 @@ class CoachImport {
     }
     final double media = kmPrima / 4.0;
     if (media >= 10 && kmSettimana > media * (1 + maxVolumeJump)) {
-      out.add(CoachCheck.warn('Circa ${kmSettimana.round()} km contro una '
-          'media di ${media.round()} nelle ultime quattro settimane: '
-          'il carico sale di oltre il ${(maxVolumeJump * 100).round()}%.'));
+      out.add(CoachCheck.warn(tr('Circa {kmSettimana} km contro una media di {media} nelle ultime quattro '
+                                  'settimane: il carico sale di oltre il {maxVolumeJump}%.', <String, Object?>{'kmSettimana': kmSettimana.round(), 'media': media.round(), 'maxVolumeJump': (maxVolumeJump * 100).round()})));
     }
 
     // Passi piu' veloci delle zone.
@@ -376,9 +371,7 @@ class CoachImport {
             for (final WorkoutStep st in b.steps) {
               final double? f = st.paceTarget?.fastestSecPerKm;
               if (f != null && f < piuVeloce * (1 - paceMargin)) {
-                out.add(CoachCheck.warn('${_gMaiusc(x.date)}: passo ${_mmss(f)}, '
-                    'più veloce della tua zona più veloce '
-                    '(${_mmss(piuVeloce)}).'));
+                out.add(CoachCheck.warn(tr('{gMaiusc}: passo {mmss}, più veloce della tua zona più veloce ({mmss2}).', <String, Object?>{'gMaiusc': _gMaiusc(x.date), 'mmss': _mmss(f), 'mmss2': _mmss(piuVeloce)})));
               }
             }
           }
@@ -388,8 +381,7 @@ class CoachImport {
 
     final int qualita = s.where((PlannedSession x) => x.isQuality).length;
     if (qualita > 3) {
-      out.add(CoachCheck.warn('$qualita sedute di qualità in una '
-          'settimana: di solito ne bastano due.'));
+      out.add(CoachCheck.warn(tr('{qualita} sedute di qualità in una settimana: di solito ne bastano due.', <String, Object?>{'qualita': qualita})));
     }
 
     return out;
@@ -467,17 +459,11 @@ class CoachImport {
     return '$m:${s.toString().padLeft(2, '0')}';
   }
 
-  static const List<String> _nomi = <String>[
-    'lunedì',
-    'martedì',
-    'mercoledì',
-    'giovedì',
-    'venerdì',
-    'sabato',
-    'domenica',
-  ];
-
-  static String _g(DateTime d) => '${_nomi[d.weekday - 1]} ${d.day}/${d.month}';
+  /// "lunedì 5/1" in italiano, "Monday 5/1" in inglese.
+  static String _g(DateTime d) {
+    final String nome = WeeklyAvailability.dayName(d.weekday);
+    return '${Lingua.inglese ? nome : nome.toLowerCase()} ${d.day}/${d.month}';
+  }
 
   static String _gMaiusc(DateTime d) {
     final String x = _g(d);
@@ -506,9 +492,8 @@ class CoachSummary {
   String get asText {
     final List<String> parti = <String>[
       if (feelings.isNotEmpty) feelings,
-      'Limite: ${limiter.isEmpty ? 'non noto' : limiter}.',
-      'Avrebbe continuato: '
-          '${couldContinue.isEmpty ? 'non noto' : couldContinue}.',
+      tr('Limite: {limiter}.', <String, Object?>{'limiter': limiter.isEmpty ? tr('non noto') : limiter}),
+      tr('Avrebbe continuato: {couldContinue}.', <String, Object?>{'couldContinue': couldContinue.isEmpty ? tr('non noto') : couldContinue}),
     ];
     return parti.join(' ');
   }

@@ -18,7 +18,7 @@ class RunCoachApp extends StatelessWidget {
   /// la prima pagina e' tutta del marchio.
   static const String credit = 'Creata da Carlo Di Luigi';
 
-  static const String version = '2.30.0';
+  static const String version = '2.31.0';
 
   /// Da quale scelta dell'utente dipende il tema.
   ///

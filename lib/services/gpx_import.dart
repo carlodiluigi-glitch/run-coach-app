@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../models/running_activity.dart';
 import 'gps_filter.dart';
 import 'heart_rate.dart';
+import '../l10n/lingua.dart';
 
 /// Legge un file GPX e ne ricava corse da mettere nell'archivio.
 ///
@@ -55,8 +56,8 @@ class GpxImport {
   /// Legge il contenuto di un file GPX.
   static GpxResult parse(String xml) {
     if (!xml.contains('<trkpt') && !xml.contains(':trkpt')) {
-      return const GpxResult.failed(
-        'Questo non sembra un file GPX: non contiene nessuna traccia.',
+      return GpxResult.failed(
+        tr('Questo non sembra un file GPX: non contiene nessuna traccia.'),
       );
     }
 
@@ -85,8 +86,8 @@ class GpxImport {
     if (corse.isEmpty) {
       return GpxResult.failed(
         scartate == 0
-            ? 'Nel file non ho trovato nessuna traccia con dei punti.'
-            : 'Le tracce trovate sono troppo corte per essere corse.',
+            ? tr('Nel file non ho trovato nessuna traccia con dei punti.')
+            : tr('Le tracce trovate sono troppo corte per essere corse.'),
       );
     }
     return GpxResult.ok(
@@ -166,7 +167,7 @@ class GpxImport {
 
   static String _nomeDi(String traccia) {
     final String? nome = _contenuto(traccia, 'name');
-    if (nome == null || nome.isEmpty) return 'Corsa importata';
+    if (nome == null || nome.isEmpty) return tr('Corsa importata');
     // Un nome puo' arrivare dentro CDATA.
     return nome
         .replaceAll('<![CDATA[', '')
@@ -244,7 +245,7 @@ class GpxImport {
       durationSeconds: durata,
       distanceMeters: metri,
       route: traccia,
-      note: 'Importata da $origine',
+      note: tr('Importata da {origine}', <String, Object?>{'origine': origine}),
       heartRateSamples: battito.samples,
       heartRateAverage: HeartRateStats.average(battito.samples),
       heartRateMax: HeartRateStats.maximum(battito.samples),
@@ -327,19 +328,19 @@ class GpxResult {
     final String? problema = error;
     if (problema != null) return problema;
     final int n = activities.length;
-    final String corse = n == 1 ? '1 corsa' : '$n corse';
+    final String corse = n == 1 ? tr('1 corsa') : tr('{n} corse', <String, Object?>{'n': n});
     final String km = (totalMeters / 1000).toStringAsFixed(1);
     final String troppe = overLimit == 0
         ? ''
-        : ' Il file ne conteneva altre $overLimit: reimportalo per prenderle.';
+        : tr(' Il file ne conteneva altre {overLimit}: reimportalo per prenderle.', <String, Object?>{'overLimit': overLimit});
 
-    if (skipped == 0) return 'Trovate $corse, $km km in tutto.$troppe';
+    if (skipped == 0) return tr('Trovate {corse}, {km} km in tutto.{troppe}', <String, Object?>{'corse': corse, 'km': km, 'troppe': troppe});
 
     final String quante = skipped == 1
-        ? 'Una traccia è stata scartata'
-        : '$skipped tracce sono state scartate';
-    return 'Trovate $corse, $km km in tutto. '
-        '$quante perché troppo corta o senza orari.$troppe';
+        ? tr('Una traccia è stata scartata')
+        : tr('{skipped} tracce sono state scartate', <String, Object?>{'skipped': skipped});
+    return tr('Trovate {corse}, {km} km in tutto. {quante} perché troppo corta o senza '
+               'orari.{troppe}', <String, Object?>{'corse': corse, 'km': km, 'quante': quante, 'troppe': troppe});
   }
 }
 

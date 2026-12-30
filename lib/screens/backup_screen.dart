@@ -14,6 +14,7 @@ import '../services/native_bridge.dart';
 import '../services/storage_service.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
+import '../l10n/lingua.dart';
 
 /// La copia di sicurezza dell'archivio.
 ///
@@ -77,7 +78,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final int quante = attivita.activities.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Copia di sicurezza')),
+      appBar: AppBar(title: Text(tr('Copia di sicurezza'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -93,27 +94,26 @@ class _BackupScreenState extends State<BackupScreen> {
                 children: <Widget>[
                   Text(
                     quante == 0
-                        ? 'Non c\'è ancora niente da salvare'
+                        ? tr("Non c'è ancora niente da salvare")
                         : quante == 1
-                            ? 'Una corsa nell\'archivio'
-                            : '$quante corse nell\'archivio',
+                            ? tr("Una corsa nell'archivio")
+                            : tr("{quante} corse nell'archivio", <String, Object?>{'quante': quante}),
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Falcata tiene tutto nel telefono e non manda niente a '
-                    'nessuno. È la scelta giusta, ma ha un prezzo: se cambi '
-                    'telefono, o lo perdi, sparisce tutto.\n\n'
-                    'La copia è un file solo, che metti dove vuoi tu: '
-                    'mandatelo per email, su una chiavetta, su Drive. Dentro '
-                    'c\'è testo leggibile, non un formato chiuso.',
+                    tr('Falcata tiene tutto nel telefono e non manda niente a nessuno. È la '
+                        'scelta giusta, ma ha un prezzo: se cambi telefono, o lo perdi, sparisce '
+                        'tutto.\n\nLa copia è un file solo, che metti dove vuoi tu: mandatelo per '
+                        "email, su una chiavetta, su Drive. Dentro c'è testo leggibile, non un "
+                        'formato chiuso.'),
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
               ),
             ),
 
-            const SectionTitle('Copia automatica'),
+            SectionTitle(tr('Copia automatica')),
             AppCard(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,7 +129,7 @@ class _BackupScreenState extends State<BackupScreen> {
                   Expanded(
                     child: Text(
                       _auto == null
-                          ? 'Controllo...'
+                          ? tr('Controllo...')
                           : CopiaAndroid.racconta(
                               _auto!,
                               byteArchivio: _byteArchivio,
@@ -143,15 +143,15 @@ class _BackupScreenState extends State<BackupScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 8),
               child: Text(
-                'Android copia l\'archivio sul tuo Google Drive da solo, senza '
-                'le mappe. Su un telefono nuovo, con lo stesso account Google, '
-                'torna tutto quando installi Falcata. La copia a mano qui '
-                'sotto resta la più sicura: la metti dove vuoi tu.',
+                tr("Android copia l'archivio sul tuo Google Drive da solo, senza le mappe. Su "
+                    'un telefono nuovo, con lo stesso account Google, torna tutto quando '
+                    'installi Falcata. La copia a mano qui sotto resta la più sicura: la metti '
+                    'dove vuoi tu.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
 
-            const SectionTitle('Salvare'),
+            SectionTitle(tr('Salvare')),
             SizedBox(
               height: 52,
               child: FilledButton.icon(
@@ -161,37 +161,36 @@ class _BackupScreenState extends State<BackupScreen> {
                   foregroundColor: p.onAccent,
                 ),
                 icon: const Icon(Icons.save_outlined, size: 19),
-                label: const Text('Salva una copia'),
+                label: Text(tr('Salva una copia')),
               ),
             ),
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 8),
               child: Text(
-                'Si apre il selettore di Android: scegli tu dove va a finire. '
-                'Falla ogni tanto, e tienila in un posto che non sia solo '
-                'questo telefono - una copia che sta accanto all\'originale '
-                'non è una copia.',
+                tr('Si apre il selettore di Android: scegli tu dove va a finire. Falla ogni '
+                    'tanto, e tienila in un posto che non sia solo questo telefono - una copia '
+                    "che sta accanto all'originale non è una copia."),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
 
-            const SectionTitle('Rimettere'),
+            SectionTitle(tr('Rimettere')),
             SizedBox(
               height: 52,
               child: OutlinedButton.icon(
                 onPressed: _lavorando ? null : _ripristina,
                 icon: const Icon(Icons.restore, size: 19),
-                label: const Text('Rimetti da una copia'),
+                label: Text(tr('Rimetti da una copia')),
               ),
             ),
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 8),
               child: Text(
                 quante == 0
-                    ? 'Scegli il file della copia: torna tutto com\'era.'
-                    : 'Attenzione: quello che c\'è adesso nel telefono viene '
-                        'sostituito da quello che c\'è nella copia. Se la '
-                        'copia è vecchia, le corse fatte dopo si perdono.',
+                    ? tr("Scegli il file della copia: torna tutto com'era.")
+                    : tr("Attenzione: quello che c'è adesso nel telefono viene sostituito da quello "
+                          "che c'è nella copia. Se la copia è vecchia, le corse fatte dopo si "
+                          'perdono.'),
                 style: AppText.caption.copyWith(
                   color: quante == 0 ? p.inkFaint : p.orange,
                 ),
@@ -224,10 +223,9 @@ class _BackupScreenState extends State<BackupScreen> {
             const SizedBox(height: 22),
             AppCard(
               child: Text(
-                'Nella copia non finisce la corsa che stai registrando in '
-                'questo momento: non fa ancora parte dell\'archivio, e '
-                'rimetterla su un altro telefono farebbe comparire una corsa a '
-                'metà che non hai mai fatto.',
+                tr('Nella copia non finisce la corsa che stai registrando in questo momento: '
+                    "non fa ancora parte dell'archivio, e rimetterla su un altro telefono "
+                    'farebbe comparire una corsa a metà che non hai mai fatto.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -251,7 +249,7 @@ class _BackupScreenState extends State<BackupScreen> {
       setState(() {
         _lavorando = false;
         _esitoBuono = false;
-        _esito = _storage.lastError ?? 'Copia non riuscita.';
+        _esito = _storage.lastError ?? tr('Copia non riuscita.');
       });
       return;
     }
@@ -269,9 +267,9 @@ class _BackupScreenState extends State<BackupScreen> {
       _lavorando = false;
       _esitoBuono = ok;
       _esito = ok
-          ? 'Copia salvata come $nome. Tienila in un posto che non sia solo '
-              'questo telefono.'
-          : 'Non ho salvato niente.';
+          ? tr('Copia salvata come {nome}. Tienila in un posto che non sia solo questo '
+                'telefono.', <String, Object?>{'nome': nome})
+          : tr('Non ho salvato niente.');
     });
   }
 
@@ -282,21 +280,20 @@ class _BackupScreenState extends State<BackupScreen> {
     final bool? avanti = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Rimettere da una copia?'),
-        content: const Text(
-          'Quello che c\'è adesso nel telefono viene sostituito da quello '
-          'che c\'è nella copia. Se la copia è vecchia, le corse fatte '
-          'dopo si perdono.\n\n'
-          'Se non sei sicuro, salva prima una copia di adesso.',
+        title: Text(tr('Rimettere da una copia?')),
+        content: Text(
+          tr("Quello che c'è adesso nel telefono viene sostituito da quello che c'è "
+              'nella copia. Se la copia è vecchia, le corse fatte dopo si perdono.\n\nSe '
+              'non sei sicuro, salva prima una copia di adesso.'),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Scegli il file'),
+            child: Text(tr('Scegli il file')),
           ),
         ],
       ),
@@ -314,7 +311,7 @@ class _BackupScreenState extends State<BackupScreen> {
       setState(() {
         _lavorando = false;
         _esitoBuono = false;
-        _esito = 'Nessun file scelto. Non ho toccato niente.';
+        _esito = tr('Nessun file scelto. Non ho toccato niente.');
       });
       return;
     }
@@ -350,7 +347,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
     final String quando = report.createdAt == null
         ? ''
-        : ' (copia del ${formatDateShort(report.createdAt!)})';
+        : tr(' (copia del {formatDateShort})', <String, Object?>{'formatDateShort': formatDateShort(report.createdAt!)});
     setState(() {
       _lavorando = false;
       _esitoBuono = true;

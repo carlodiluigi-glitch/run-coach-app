@@ -1,5 +1,8 @@
 import 'package:flutter/painting.dart';
 
+import '../l10n/en_esercizi.dart';
+import '../l10n/lingua.dart';
+
 /// IL POTENZIAMENTO PER CHI CORRE
 /// ==============================
 ///
@@ -19,38 +22,38 @@ extension FamigliaInfo on Famiglia {
   String get nome {
     switch (this) {
       case Famiglia.piedi:
-        return 'Piedi e polpacci';
+        return tr('Piedi e polpacci');
       case Famiglia.unaGamba:
-        return 'Su una gamba';
+        return tr('Su una gamba');
       case Famiglia.catena:
-        return 'Catena dietro';
+        return tr('Catena dietro');
       case Famiglia.anche:
-        return 'Anche e fianchi';
+        return tr('Anche e fianchi');
       case Famiglia.tenute:
-        return 'Tenute';
+        return tr('Tenute');
       case Famiglia.salti:
-        return 'Salti';
+        return tr('Salti');
       case Famiglia.busto:
-        return 'Busto';
+        return tr('Busto');
     }
   }
 
   String get perche {
     switch (this) {
       case Famiglia.piedi:
-        return 'Il soleo regge fino a otto volte il peso a ogni passo.';
+        return tr('Il soleo regge fino a otto volte il peso a ogni passo.');
       case Famiglia.unaGamba:
-        return 'La corsa si fa su una gamba sola: qui si costruisce la forza vera.';
+        return tr('La corsa si fa su una gamba sola: qui si costruisce la forza vera.');
       case Famiglia.catena:
-        return 'Glutei e femorali spingono il passo.';
+        return tr('Glutei e femorali spingono il passo.');
       case Famiglia.anche:
-        return 'Il bacino che non cede protegge ginocchia e schiena.';
+        return tr('Il bacino che non cede protegge ginocchia e schiena.');
       case Famiglia.tenute:
-        return 'Fermi in posizione: fanno bene ai tendini.';
+        return tr('Fermi in posizione: fanno bene ai tendini.');
       case Famiglia.salti:
-        return 'Dal livello 2, mai il giorno prima di ripetute o lungo.';
+        return tr('Dal livello 2, mai il giorno prima di ripetute o lungo.');
       case Famiglia.busto:
-        return 'Il busto fermo non spreca energia.';
+        return tr('Il busto fermo non spreca energia.');
     }
   }
 }
@@ -120,10 +123,10 @@ class Oggetto {
 class Esercizio {
   const Esercizio({
     required this.id,
-    required this.nome,
+    required String nome,
     required this.famiglia,
-    required this.cosa,
-    required this.come,
+    required String cosa,
+    required String come,
     required this.livello,
     required this.serie,
     required this.quanti,
@@ -136,17 +139,28 @@ class Esercizio {
     required this.oggetti,
     required this.a,
     required this.b,
-  });
+  })  : _nome = nome,
+        _cosa = cosa,
+        _come = come;
 
   final String id;
-  final String nome;
+  final String _nome;
+  final String _cosa;
+  final String _come;
   final Famiglia famiglia;
 
+  /// Il testo inglese, cercato per id (vedi [eserciziInglesi]).
+  (String, String, String)? get _inglese =>
+      Lingua.inglese ? eserciziInglesi[id] : null;
+
+  /// Il nome, nella lingua dell'app.
+  String get nome => _inglese?.$1 ?? _nome;
+
   /// A cosa serve, in una riga.
-  final String cosa;
+  String get cosa => _inglese?.$2 ?? _cosa;
 
   /// Come si fa, in due righe.
-  final String come;
+  String get come => _inglese?.$3 ?? _come;
 
   /// 1 = da subito, 2 = su una gamba o salti piccoli, 3 = avanzato.
   final int livello;
@@ -183,8 +197,8 @@ class Esercizio {
     final String base = '$serie × $quanti${aTempo ? ' s' : ''}';
     if (!perLato) return base;
     return famiglia == Famiglia.anche || famiglia == Famiglia.busto
-        ? '$base per lato'
-        : '$base per gamba';
+        ? tr('{dose} per lato', <String, Object?>{'dose': base})
+        : tr('{dose} per gamba', <String, Object?>{'dose': base});
   }
 
   /// Quanto dura una serie, in secondi.
@@ -201,22 +215,22 @@ extension TipoForzaInfo on TipoForza {
   String get nome {
     switch (this) {
       case TipoForza.forza:
-        return 'Forza';
+        return tr('Forza');
       case TipoForza.molla:
-        return 'Molla';
+        return tr('Molla');
       case TipoForza.stabilita:
-        return 'Stabilità';
+        return tr('Stabilità');
     }
   }
 
   String get descrizione {
     switch (this) {
       case TipoForza.forza:
-        return 'Gambe e glutei, su una gamba: la forza che regge i chilometri.';
+        return tr('Gambe e glutei, su una gamba: la forza che regge i chilometri.');
       case TipoForza.molla:
-        return 'Piedi, tendini e salti: la spinta elastica del passo.';
+        return tr('Piedi, tendini e salti: la spinta elastica del passo.');
       case TipoForza.stabilita:
-        return 'Anche, fianchi e busto: il corpo che non cede quando sei stanco.';
+        return tr('Anche, fianchi e busto: il corpo che non cede quando sei stanco.');
     }
   }
 
@@ -269,7 +283,7 @@ class SedutaForza {
   /// accumula.
   final bool corta;
 
-  String get titolo => 'Forza per correre · ${tipo.nome}';
+  String get titolo => tr('Forza per correre · {nome}', <String, Object?>{'nome': tipo.nome});
 
   int get secondiTotali {
     int s = riscaldamentoSecondi;

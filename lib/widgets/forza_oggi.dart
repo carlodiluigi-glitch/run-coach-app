@@ -10,6 +10,7 @@ import '../providers/plan_provider.dart';
 import '../utils/formatters.dart';
 import 'corridore.dart';
 import 'workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// La forza di oggi nella scheda Oggi: compare solo se il piano la mette
 /// oggi. Viola, con il corridore che fa il primo esercizio.
@@ -54,23 +55,22 @@ class ForzaOggiCard extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         slot.dopoUnaCorsa
-                            ? 'DOPO LA CORSA · FORZA'
-                            : 'OGGI · FORZA PER CORRERE',
+                            ? tr('DOPO LA CORSA · FORZA')
+                            : tr('OGGI · FORZA PER CORRERE'),
                         style: AppText.label
                             .copyWith(color: forzaViola, letterSpacing: 1.2),
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${seduta.tipo.nome} · ${seduta.minuti} min',
+                        tr('{nome} · {minuti} min', <String, Object?>{'nome': seduta.tipo.nome, 'minuti': seduta.minuti}),
                         style: AppText.title
                             .copyWith(color: WorkoutColors.cardInk, fontSize: 18),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         fatta
-                            ? 'Fatta. Il piano la conta.'
-                            : '${seduta.blocchi.length} esercizi a corpo '
-                                'libero, guidati dalla voce.',
+                            ? tr('Fatta. Il piano la conta.')
+                            : tr('{seduta} esercizi a corpo libero, guidati dalla voce.', <String, Object?>{'seduta': seduta.blocchi.length}),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.caption
@@ -149,18 +149,16 @@ class MantenimentoCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Passi al mantenimento?',
+                        tr('Passi al mantenimento?'),
                         style: AppText.title.copyWith(color: p.ink, fontSize: 17),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         finito
-                            ? 'Il piano è finito. Se hai altre gare, il '
-                                'mantenimento tiene la forma con meno km.'
-                            : 'Il piano finisce il '
-                                '${formatDateShort(plan.weeks.last.endDate)}. '
-                                'Dopo, per le gare che restano: meno km, '
-                                'stessa intensità.',
+                            ? tr('Il piano è finito. Se hai altre gare, il mantenimento tiene la forma con '
+                                  'meno km.')
+                            : tr('Il piano finisce il {formatDateShort}. Dopo, per le gare che restano: '
+                                  'meno km, stessa intensità.', <String, Object?>{'formatDateShort': formatDateShort(plan.weeks.last.endDate)}),
                         style: AppText.caption.copyWith(color: p.inkFaint),
                       ),
                     ],

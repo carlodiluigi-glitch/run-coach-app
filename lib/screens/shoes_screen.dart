@@ -7,6 +7,7 @@ import '../providers/shoe_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
 import '../widgets/empty_state.dart';
+import '../l10n/lingua.dart';
 
 /// Gestione delle scarpe da running.
 class ShoesScreen extends StatelessWidget {
@@ -18,19 +19,20 @@ class ShoesScreen extends StatelessWidget {
     final List<RunningShoe> shoes = provider.shoes;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Scarpe')),
+      appBar: AppBar(title: Text(tr('Scarpe'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(context, null),
         icon: const Icon(Icons.add),
-        label: const Text('Nuova'),
+        label: Text(tr('Nuova')),
       ),
       body: shoes.isEmpty
           ? EmptyState(
               icon: Icons.hiking,
-              title: 'Nessuna scarpa inserita',
+              title: tr('Nessuna scarpa inserita'),
               message:
-                  'Aggiungi le tue scarpe per tenere traccia dei chilometri percorsi con ognuna.',
-              actionLabel: 'Aggiungi scarpa',
+                  tr('Aggiungi le tue scarpe per tenere traccia dei chilometri percorsi con '
+                      'ognuna.'),
+              actionLabel: tr('Aggiungi scarpa'),
               onAction: () => _openEditor(context, null),
             )
           : ListView.separated(
@@ -108,17 +110,18 @@ class _ShoeCard extends StatelessWidget {
                     final bool? ok = await showDialog<bool>(
                       context: context,
                       builder: (BuildContext ctx) => AlertDialog(
-                        title: const Text('Eliminare la scarpa?'),
+                        title: Text(tr('Eliminare la scarpa?')),
                         content: Text(
-                            '"${shoe.displayName}" verra rimossa. Le attivita gia salvate restano nello storico.'),
+                            tr('"{displayName}" verra rimossa. Le attivita gia salvate restano nello '
+                                'storico.', <String, Object?>{'displayName': shoe.displayName})),
                         actions: <Widget>[
                           TextButton(
                             onPressed: () => Navigator.of(ctx).pop(false),
-                            child: const Text('Annulla'),
+                            child: Text(tr('Annulla')),
                           ),
                           FilledButton(
                             onPressed: () => Navigator.of(ctx).pop(true),
-                            child: const Text('Elimina'),
+                            child: Text(tr('Elimina')),
                           ),
                         ],
                       ),
@@ -127,14 +130,14 @@ class _ShoeCard extends StatelessWidget {
                   }
                 },
                 itemBuilder: (BuildContext ctx) => <PopupMenuEntry<String>>[
-                  const PopupMenuItem<String>(
-                      value: 'edit', child: Text('Modifica')),
+                  PopupMenuItem<String>(
+                      value: 'edit', child: Text(tr('Modifica'))),
                   PopupMenuItem<String>(
                     value: 'retire',
-                    child: Text(shoe.retired ? 'Rimetti in uso' : 'Metti a riposo'),
+                    child: Text(shoe.retired ? tr('Rimetti in uso') : tr('Metti a riposo')),
                   ),
-                  const PopupMenuItem<String>(
-                      value: 'delete', child: Text('Elimina')),
+                  PopupMenuItem<String>(
+                      value: 'delete', child: Text(tr('Elimina'))),
                 ],
               ),
             ],
@@ -154,7 +157,7 @@ class _ShoeCard extends StatelessWidget {
               if (shoe.retired)
                 Chip(
                   visualDensity: VisualDensity.compact,
-                  label: const Text('A riposo'),
+                  label: Text(tr('A riposo')),
                 ),
             ],
           ),
@@ -167,7 +170,7 @@ class _ShoeCard extends StatelessWidget {
             if (shoe.isOverThreshold) ...<Widget>[
               const SizedBox(height: 6),
               Text(
-                'Soglia consigliata raggiunta: valuta la sostituzione.',
+                tr('Soglia consigliata raggiunta: valuta la sostituzione.'),
                 style: TextStyle(fontSize: 13, color: scheme.error),
               ),
             ],
@@ -177,19 +180,19 @@ class _ShoeCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: _ShoeStat(
-                  label: 'Corse',
+                  label: tr('Corse'),
                   value: '${shoe.runCount}',
                 ),
               ),
               Expanded(
                 child: _ShoeStat(
-                  label: 'Primo utilizzo',
+                  label: tr('Primo utilizzo'),
                   value: formatDateShort(shoe.firstUseDate),
                 ),
               ),
               Expanded(
                 child: _ShoeStat(
-                  label: 'Ultimo utilizzo',
+                  label: tr('Ultimo utilizzo'),
                   value: shoe.lastUsed == null
                       ? kEmptyValue
                       : formatDateShort(shoe.lastUsed!),
@@ -288,15 +291,15 @@ class _ShoeEditorSheetState extends State<ShoeEditorSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              widget.initial == null ? 'Nuova scarpa' : 'Modifica scarpa',
+              widget.initial == null ? tr('Nuova scarpa') : tr('Modifica scarpa'),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _brand,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                labelText: 'Marca',
+              decoration: InputDecoration(
+                labelText: tr('Marca'),
                 hintText: 'ASICS',
                 border: OutlineInputBorder(),
               ),
@@ -305,8 +308,8 @@ class _ShoeEditorSheetState extends State<ShoeEditorSheet> {
             TextField(
               controller: _model,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Modello',
+              decoration: InputDecoration(
+                labelText: tr('Modello'),
                 hintText: 'Novablast 5',
                 border: OutlineInputBorder(),
               ),
@@ -321,9 +324,9 @@ class _ShoeEditorSheetState extends State<ShoeEditorSheet> {
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'Km iniziali',
-                      helperText: 'Opzionale',
+                    decoration: InputDecoration(
+                      labelText: tr('Km iniziali'),
+                      helperText: tr('Opzionale'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -336,9 +339,9 @@ class _ShoeEditorSheetState extends State<ShoeEditorSheet> {
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'Soglia km',
-                      helperText: 'Opzionale',
+                    decoration: InputDecoration(
+                      labelText: tr('Soglia km'),
+                      helperText: tr('Opzionale'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -349,7 +352,7 @@ class _ShoeEditorSheetState extends State<ShoeEditorSheet> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.calendar_today_outlined),
-              title: const Text('Data primo utilizzo'),
+              title: Text(tr('Data primo utilizzo')),
               subtitle: Text(formatDateShort(_firstUse)),
               trailing: const Icon(Icons.edit_outlined),
               onTap: _pickDate,
@@ -359,11 +362,11 @@ class _ShoeEditorSheetState extends State<ShoeEditorSheet> {
               Text(_error!, style: TextStyle(color: scheme.error)),
             ],
             const SizedBox(height: 16),
-            FilledButton(onPressed: _submit, child: const Text('SALVA')),
+            FilledButton(onPressed: _submit, child: Text(tr('SALVA'))),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Annulla'),
+              child: Text(tr('Annulla')),
             ),
           ],
         ),
@@ -386,7 +389,7 @@ class _ShoeEditorSheetState extends State<ShoeEditorSheet> {
     final String brand = _brand.text.trim();
     final String model = _model.text.trim();
     if (brand.isEmpty && model.isEmpty) {
-      setState(() => _error = 'Inserisci almeno la marca o il modello.');
+      setState(() => _error = tr('Inserisci almeno la marca o il modello.'));
       return;
     }
 

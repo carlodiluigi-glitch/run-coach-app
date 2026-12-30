@@ -6,6 +6,7 @@ import '../models/forza.dart';
 import '../widgets/corridore.dart';
 import '../widgets/workout_blocks.dart';
 import 'forza_screen.dart';
+import '../l10n/lingua.dart';
 
 /// LA LIBRERIA DEGLI ESERCIZI
 /// ==========================
@@ -29,7 +30,7 @@ class _ForzaLibreriaScreenState extends State<ForzaLibreriaScreen> {
         _famiglia == null ? Famiglia.values : <Famiglia>[_famiglia!];
 
     return Scaffold(
-      appBar: AppBar(title: Text('Esercizi (${eserciziForza.length})')),
+      appBar: AppBar(title: Text(tr('Esercizi ({eserciziForza})', <String, Object?>{'eserciziForza': eserciziForza.length}))),
       body: SafeArea(
         child: CustomScrollView(
           slivers: <Widget>[
@@ -45,7 +46,7 @@ class _ForzaLibreriaScreenState extends State<ForzaLibreriaScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: Text(f == null ? 'Tutti' : f.nome),
+                          label: Text(f == null ? tr('Tutti') : f.nome),
                           selected: _famiglia == f,
                           selectedColor: forzaViola.withValues(alpha: 0.35),
                           onSelected: (_) => setState(() => _famiglia = f),

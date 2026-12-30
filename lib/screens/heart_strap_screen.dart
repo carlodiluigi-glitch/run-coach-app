@@ -11,6 +11,7 @@ import '../services/heart_model.dart';
 import '../services/heart_rate.dart';
 import '../widgets/app_card.dart';
 import '../widgets/heart_zones_view.dart';
+import '../l10n/lingua.dart';
 
 /// La fascia cardio: sceglierla, vederla funzionare, dire il proprio massimo.
 ///
@@ -73,22 +74,22 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
     if (!await _strap.requestPermission()) {
       if (!mounted) return;
       setState(() => _problema =
-          'Serve il permesso per i "dispositivi nelle vicinanze". Se hai '
-          'detto di no, lo trovi nelle impostazioni del telefono, alla voce '
-          'Falcata > Autorizzazioni.');
+          tr('Serve il permesso per i "dispositivi nelle vicinanze". Se hai detto di '
+              'no, lo trovi nelle impostazioni del telefono, alla voce Falcata > '
+              'Autorizzazioni.'));
       return;
     }
     if (!await _strap.isBluetoothOn()) {
       await _strap.enableBluetooth();
       if (!mounted) return;
       setState(() => _problema =
-          'Il Bluetooth è spento. Accendilo e premi di nuovo il pulsante.');
+          tr('Il Bluetooth è spento. Accendilo e premi di nuovo il pulsante.'));
       return;
     }
     final bool ok = await poi();
     if (!mounted) return;
     if (!ok) {
-      setState(() => _problema = 'Non sono riuscito a cominciare. Riprova.');
+      setState(() => _problema = tr('Non sono riuscito a cominciare. Riprova.'));
     }
   }
 
@@ -100,7 +101,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
         context.watch<ActivityProvider>().athleteProfile;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Fascia cardio')),
+      appBar: AppBar(title: Text(tr('Fascia cardio'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -113,8 +114,8 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
             if (_supported == false)
               AppCard(
                 child: Text(
-                  'Questo telefono non ha il Bluetooth adatto alle fasce '
-                  'cardio (Bluetooth Low Energy).',
+                  tr('Questo telefono non ha il Bluetooth adatto alle fasce cardio (Bluetooth '
+                      'Low Energy).'),
                   style: AppText.body.copyWith(color: p.ink),
                 ),
               )
@@ -141,7 +142,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
                 ),
               ),
             ],
-            const SectionTitle('Il tuo massimo e le zone'),
+            SectionTitle(tr('Il tuo massimo e le zone')),
             _zone(p, profilo),
           ],
         ),
@@ -157,26 +158,26 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
     switch (strap.state) {
       case StrapState.connected:
         stato = bpm != null
-            ? 'Collegata'
+            ? tr('Collegata')
             : (strap.skinContact
-                ? 'Collegata, aspetto il battito...'
-                : 'Collegata, ma non sente la pelle: inumidisci gli elettrodi');
+                ? tr('Collegata, aspetto il battito...')
+                : tr('Collegata, ma non sente la pelle: inumidisci gli elettrodi'));
         coloreStato = bpm != null ? p.green : p.orange;
         break;
       case StrapState.connecting:
-        stato = 'Mi collego... (indossala: si accende a contatto con la pelle)';
+        stato = tr('Mi collego... (indossala: si accende a contatto con la pelle)');
         coloreStato = p.inkSoft;
         break;
       case StrapState.lost:
-        stato = 'Persa: la sto cercando di nuovo';
+        stato = tr('Persa: la sto cercando di nuovo');
         coloreStato = p.orange;
         break;
       case StrapState.notAStrap:
-        stato = 'Questo dispositivo non manda il battito: scegline un altro';
+        stato = tr('Questo dispositivo non manda il battito: scegline un altro');
         coloreStato = p.red;
         break;
       case StrapState.off:
-        stato = 'Non collegata';
+        stato = tr('Non collegata');
         coloreStato = p.inkFaint;
         break;
     }
@@ -191,7 +192,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  strap.strapName ?? 'Fascia cardio',
+                  strap.strapName ?? tr('Fascia cardio'),
                   style: AppText.title.copyWith(color: p.ink),
                 ),
               ),
@@ -240,12 +241,10 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
                   Expanded(
                     child: Text(
                       strap.sendsRr == true
-                          ? 'Manda l\'HRV: il controllo nel riscaldamento '
-                              'funziona.'
+                          ? tr("Manda l'HRV: il controllo nel riscaldamento funziona.")
                           : strap.sendsRr == false
-                              ? 'Non manda l\'HRV: il battito funziona, il '
-                                  'controllo nel riscaldamento no.'
-                              : 'Controllo se manda l\'HRV...',
+                              ? tr("Non manda l'HRV: il battito funziona, il controllo nel riscaldamento no.")
+                              : tr("Controllo se manda l'HRV..."),
                       style: AppText.caption.copyWith(color: p.ink),
                     ),
                   ),
@@ -265,7 +264,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
                       backgroundColor: p.accent,
                       foregroundColor: p.onAccent,
                     ),
-                    child: const Text('Collega'),
+                    child: Text(tr('Collega')),
                   ),
                 ),
               if (strap.state == StrapState.off ||
@@ -274,15 +273,15 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => strap.forget(),
-                  child: const Text('Dimentica questa fascia'),
+                  child: Text(tr('Dimentica questa fascia')),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Text(
-            'Da qui in avanti si collega da sola quando apri la schermata '
-            'della corsa, e si scollega a corsa finita.',
+            tr('Da qui in avanti si collega da sola quando apri la schermata della corsa, '
+                'e si scollega a corsa finita.'),
             style: AppText.caption.copyWith(color: p.inkFaint),
           ),
         ],
@@ -298,16 +297,15 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            strap.hasStrap ? 'Usa un\'altra fascia' : 'Collega la tua fascia',
+            strap.hasStrap ? tr("Usa un'altra fascia") : tr('Collega la tua fascia'),
             style: AppText.title.copyWith(color: p.ink),
           ),
           const SizedBox(height: 8),
           Text(
-            'Indossala e inumidisci gli elettrodi (la parte in gomma a '
-            'contatto con la pelle): la fascia si accende solo quando sente '
-            'il battito. Non serve abbinarla nelle impostazioni del telefono, '
-            'e se è collegata a un\'altra app (Polar, Garmin...) chiudila '
-            'prima.',
+            tr('Indossala e inumidisci gli elettrodi (la parte in gomma a contatto con la '
+                'pelle): la fascia si accende solo quando sente il battito. Non serve '
+                "abbinarla nelle impostazioni del telefono, e se è collegata a un'altra "
+                'app (Polar, Garmin...) chiudila prima.'),
             style: AppText.body.copyWith(color: p.inkSoft),
           ),
           const SizedBox(height: 14),
@@ -328,8 +326,8 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
                     : Icons.bluetooth_searching_rounded,
                 size: 20,
               ),
-              label: Text(strap.isScanning ? 'Cerco... (tocca per fermare)'
-                  : 'Cerca la fascia'),
+              label: Text(strap.isScanning ? tr('Cerco... (tocca per fermare)')
+                  : tr('Cerca la fascia')),
             ),
           ),
           if (strap.isScanning && trovate.isEmpty) ...<Widget>[
@@ -366,7 +364,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
                         ),
                       ),
                       Text(
-                        f.id == strap.strapId ? 'scelta' : 'usa questa',
+                        f.id == strap.strapId ? tr('scelta') : tr('usa questa'),
                         style: AppText.caption.copyWith(color: p.accent),
                       ),
                     ],
@@ -379,8 +377,8 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
               _problema == null) ...<Widget>[
             const SizedBox(height: 10),
             Text(
-              'Se la ricerca non trova niente: stringi un po\' la fascia, '
-              'bagna gli elettrodi e riprova.',
+              tr("Se la ricerca non trova niente: stringi un po' la fascia, bagna gli "
+                  'elettrodi e riprova.'),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
           ],
@@ -402,38 +400,40 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
         children: <Widget>[
           Text(
             zone == null
-                ? 'Per le zone serve il tuo battito massimo, oppure l\'anno di '
-                    'nascita nel profilo (da lì si stima).'
+                ? tr("Per le zone serve il tuo battito massimo, oppure l'anno di nascita nel "
+                      'profilo (da lì si stima).')
                 : misurato
-                    ? 'Zone calcolate sul tuo massimo, ${zone.max} battiti'
-                        '${zone.usesReserve ? ' e sul tuo battito a riposo, '
-                            '${zone.resting}' : ''}.'
-                    : 'Zone calcolate su un massimo stimato, ${zone.max}: '
-                        'dall\'età, alzato se nelle corse hai toccato di '
-                        'più. Può sbagliare di dieci battiti: se conosci '
-                        'il tuo (il più alto visto in una gara o in un '
-                        'test), scrivilo qui sotto.',
+                    ? (zone.usesReserve
+                        ? tr('Zone calcolate sul tuo massimo, {max} battiti e '
+                            'sul tuo battito a riposo, {riposo}.',
+                            <String, Object?>{
+                              'max': zone.max,
+                              'riposo': zone.resting,
+                            })
+                        : tr('Zone calcolate sul tuo massimo, {max} battiti.',
+                            <String, Object?>{'max': zone.max}))
+                    : tr("Zone calcolate su un massimo stimato, {max}: dall'età, alzato se nelle "
+                          'corse hai toccato di più. Può sbagliare di dieci battiti: se conosci il '
+                          'tuo (il più alto visto in una gara o in un test), scrivilo qui sotto.', <String, Object?>{'max': zone.max}),
             style: AppText.body.copyWith(color: p.inkSoft),
           ),
           if (modello != null) ...<Widget>[
             const SizedBox(height: 8),
             Text(
               modello.thresholdLearned
-                  ? 'Soglia cardiaca: ${modello.threshold}, imparata dalle '
-                      'tue corse con la fascia. È il battito che tieni a '
-                      'ritmo soglia, e con questo si calcola la fatica.'
-                  : 'Soglia cardiaca: ${modello.threshold}, per ora stimata '
-                      '(88% del massimo). Dopo qualche corsa con la fascia, '
-                      'a ritmi diversi, la imparo dalle tue.',
+                  ? tr('Soglia cardiaca: {threshold}, imparata dalle tue corse con la fascia. È '
+                        'il battito che tieni a ritmo soglia, e con questo si calcola la fatica.', <String, Object?>{'threshold': modello.threshold})
+                  : tr('Soglia cardiaca: {threshold}, per ora stimata (88% del massimo). Dopo '
+                        'qualche corsa con la fascia, a ritmi diversi, la imparo dalle tue.', <String, Object?>{'threshold': modello.threshold}),
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
           ],
           const SizedBox(height: 14),
           Row(
             children: <Widget>[
-              Expanded(child: _campo(p, _max, 'Battito massimo')),
+              Expanded(child: _campo(p, _max, tr('Battito massimo'))),
               const SizedBox(width: 12),
-              Expanded(child: _campo(p, _riposo, 'A riposo (facoltativo)')),
+              Expanded(child: _campo(p, _riposo, tr('A riposo (facoltativo)'))),
             ],
           ),
           const SizedBox(height: 10),
@@ -441,7 +441,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => _salvaZone(profilo),
-              child: const Text('Salva'),
+              child: Text(tr('Salva')),
             ),
           ),
           if (zone != null) ...<Widget>[
@@ -489,7 +489,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
       ],
       decoration: InputDecoration(
         labelText: etichetta,
-        suffixText: 'bpm',
+        suffixText: tr('bpm'),
         isDense: true,
       ),
     );
@@ -503,7 +503,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
       return;
     }
     if (riposo != null && (riposo < 30 || riposo > 100)) {
-      _avviso('Un battito a riposo fra 30 e 100, per favore.');
+      _avviso(tr('Un battito a riposo fra 30 e 100, per favore.'));
       return;
     }
     FocusScope.of(context).unfocus();
@@ -516,7 +516,7 @@ class _HeartStrapScreenState extends State<HeartStrapScreen> {
           ),
         );
     if (!mounted) return;
-    _avviso(ok ? 'Salvato.' : 'Non sono riuscito a salvare.');
+    _avviso(ok ? tr('Salvato.') : tr('Non sono riuscito a salvare.'));
   }
 
   void _avviso(String testo) {

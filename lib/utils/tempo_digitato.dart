@@ -1,3 +1,5 @@
+import '../l10n/lingua.dart';
+
 /// Lettura di un tempo scritto a mano, come "44:30" o "1:42:05".
 ///
 /// Serve alla guida, dove il tempo si scrive in un campo solo invece che in
@@ -44,14 +46,14 @@ int? secondiDaTesto(String testo) {
 /// 2:10 al km non lo corre nessuno, piu' lento di 20:00 al km e' camminare.
 String? problemaTempo(double metri, int? secondi) {
   if (secondi == null || secondi <= 0) {
-    return 'Scrivilo come minuti:secondi, per esempio 44:30.';
+    return tr('Scrivilo come minuti:secondi, per esempio 44:30.');
   }
   final double passo = secondi / (metri / 1000.0);
   if (passo < 130) {
-    return 'Troppo veloce per essere vero: ricontrolla minuti e secondi.';
+    return tr('Troppo veloce per essere vero: ricontrolla minuti e secondi.');
   }
   if (passo > 1200) {
-    return 'Troppo lento: sicuro che sia quella la distanza?';
+    return tr('Troppo lento: sicuro che sia quella la distanza?');
   }
   return null;
 }

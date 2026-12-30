@@ -10,6 +10,7 @@ import '../providers/plan_provider.dart';
 import '../services/coach_export.dart';
 import '../widgets/app_card.dart';
 import '../widgets/fumetto.dart';
+import '../l10n/lingua.dart';
 
 /// "Parla col coach": prepara il testo da incollare in una chat con un'AI.
 ///
@@ -47,8 +48,8 @@ class _CoachScreenState extends State<CoachScreen> {
     await Clipboard.setData(ClipboardData(text: testo));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Copiato. Ora incollalo nella chat con l\'AI.'),
+      SnackBar(
+        content: Text(tr("Copiato. Ora incollalo nella chat con l'AI.")),
       ),
     );
   }
@@ -62,7 +63,7 @@ class _CoachScreenState extends State<CoachScreen> {
     final String testo = _testo(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Parla col coach')),
+      appBar: AppBar(title: Text(tr('Parla col coach'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -73,15 +74,14 @@ class _CoachScreenState extends State<CoachScreen> {
           ),
           children: <Widget>[
             Text(
-              'Discuti la settimana con un\'AI',
+              tr("Discuti la settimana con un'AI"),
               style: AppText.title.copyWith(color: p.ink, fontSize: 20),
             ),
             const SizedBox(height: 8),
             Text(
-              'Falcata prepara un testo con le tue ultime due settimane: le '
-              'sedute con le fasi separate dai recuperi, i tuoi commenti, '
-              'come stavi al mattino, il piano e i giorni che hai. In fondo '
-              'ci sono le istruzioni per l\'AI.',
+              tr('Falcata prepara un testo con le tue ultime due settimane: le sedute con '
+                  'le fasi separate dai recuperi, i tuoi commenti, come stavi al mattino, il '
+                  "piano e i giorni che hai. In fondo ci sono le istruzioni per l'AI."),
               style: AppText.body.copyWith(color: p.inkSoft),
             ),
             const SizedBox(height: 20),
@@ -101,7 +101,7 @@ class _CoachScreenState extends State<CoachScreen> {
                         foregroundColor: p.onAccent,
                       ),
                       icon: const Icon(Icons.copy_rounded, size: 19),
-                      label: const Text('Copia per il coach'),
+                      label: Text(tr('Copia per il coach')),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -111,34 +111,31 @@ class _CoachScreenState extends State<CoachScreen> {
                       onPressed: () =>
                           Navigator.of(context).pushNamed(AppRoutes.coachImport),
                       icon: const Icon(Icons.content_paste_rounded, size: 19),
-                      label: const Text('Incolla la risposta del coach'),
+                      label: Text(tr('Incolla la risposta del coach')),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            const SectionTitle('Come si usa'),
+            SectionTitle(tr('Come si usa')),
             AppCard(
               child: Text(
-                '1. Premi "Copia per il coach".\n'
-                '2. Apri la chat dell\'AI che usi e incolla.\n'
-                '3. Racconta come sono andate le sedute: l\'AI ti fa qualche '
-                'domanda e ti propone la settimana dopo.\n'
-                '4. Quando siete d\'accordo, l\'AI scrive un blocco che '
-                'comincia con ${CoachExport.inizioBlocco}. Copia la sua '
-                'risposta e premi "Incolla la risposta del coach".\n'
-                '5. Falcata controlla la settimana, te la mostra accanto a '
-                'quella del piano e la applica solo se confermi.',
+                tr('1. Premi "Copia per il coach".\n2. Apri la chat dell\'AI che usi e '
+                    "incolla.\n3. Racconta come sono andate le sedute: l'AI ti fa qualche "
+                    "domanda e ti propone la settimana dopo.\n4. Quando siete d'accordo, l'AI "
+                    'scrive un blocco che comincia con {inizioBlocco}. Copia la sua risposta e '
+                    'premi "Incolla la risposta del coach".\n5. Falcata controlla la settimana, '
+                    'te la mostra accanto a quella del piano e la applica solo se confermi.', <String, Object?>{'inizioBlocco': CoachExport.inizioBlocco}),
                 style: AppText.body.copyWith(color: p.ink),
               ),
             ),
             Padding(
               padding: const EdgeInsets.only(left: 4, top: 8),
               child: Text(
-                'Falcata non manda niente a nessuno: il testo esce solo se lo '
-                'incolli tu. Contiene le tue corse e i tuoi commenti, quindi '
-                'incollalo solo dove ti fidi.',
+                tr('Falcata non manda niente a nessuno: il testo esce solo se lo incolli tu. '
+                    'Contiene le tue corse e i tuoi commenti, quindi incollalo solo dove ti '
+                    'fidi.'),
                 style: AppText.caption.copyWith(color: p.inkFaint),
               ),
             ),
@@ -146,8 +143,8 @@ class _CoachScreenState extends State<CoachScreen> {
             TextButton(
               onPressed: () => setState(() => _mostraTesto = !_mostraTesto),
               child: Text(_mostraTesto
-                  ? 'Nascondi il testo'
-                  : 'Guarda il testo (${testo.length} caratteri)'),
+                  ? tr('Nascondi il testo')
+                  : tr('Guarda il testo ({testo} caratteri)', <String, Object?>{'testo': testo.length})),
             ),
             if (_mostraTesto)
               AppCard(

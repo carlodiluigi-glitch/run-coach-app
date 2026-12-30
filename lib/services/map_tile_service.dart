@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../models/running_activity.dart';
+import '../l10n/lingua.dart';
 
 /// La mappa sotto al percorso: quali riquadri servono, e come non ripagarli.
 ///
@@ -87,18 +88,16 @@ class MapTileService {
   /// e dice com'e' andata: per il pulsante "Prova la mappa".
   Future<String> prova() async {
     if (!disponibile) {
-      return 'Questa versione di Falcata non ha la chiave della mappa.';
+      return tr('Questa versione di Falcata non ha la chiave della mappa.');
     }
     ultimoProblema = null;
     const MapTile mondo =
         MapTile(zoom: 0, x: 0, y: 0, offsetX: 0, offsetY: 0);
     final Uint8List? dati = await _download(mondo, 'main');
     if (dati != null && dati.isNotEmpty) {
-      return 'Funziona: TomTom ha mandato la mappa '
-          '(${(dati.length / 1024).toStringAsFixed(0)} KB).';
+      return tr('Funziona: TomTom ha mandato la mappa ({dati} KB).', <String, Object?>{'dati': (dati.length / 1024).toStringAsFixed(0)});
     }
-    return 'Non funziona: ${ultimoProblema ?? 'motivo sconosciuto'}. '
-        'Chiave nell\'app: ${chiaveInBreve(apiKey)}.';
+    return tr("Non funziona: {ultimoProblema}. Chiave nell'app: {chiaveInBreve}.", <String, Object?>{'ultimoProblema': ultimoProblema ?? tr('motivo sconosciuto'), 'chiaveInBreve': chiaveInBreve(apiKey)});
   }
 
   static const String userAgent = 'Falcata (app di corsa)';
@@ -277,8 +276,7 @@ class MapTileService {
       return file;
     } catch (error) {
       debugPrint('MapTileService: riquadro non disponibile ($error)');
-      ultimoProblema = 'non si riesce a salvare la mappa nel telefono '
-          '(${error.runtimeType})';
+      ultimoProblema = tr('non si riesce a salvare la mappa nel telefono ({runtimeType})', <String, Object?>{'runtimeType': error.runtimeType});
       return null;
     }
   }
@@ -287,25 +285,25 @@ class MapTileService {
     switch (codice) {
       case 401:
       case 403:
-        return 'TomTom rifiuta la chiave (codice $codice)';
+        return tr('TomTom rifiuta la chiave (codice {codice})', <String, Object?>{'codice': codice});
       case 429:
-        return 'troppe richieste a TomTom oggi (codice 429)';
+        return tr('troppe richieste a TomTom oggi (codice 429)');
       default:
         return codice >= 500
-            ? 'il server di TomTom ha un problema (codice $codice)'
-            : 'TomTom ha risposto con il codice $codice';
+            ? tr('il server di TomTom ha un problema (codice {codice})', <String, Object?>{'codice': codice})
+            : tr('TomTom ha risposto con il codice {codice}', <String, Object?>{'codice': codice});
     }
   }
 
   static String _spiegaErrore(Object error) {
     if (error is SocketException) {
-      return 'il telefono non raggiunge internet (${error.message})';
+      return tr('il telefono non raggiunge internet ({message})', <String, Object?>{'message': error.message});
     }
     if (error is HandshakeException) {
-      return 'connessione sicura rifiutata (${error.message})';
+      return tr('connessione sicura rifiutata ({message})', <String, Object?>{'message': error.message});
     }
     if (error is TimeoutException) {
-      return 'TomTom non ha risposto in tempo';
+      return tr('TomTom non ha risposto in tempo');
     }
     final String t = error.toString();
     return t.length > 120 ? t.substring(0, 120) : t;

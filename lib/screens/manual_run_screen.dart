@@ -10,6 +10,7 @@ import '../providers/activity_provider.dart';
 import '../providers/shoe_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
+import '../l10n/lingua.dart';
 
 /// Aggiungere a mano una corsa che il GPS non ha visto.
 ///
@@ -104,17 +105,17 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
   String? get _perche {
     final int? secondi = _durataSecondi;
     final double? metri = _metri;
-    if (secondi == null) return 'Manca la durata.';
-    if (metri == null) return 'Manca la distanza.';
-    if (metri < 300) return 'Meno di trecento metri non è una corsa.';
+    if (secondi == null) return tr('Manca la durata.');
+    if (metri == null) return tr('Manca la distanza.');
+    if (metri < 300) return tr('Meno di trecento metri non è una corsa.');
     if (metri > 200000) {
-      return 'Duecento chilometri sono troppi: controlla la distanza.';
+      return tr('Duecento chilometri sono troppi: controlla la distanza.');
     }
     if (secondi > 24 * 3600) {
-      return 'Più di ventiquattro ore: controlla la durata.';
+      return tr('Più di ventiquattro ore: controlla la durata.');
     }
     if (_quando.isAfter(DateTime.now().add(const Duration(minutes: 5)))) {
-      return 'La data è nel futuro.';
+      return tr('La data è nel futuro.');
     }
 
     final double? passo = _passo;
@@ -123,12 +124,10 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
       // 10.000; venti minuti al chilometro e' piu' lento di una passeggiata.
       // Fuori da li' il dato e' sbagliato, non eccezionale.
       if (passo < 120) {
-        return 'Verrebbe un passo di ${formatPace(passo)} al km: '
-            'controlla i numeri.';
+        return tr('Verrebbe un passo di {formatPace} al km: controlla i numeri.', <String, Object?>{'formatPace': formatPace(passo)});
       }
       if (passo > 1200) {
-        return 'Verrebbe un passo di ${formatPace(passo)} al km: '
-            'controlla i numeri.';
+        return tr('Verrebbe un passo di {formatPace} al km: controlla i numeri.', <String, Object?>{'formatPace': formatPace(passo)});
       }
     }
     return null;
@@ -142,14 +141,14 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
       initialDate: _quando,
       firstDate: adesso.subtract(const Duration(days: 730)),
       lastDate: adesso,
-      helpText: 'Quando hai corso',
+      helpText: tr('Quando hai corso'),
     );
     if (giorno == null || !mounted) return;
 
     final TimeOfDay? ora = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_quando),
-      helpText: 'A che ora',
+      helpText: tr('A che ora'),
     );
     if (!mounted) return;
 
@@ -184,7 +183,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
     // tracciato vuoto e nessun parziale. Non ci sono, e non si inventano.
     final RunningActivity corsa = RunningActivity(
       startTime: _quando,
-      name: 'Tapis roulant',
+      name: tr('Tapis roulant'),
       type: ActivityType.treadmill,
       durationSeconds: secondi,
       distanceMeters: metri,
@@ -201,7 +200,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
     if (!ok) {
       setState(() {
         _salvataggioInCorso = false;
-        _errore = 'Non sono riuscito a salvare. Riprova.';
+        _errore = tr('Non sono riuscito a salvare. Riprova.');
       });
       return;
     }
@@ -218,7 +217,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
     final String? blocco = _perche;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Aggiungi una corsa')),
+      appBar: AppBar(title: Text(tr('Aggiungi una corsa'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: <Widget>[
@@ -226,16 +225,15 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Il nastro, o il telefono rimasto a casa',
+                Text(tr('Il nastro, o il telefono rimasto a casa'),
                     style: AppText.title.copyWith(color: p.ink)),
                 const SizedBox(height: 8),
                 Text(
-                  'Durata e distanza le leggi dal display e le scrivi qui. '
-                  'Questi chilometri contano nel volume della settimana, nel '
-                  'carico e sul consumo delle scarpe.\n\n'
-                  'Non toccano l\'indice di forma né i passi del piano: '
-                  'la distanza la dichiara il nastro, e un nastro tarato male '
-                  'non si può smascherare da qui.',
+                  tr('Durata e distanza le leggi dal display e le scrivi qui. Questi chilometri '
+                      'contano nel volume della settimana, nel carico e sul consumo delle '
+                      "scarpe.\n\nNon toccano l'indice di forma né i passi del piano: la distanza "
+                      'la dichiara il nastro, e un nastro tarato male non si può smascherare da '
+                      'qui.'),
                   style: AppText.body.copyWith(color: p.inkSoft),
                 ),
               ],
@@ -248,7 +246,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text('Quando', style: AppText.title.copyWith(color: p.ink)),
+                Text(tr('Quando'), style: AppText.title.copyWith(color: p.ink)),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: _scegliData,
@@ -269,15 +267,15 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Durata', style: AppText.title.copyWith(color: p.ink)),
+                Text(tr('Durata'), style: AppText.title.copyWith(color: p.ink)),
                 const SizedBox(height: 10),
                 Row(
                   children: <Widget>[
-                    Expanded(child: _numero(_ore, 'ore', 2)),
+                    Expanded(child: _numero(_ore, tr('ore'), 2)),
                     const SizedBox(width: 10),
-                    Expanded(child: _numero(_minuti, 'minuti', 2)),
+                    Expanded(child: _numero(_minuti, tr('minuti'), 2)),
                     const SizedBox(width: 10),
-                    Expanded(child: _numero(_secondi, 'secondi', 2)),
+                    Expanded(child: _numero(_secondi, tr('secondi'), 2)),
                   ],
                 ),
               ],
@@ -290,7 +288,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Distanza',
+                Text(tr('Distanza'),
                     style: AppText.title.copyWith(color: p.ink)),
                 const SizedBox(height: 10),
                 TextField(
@@ -301,8 +299,8 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
                   onChanged: (_) => setState(() => _errore = null),
-                  decoration: const InputDecoration(
-                    labelText: 'Chilometri',
+                  decoration: InputDecoration(
+                    labelText: tr('Chilometri'),
                     hintText: '10,5',
                     border: OutlineInputBorder(),
                   ),
@@ -324,8 +322,8 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
                 Expanded(
                   child: Text(
                     passo == null
-                        ? 'Il passo compare qui appena scrivi durata e distanza.'
-                        : 'Passo medio ${formatPaceWithUnit(passo)}',
+                        ? tr('Il passo compare qui appena scrivi durata e distanza.')
+                        : tr('Passo medio {formatPaceWithUnit}', <String, Object?>{'formatPaceWithUnit': formatPaceWithUnit(passo)}),
                     style: AppText.body.copyWith(
                       color: passo == null ? p.inkFaint : p.ink,
                       fontWeight:
@@ -343,23 +341,23 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Text('Il resto, se ti va',
+                Text(tr('Il resto, se ti va'),
                     style: AppText.title.copyWith(color: p.ink)),
                 const SizedBox(height: 4),
-                Text('Si può saltare tutto.',
+                Text(tr('Si può saltare tutto.'),
                     style: AppText.caption.copyWith(color: p.inkFaint)),
                 const SizedBox(height: 12),
                 if (scarpe.isNotEmpty) ...<Widget>[
-                  Text('Scarpe', style: AppText.body.copyWith(color: p.inkSoft)),
+                  Text(tr('Scarpe'), style: AppText.body.copyWith(color: p.inkSoft)),
                   const SizedBox(height: 6),
                   DropdownButton<String?>(
                     value: _scarpaId,
                     isExpanded: true,
-                    hint: const Text('Nessuna'),
+                    hint: Text(tr('Nessuna')),
                     items: <DropdownMenuItem<String?>>[
-                      const DropdownMenuItem<String?>(
+                      DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('Nessuna'),
+                        child: Text(tr('Nessuna')),
                       ),
                       for (final RunningShoe s in scarpe)
                         DropdownMenuItem<String?>(
@@ -372,7 +370,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                Text('Quanto è costata',
+                Text(tr('Quanto è costata'),
                     style: AppText.body.copyWith(color: p.inkSoft)),
                 const SizedBox(height: 6),
                 Wrap(
@@ -395,9 +393,9 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
                   controller: _nota,
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Nota',
-                    hintText: 'Pendenza 1%, palestra',
+                  decoration: InputDecoration(
+                    labelText: tr('Nota'),
+                    hintText: tr('Pendenza 1%, palestra'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -415,7 +413,7 @@ class _ManualRunScreenState extends State<ManualRunScreen> {
           FilledButton(
             onPressed:
                 (blocco != null || _salvataggioInCorso) ? null : _salva,
-            child: Text(_salvataggioInCorso ? 'Salvo...' : 'Salva la corsa'),
+            child: Text(_salvataggioInCorso ? tr('Salvo...') : tr('Salva la corsa')),
           ),
           if (blocco != null) ...<Widget>[
             const SizedBox(height: 8),

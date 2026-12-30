@@ -7,6 +7,7 @@ import '../app/tokens.dart';
 import '../models/user_settings.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/app_card.dart';
+import '../l10n/lingua.dart';
 
 /// Schermata di benvenuto, mostrata una volta sola al primo avvio.
 ///
@@ -92,13 +93,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            hasName ? 'Ciao $name.' : 'Come ti chiami?',
+                            hasName ? tr('Ciao {name}.', <String, Object?>{'name': name}) : tr('Come ti chiami?'),
                             style: AppText.largeTitle.copyWith(color: p.ink),
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Serve solo per salutarti quando apri l\'app. '
-                            'Resta sul telefono e non va da nessuna parte.',
+                            tr("Serve solo per salutarti quando apri l'app. Resta sul telefono e non va "
+                                'da nessuna parte.'),
                             style: AppText.body.copyWith(color: p.inkSoft),
                           ),
                           const SizedBox(height: 28),
@@ -116,7 +117,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               color: p.ink,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Il tuo nome',
+                              hintText: tr('Il tuo nome'),
                               hintStyle: TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w700,
@@ -143,12 +144,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
 
                           const SizedBox(height: 34),
-                          const SectionTitle('In che unità misuri'),
+                          SectionTitle(tr('In che unità misuri')),
                           Row(
                             children: <Widget>[
                               Expanded(
                                 child: _UnitChoice(
-                                  title: 'Chilometri',
+                                  title: tr('Chilometri'),
                                   subtitle: 'km, min/km',
                                   selected: _units == UnitSystem.metric,
                                   onTap: () => setState(
@@ -158,7 +159,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: _UnitChoice(
-                                  title: 'Miglia',
+                                  title: tr('Miglia'),
                                   subtitle: 'mi, min/mi',
                                   selected: _units == UnitSystem.imperial,
                                   onTap: () => setState(
@@ -169,9 +170,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Puoi cambiarla quando vuoi dalle impostazioni: '
-                            'le corse salvate non cambiano, cambia solo come '
-                            'te le scrivo.',
+                            tr('Puoi cambiarla quando vuoi dalle impostazioni: le corse salvate non '
+                                'cambiano, cambia solo come te le scrivo.'),
                             style: AppText.caption.copyWith(color: p.inkFaint),
                           ),
                     ],
@@ -192,7 +192,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     disabledBackgroundColor: p.separator,
                     disabledForegroundColor: p.inkFaint,
                   ),
-                  child: const Text('Iniziamo'),
+                  child: Text(tr('Iniziamo')),
                 ),
               ),
               const SizedBox(height: 4),
@@ -200,7 +200,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 child: TextButton(
                   onPressed: _saving ? null : () => _finish(useName: false),
                   child: Text(
-                    'Preferisco non dirlo',
+                    tr('Preferisco non dirlo'),
                     style: TextStyle(color: p.inkFaint),
                   ),
                 ),

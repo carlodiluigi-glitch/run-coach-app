@@ -1,3 +1,5 @@
+import '../l10n/lingua.dart';
+
 /// Dove cercare l'impostazione che spegne le app, marca per marca.
 ///
 /// PERCHE' SERVE UN FILE SOLO PER QUESTO
@@ -49,58 +51,47 @@ class BatteryAdvice {
     return '';
   }
 
-  static const String _generic =
-      'Apri le impostazioni di Falcata, vai su "Batteria" e scegli '
-      '"Senza restrizioni" (o "Non ottimizzata").';
+  static String get _generic =>
+      tr('Apri le impostazioni di Falcata, vai su "Batteria" e scegli "Senza '
+          'restrizioni" (o "Non ottimizzata").');
 
   /// VALORI DA VERIFICARE SUL CAMPO. I nomi delle voci cambiano fra versioni
   /// della stessa interfaccia: se una non si trova, va corretta qui.
-  static const Map<String, String> _extra = <String, String>{
+  static Map<String, String> get _extra => <String, String>{
     'xiaomi':
-        'Su Xiaomi, Redmi e POCO servono due cose, in due posti diversi.\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Senza restrizioni".\n'
-            '2. Impostazioni di Falcata -> "Avvio automatico": accendilo.\n\n'
-            'La seconda è quella che conta davvero: senza, il telefono '
-            'chiude l\'app quando spegni lo schermo, anche durante la corsa.',
+        tr('Su Xiaomi, Redmi e POCO servono due cose, in due posti diversi.\n\n1. '
+            'Impostazioni di Falcata -> Batteria -> "Senza restrizioni".\n2. '
+            'Impostazioni di Falcata -> "Avvio automatico": accendilo.\n\nLa seconda è '
+            "quella che conta davvero: senza, il telefono chiude l'app quando spegni "
+            'lo schermo, anche durante la corsa.'),
     'huawei':
-        'Su Huawei:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Avvio app" -> '
-            'passa a "Gestisci manualmente" e accendi tutte e tre le voci '
-            '(avvio automatico, avvio secondario, esecuzione in background).\n'
-            '2. Nelle impostazioni batteria del telefono, togli Falcata '
-            'dalla chiusura automatica.',
+        tr('Su Huawei:\n\n1. Impostazioni di Falcata -> Batteria -> "Avvio app" -> '
+            'passa a "Gestisci manualmente" e accendi tutte e tre le voci (avvio '
+            'automatico, avvio secondario, esecuzione in background).\n2. Nelle '
+            'impostazioni batteria del telefono, togli Falcata dalla chiusura '
+            'automatica.'),
     'honor':
-        'Su Honor:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Avvio app" -> '
-            '"Gestisci manualmente", e accendi tutte le voci.\n'
-            '2. Controlla che Falcata non sia nella lista delle app da '
-            'chiudere quando lo schermo si spegne.',
+        tr('Su Honor:\n\n1. Impostazioni di Falcata -> Batteria -> "Avvio app" -> '
+            '"Gestisci manualmente", e accendi tutte le voci.\n2. Controlla che Falcata '
+            'non sia nella lista delle app da chiudere quando lo schermo si spegne.'),
     'samsung':
-        'Su Samsung:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Senza restrizioni".\n'
-            '2. Impostazioni del telefono -> Batteria -> "Limiti di utilizzo '
-            'in background": controlla che Falcata non sia fra le app '
-            '"sospese" o "mai sospese" - deve stare fra quelle mai sospese.',
+        tr('Su Samsung:\n\n1. Impostazioni di Falcata -> Batteria -> "Senza '
+            'restrizioni".\n2. Impostazioni del telefono -> Batteria -> "Limiti di '
+            'utilizzo in background": controlla che Falcata non sia fra le app '
+            '"sospese" o "mai sospese" - deve stare fra quelle mai sospese.'),
     'oppo':
-        'Su Oppo:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Consenti attività '
-            'in background".\n'
-            '2. Nel gestore delle app, accendi "Avvio automatico" per '
-            'Falcata.',
+        tr('Su Oppo:\n\n1. Impostazioni di Falcata -> Batteria -> "Consenti attività in '
+            'background".\n2. Nel gestore delle app, accendi "Avvio automatico" per '
+            'Falcata.'),
     'realme':
-        'Su Realme:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Consenti attività '
-            'in background".\n'
-            '2. Accendi "Avvio automatico" per Falcata.',
+        tr('Su Realme:\n\n1. Impostazioni di Falcata -> Batteria -> "Consenti attività '
+            'in background".\n2. Accendi "Avvio automatico" per Falcata.'),
     'vivo':
-        'Su Vivo:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> consumo elevato in '
-            'background: consentito.\n'
-            '2. Accendi "Avvio automatico" per Falcata.',
+        tr('Su Vivo:\n\n1. Impostazioni di Falcata -> Batteria -> consumo elevato in '
+            'background: consentito.\n2. Accendi "Avvio automatico" per Falcata.'),
     'oneplus':
-        'Su OnePlus:\n\n'
-            '1. Impostazioni di Falcata -> Batteria -> "Non ottimizzare".\n'
-            '2. Nelle impostazioni batteria del telefono, spegni '
-            '"Ottimizzazione avanzata" mentre usi l\'app per correre.',
+        tr('Su OnePlus:\n\n1. Impostazioni di Falcata -> Batteria -> "Non '
+            'ottimizzare".\n2. Nelle impostazioni batteria del telefono, spegni '
+            '"Ottimizzazione avanzata" mentre usi l\'app per correre.'),
   };
 }

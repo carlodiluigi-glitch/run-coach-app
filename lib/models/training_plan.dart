@@ -430,7 +430,7 @@ class RaceEvent {
 
   factory RaceEvent.fromJson(Map<String, dynamic> json) => RaceEvent(
         id: json['id'] as String?,
-        name: json['name'] as String? ?? 'Gara',
+        name: json['name'] as String? ?? tr('Gara'),
         date: DateTime.tryParse(json['date'] as String? ?? '') ??
             DateTime.now(),
         meters: (json['meters'] as num?)?.toDouble() ?? 10000.0,

@@ -5,6 +5,7 @@ import '../app/routes.dart';
 import '../app/tokens.dart';
 import '../models/athlete_profile.dart';
 import '../models/user_settings.dart';
+import '../models/weekly_availability.dart';
 import '../providers/activity_provider.dart';
 import '../providers/settings_provider.dart';
 import '../utils/tempo_digitato.dart';
@@ -102,7 +103,7 @@ class _GuideScreenState extends State<GuideScreen> {
   String? get _problemaPeso {
     if (_peso.text.trim().isEmpty) return null;
     return chiliDaTesto(_peso.text) == null
-        ? 'Scrivi i chili, per esempio 72 o 72,5.'
+        ? tr('Scrivi i chili, per esempio 72 o 72,5.')
         : null;
   }
 
@@ -208,7 +209,7 @@ class _GuideScreenState extends State<GuideScreen> {
                     child: TextButton(
                       onPressed: _saving ? null : () => _fine(salva: false),
                       child: Text(
-                        'Salta',
+                        tr('Salta'),
                         style: AppText.row.copyWith(
                           fontSize: 15,
                           color: p.inkFaint,
@@ -265,8 +266,8 @@ class _GuideScreenState extends State<GuideScreen> {
                         ),
                         child: Text(
                           _pagina == 0
-                              ? 'Cominciamo'
-                              : (_ultima ? 'Fatto, andiamo' : 'Avanti'),
+                              ? tr('Cominciamo')
+                              : (_ultima ? tr('Fatto, andiamo') : tr('Avanti')),
                         ),
                       ),
                     ),
@@ -279,7 +280,7 @@ class _GuideScreenState extends State<GuideScreen> {
                               onPressed:
                                   _saving ? null : () => _fine(salva: false),
                               child: Text(
-                                'Lo faccio dopo',
+                                tr('Lo faccio dopo'),
                                 style: TextStyle(color: p.inkFaint),
                               ),
                             )
@@ -312,10 +313,10 @@ class _GuideScreenState extends State<GuideScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('Dimmi di te', style: _titolo(p).copyWith(fontSize: 28)),
+                      Text(tr('Dimmi di te'), style: _titolo(p).copyWith(fontSize: 28)),
                       const SizedBox(height: 6),
                       Text(
-                        'Tutto facoltativo, e resta sul telefono.',
+                        tr('Tutto facoltativo, e resta sul telefono.'),
                         style: AppText.caption
                             .copyWith(fontSize: 14, color: p.inkSoft),
                       ),
@@ -327,28 +328,28 @@ class _GuideScreenState extends State<GuideScreen> {
           ),
           const SizedBox(height: 22),
 
-          _Etichetta('Come ti chiami', p: p),
+          _Etichetta(tr('Come ti chiami'), p: p),
           _Campo(
             controller: _nome,
-            hint: 'Il tuo nome',
+            hint: tr('Il tuo nome'),
             p: p,
             capitalization: TextCapitalization.words,
           ),
-          _Nota('La voce ti chiama per nome alla partenza.', p: p),
+          _Nota(tr('La voce ti chiama per nome alla partenza.'), p: p),
           const SizedBox(height: 16),
 
-          _Etichetta('Peso', p: p),
+          _Etichetta(tr('Peso'), p: p),
           _Campo(
             controller: _peso,
             hint: 'kg',
             p: p,
             keyboard: const TextInputType.numberWithOptions(decimal: true),
           ),
-          _Nota(_problemaPeso ?? 'Serve solo alle calorie.',
+          _Nota(_problemaPeso ?? tr('Serve solo alle calorie.'),
               p: p, errore: _problemaPeso != null),
           const SizedBox(height: 16),
 
-          _Etichetta('Un tuo tempo recente', p: p),
+          _Etichetta(tr('Un tuo tempo recente'), p: p),
           Row(
             children: <Widget>[
               for (int i = 0; i < _distanze.length; i++) ...<Widget>[
@@ -376,7 +377,7 @@ class _GuideScreenState extends State<GuideScreen> {
           Row(
             children: <Widget>[
               _Scelta(
-                testo: 'In allenamento',
+                testo: tr('In allenamento'),
                 scelta: !_eraGara,
                 p: p,
                 piccola: true,
@@ -384,7 +385,7 @@ class _GuideScreenState extends State<GuideScreen> {
               ),
               const SizedBox(width: 6),
               _Scelta(
-                testo: 'In gara',
+                testo: tr('In gara'),
                 scelta: _eraGara,
                 p: p,
                 piccola: true,
@@ -394,32 +395,32 @@ class _GuideScreenState extends State<GuideScreen> {
           ),
           _Nota(
             _problemaTempo ??
-                'Da qui calcolo subito i tuoi ritmi. Se non lo sai, li '
-                    'scopro dalle prime corse.',
+                tr('Da qui calcolo subito i tuoi ritmi. Se non lo sai, li scopro dalle prime '
+                    'corse.'),
             p: p,
             errore: _problemaTempo != null,
           ),
           const SizedBox(height: 16),
 
-          _Etichetta('Misuri in', p: p),
+          _Etichetta(tr('Misuri in'), p: p),
           Row(
             children: <Widget>[
               _Scelta(
-                testo: 'Chilometri',
+                testo: tr('Chilometri'),
                 scelta: _units == UnitSystem.metric,
                 p: p,
                 onTap: () => setState(() => _units = UnitSystem.metric),
               ),
               const SizedBox(width: 6),
               _Scelta(
-                testo: 'Miglia',
+                testo: tr('Miglia'),
                 scelta: _units == UnitSystem.imperial,
                 p: p,
                 onTap: () => setState(() => _units = UnitSystem.imperial),
               ),
             ],
           ),
-          _Nota('Si cambia quando vuoi dalle impostazioni.', p: p),
+          _Nota(tr('Si cambia quando vuoi dalle impostazioni.'), p: p),
         ],
       ),
     );
@@ -501,9 +502,9 @@ class _PaginaBenvenuto extends StatelessWidget {
     return _Vignetta(
       p: p,
       disegno: const Omino(pose: OminoPose.saluta, size: 190),
-      titolo: 'Ciao, benvenuto in Falcata',
-      testo: 'Sono qui per farti vedere come funziona. Quattro cose, un '
-          'minuto. Puoi saltare quando vuoi.',
+      titolo: tr('Ciao, benvenuto in Falcata'),
+      testo: tr('Sono qui per farti vedere come funziona. Quattro cose, un minuto. Puoi '
+                 'saltare quando vuoi.'),
     );
   }
 }
@@ -527,16 +528,16 @@ class _PaginaCorsa extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
             child: Text(
-              'VIA',
+              tr('VIA'),
               style: AppText.number(32, color: p.onAccent)
                   .copyWith(letterSpacing: 1),
             ),
           ),
         ],
       ),
-      titolo: 'Premi Via e corri',
-      testo: 'Basta il telefono in tasca. Distanza, passo e giri li registro '
-          'io, e a ogni chilometro la voce ti dice come stai andando.',
+      titolo: tr('Premi Via e corri'),
+      testo: tr('Basta il telefono in tasca. Distanza, passo e giri li registro io, e a '
+                 'ogni chilometro la voce ti dice come stai andando.'),
       extra: Container(
         constraints: const BoxConstraints(maxWidth: 330),
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -551,9 +552,9 @@ class _PaginaCorsa extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Se il telefono risparmia batteria può fermare il GPS a '
-                'metà corsa. In Impostazioni, alla voce "Corse che si '
-                'interrompono", ti dico come evitarlo.',
+                tr('Se il telefono risparmia batteria può fermare il GPS a metà corsa. In '
+                    'Impostazioni, alla voce "Corse che si interrompono", ti dico come '
+                    'evitarlo.'),
                 style: AppText.caption.copyWith(color: p.inkSoft),
               ),
             ),
@@ -607,9 +608,9 @@ class _PaginaForma extends StatelessWidget {
                     const SizedBox(height: 10),
                     Row(
                       children: <Widget>[
-                        _Legenda('Condizione', p.accent, 5, p),
+                        _Legenda(tr('Condizione'), p.accent, 5, p),
                         const SizedBox(width: 18),
-                        _Legenda('Fatica', p.orange, 2, p),
+                        _Legenda(tr('Fatica'), p.orange, 2, p),
                       ],
                     ),
                   ],
@@ -625,15 +626,14 @@ class _PaginaForma extends StatelessWidget {
         ),
         ),
       ),
-      titolo: 'Forma e fatica',
-      testo: 'La linea spessa è quanto sei allenato: sale piano. Quella '
-          'sottile è la fatica: sale dopo una seduta dura e scende in pochi '
-          'giorni.',
+      titolo: tr('Forma e fatica'),
+      testo: tr('La linea spessa è quanto sei allenato: sale piano. Quella sottile è la '
+                 'fatica: sale dopo una seduta dura e scende in pochi giorni.'),
       extra: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 330),
         child: Text(
-          'Se la sottile resta sopra per settimane, stai caricando più di '
-          'quanto il corpo riesca a smaltire.',
+          tr('Se la sottile resta sopra per settimane, stai caricando più di quanto il '
+              'corpo riesca a smaltire.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 15, height: 1.5, color: p.ink),
         ),
@@ -744,19 +744,19 @@ class _PaginaPiano extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const List<String> giorni = <String>[
-      'LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM',
+    final List<String> giorni = <String>[
+      for (int d = 1; d <= 7; d++) WeeklyAvailability.dayShort(d).toUpperCase(),
     ];
     // (valore grande, sotto, tipo) - tipo: 0 vuoto, 1 turno, 2 facile,
     // 3 qualita'.
-    const List<(String, String, int)> celle = <(String, String, int)>[
-      ('', 'turno', 1),
-      ('40\'', 'lento', 2),
+    final List<(String, String, int)> celle = <(String, String, int)>[
+      ('', tr('turno'), 1),
+      ('40\'', tr('lento'), 2),
       ('', '', 0),
-      ('5×1k', 'ripetute', 3),
-      ('', 'turno', 1),
-      ('35\'', 'lento', 2),
-      ('16k', 'lungo', 2),
+      ('5×1k', tr('ripetute'), 3),
+      ('', tr('turno'), 1),
+      ('35\'', tr('lento'), 2),
+      ('16k', tr('lungo'), 2),
     ];
 
     return _Vignetta(
@@ -778,11 +778,10 @@ class _PaginaPiano extends StatelessWidget {
           ),
         ],
       ),
-      titolo: 'Un piano che segue i tuoi turni',
-      testo: 'Dimmi in che giorni puoi correre e quanto tempo hai. Il lungo '
-          'va dove hai più tempo, la qualità mai attaccata a un\'altra. '
-          'E la mattina ti dico se oggi è giornata da spingere o da '
-          'tenere facile.',
+      titolo: tr('Un piano che segue i tuoi turni'),
+      testo: tr('Dimmi in che giorni puoi correre e quanto tempo hai. Il lungo va dove hai '
+                 "più tempo, la qualità mai attaccata a un'altra. E la mattina ti dico se "
+                 'oggi è giornata da spingere o da tenere facile.'),
     );
   }
 }
@@ -862,7 +861,7 @@ class _Puntini extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Pagina ${pagina + 1} di $totale',
+      label: tr('Pagina {pagina} di {totale}', <String, Object?>{'pagina': pagina + 1, 'totale': totale}),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[

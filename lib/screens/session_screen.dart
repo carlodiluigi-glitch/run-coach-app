@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../app/routes.dart';
 import '../app/tokens.dart';
+import '../l10n/lingua.dart';
 import '../models/training_plan.dart';
+import '../models/weekly_availability.dart';
 import '../models/workout.dart';
 import '../models/workout_step.dart';
 import '../providers/plan_provider.dart';
@@ -22,21 +24,6 @@ class SessionScreen extends StatelessWidget {
 
   final PlannedSession session;
 
-  static const List<String> _giorni = <String>[
-    'Lunedì',
-    'Martedì',
-    'Mercoledì',
-    'Giovedì',
-    'Venerdì',
-    'Sabato',
-    'Domenica',
-  ];
-
-  static const List<String> _mesi = <String>[
-    'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio',
-    'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final AppPalette p = AppPalette.of(context);
@@ -50,11 +37,19 @@ class SessionScreen extends StatelessWidget {
     final int? secondi = session.durationSeconds ?? w?.estimatedSeconds;
     final double? passoLavoro = _passoDelLavoro(w);
 
-    final String quando =
-        '${_giorni[session.date.weekday - 1]} ${session.date.day} '
-        '${_mesi[session.date.month - 1]}'
-        '${settimana == null ? '' : ' · settimana ${settimana.number}'}'
-        '${settimana == null || totale == null ? '' : ' di $totale'}';
+    final String giorno = WeeklyAvailability.dayName(session.date.weekday);
+    final String data = Lingua.inglese
+        ? '$giorno, ${nomeMese(session.date.month)} ${session.date.day}'
+        : '$giorno ${session.date.day} ${nomeMese(session.date.month)}';
+    final String quando = data +
+        (settimana == null
+            ? ''
+            : totale == null
+                ? tr(' · settimana {n}', <String, Object?>{'n': settimana.number})
+                : tr(' · settimana {n} di {totale}', <String, Object?>{
+                    'n': settimana.number,
+                    'totale': totale,
+                  }));
 
     return Scaffold(
       appBar: AppBar(
@@ -107,7 +102,7 @@ class SessionScreen extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: _Numero(
-                    etichetta: 'DISTANZA',
+                    etichetta: tr('DISTANZA'),
                     valore: metri == null ? '--' : formatDistance(metri, decimals: 1),
                     unita: metri == null ? null : activeUnits.distanceUnit,
                   ),
@@ -115,7 +110,7 @@ class SessionScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Numero(
-                    etichetta: 'DURATA',
+                    etichetta: tr('DURATA'),
                     valore: secondi == null ? '--' : '${(secondi / 60).round()}',
                     unita: secondi == null ? null : 'min',
                   ),
@@ -123,7 +118,7 @@ class SessionScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Numero(
-                    etichetta: 'PASSO',
+                    etichetta: tr('PASSO'),
                     valore: passoLavoro == null ? '--' : formatPace(passoLavoro),
                     unita: passoLavoro == null ? null : activeUnits.paceUnit,
                   ),
@@ -214,7 +209,7 @@ class SessionScreen extends StatelessWidget {
                       letterSpacing: 0.6,
                     ),
                   ),
-                  child: const Text('INIZIA L\'ALLENAMENTO'),
+                  child: Text(tr("INIZIA L'ALLENAMENTO")),
                 ),
               ),
             ],
@@ -314,10 +309,9 @@ class _Passo extends StatelessWidget {
     final double? c = s.paceTarget?.centerSecPerKm;
     String nota = s.goalLabel;
     if (s.type == StepType.interval && s.isDistanceBased && c != null) {
-      nota = '${s.goalLabel}, da chiudere in '
-          '${formatDurationShort(s.estimatedSeconds)}';
+      nota = tr('{goalLabel}, da chiudere in {formatDurationShort}', <String, Object?>{'goalLabel': s.goalLabel, 'formatDurationShort': formatDurationShort(s.estimatedSeconds)});
     } else if (s.type == StepType.recovery) {
-      nota = '${s.goalLabel} di corsa lenta o al passo';
+      nota = tr('{goalLabel} di corsa lenta o al passo', <String, Object?>{'goalLabel': s.goalLabel});
     }
     return _Passo(
       colore: WorkoutColors.forStep(s.type, kind: kind),
@@ -412,7 +406,7 @@ class _Ripetizione extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'RIPETI ${blocco.repeat} VOLTE',
+                    tr('RIPETI {repeat} VOLTE', <String, Object?>{'repeat': blocco.repeat}),
                     style: AppText.label.copyWith(
                       color: p.ink,
                       fontWeight: FontWeight.w700,

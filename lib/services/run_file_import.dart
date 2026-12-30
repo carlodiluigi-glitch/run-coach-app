@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../models/running_activity.dart';
 import 'gpx_import.dart';
+import '../l10n/lingua.dart';
 
 /// Legge un file di corsa qualunque: GPX, TCX o FIT.
 ///
@@ -30,8 +31,8 @@ class RunFileImport {
     }
     return GpxResult.failed(
       nome.isEmpty
-          ? 'Questo file non è un GPX, un TCX o un FIT.'
-          : '$nome non è un GPX, un TCX o un FIT.',
+          ? tr('Questo file non è un GPX, un TCX o un FIT.')
+          : tr('{nome} non è un GPX, un TCX o un FIT.', <String, Object?>{'nome': nome}),
     );
   }
 }
@@ -67,8 +68,8 @@ class TcxImport {
   static GpxResult parse(String xml) {
     final List<String> attivita = GpxImport.blocchi(xml, 'Activity');
     if (attivita.isEmpty) {
-      return const GpxResult.failed(
-        'Questo TCX non contiene nessuna attività.',
+      return GpxResult.failed(
+        tr('Questo TCX non contiene nessuna attività.'),
       );
     }
 
@@ -107,7 +108,7 @@ class TcxImport {
       }
       final RunningActivity? corsa = GpxImport.corsaDa(
         punti,
-        'Corsa importata',
+        tr('Corsa importata'),
         origine: 'TCX',
       );
       if (corsa == null) {
@@ -118,8 +119,8 @@ class TcxImport {
     }
 
     if (corse.isEmpty && scartate == 0) {
-      return const GpxResult.failed(
-        'Nel TCX non c\'è nessuna corsa all\'aperto da importare.',
+      return GpxResult.failed(
+        tr("Nel TCX non c'è nessuna corsa all'aperto da importare."),
       );
     }
     return GpxResult.ok(
@@ -167,12 +168,12 @@ class FitImport {
 
   static GpxResult parse(Uint8List b) {
     if (!isFit(b)) {
-      return const GpxResult.failed('Questo non è un file FIT.');
+      return GpxResult.failed(tr('Questo non è un file FIT.'));
     }
     final ByteData bd = ByteData.sublistView(b);
     final int intestazione = b[0];
     if (intestazione < 12 || intestazione > b.length) {
-      return const GpxResult.failed('Il file FIT è rovinato.');
+      return GpxResult.failed(tr('Il file FIT è rovinato.'));
     }
     final int dati = bd.getUint32(4, Endian.little);
     final int fine = math.min(intestazione + dati, b.length);
@@ -310,7 +311,7 @@ class FitImport {
     }
     final RunningActivity? corsa = GpxImport.corsaDa(
       punti,
-      'Corsa importata',
+      tr('Corsa importata'),
       origine: 'FIT',
     );
     if (corsa == null) {
@@ -409,39 +410,38 @@ class ImportTally {
 
   String get summary {
     final List<String> righe = <String>[];
-    final String files = file == 1 ? '1 file' : '$file file';
+    final String files = file == 1 ? tr('1 file') : tr('{file} file', <String, Object?>{'file': file});
     final int n = nuove.length;
     if (n == 0) {
-      righe.add('Ho letto $files e non ho trovato corse nuove.');
+      righe.add(tr('Ho letto {files} e non ho trovato corse nuove.', <String, Object?>{'files': files}));
     } else {
-      final String corse = n == 1 ? '1 corsa nuova' : '$n corse nuove';
-      righe.add('Ho letto $files: $corse, '
-          '${(metriNuovi / 1000).toStringAsFixed(1)} km in tutto.');
+      final String corse = n == 1 ? tr('1 corsa nuova') : tr('{n} corse nuove', <String, Object?>{'n': n});
+      righe.add(tr('Ho letto {files}: {corse}, {metriNuovi} km in tutto.', <String, Object?>{'files': files, 'corse': corse, 'metriNuovi': (metriNuovi / 1000).toStringAsFixed(1)}));
     }
     if (giaDentro > 0) {
       righe.add(giaDentro == 1
-          ? 'Una era già nel tuo archivio.'
-          : '$giaDentro erano già nel tuo archivio o doppie.');
+          ? tr('Una era già nel tuo archivio.')
+          : tr('{giaDentro} erano già nel tuo archivio o doppie.', <String, Object?>{'giaDentro': giaDentro}));
     }
     if (scartate > 0) {
       righe.add(scartate == 1
-          ? 'Una traccia lasciata fuori: non era una corsa all\'aperto '
-              '(bici, camminata, tapis roulant) o era troppo corta.'
-          : '$scartate tracce lasciate fuori: non erano corse all\'aperto '
-              '(bici, camminata, tapis roulant) o erano troppo corte.');
+          ? tr("Una traccia lasciata fuori: non era una corsa all'aperto (bici, "
+                'camminata, tapis roulant) o era troppo corta.')
+          : tr("{scartate} tracce lasciate fuori: non erano corse all'aperto (bici, "
+                'camminata, tapis roulant) o erano troppo corte.', <String, Object?>{'scartate': scartate}));
     }
     if (fileNonLetti > 0) {
       if (file == 1 && primoErrore != null) {
         righe.add(primoErrore!);
       } else {
         righe.add(fileNonLetti == 1
-            ? 'Un file non si è potuto leggere.'
-            : '$fileNonLetti file non si sono potuti leggere.');
+            ? tr('Un file non si è potuto leggere.')
+            : tr('{fileNonLetti} file non si sono potuti leggere.', <String, Object?>{'fileNonLetti': fileNonLetti}));
       }
     }
     if (oltreIlTetto > 0) {
-      righe.add('Ne sono rimaste fuori $oltreIlTetto per non caricarne '
-          'troppe in una volta: rifai l\'importazione per prenderle.');
+      righe.add(tr('Ne sono rimaste fuori {oltreIlTetto} per non caricarne troppe in una '
+                    "volta: rifai l'importazione per prenderle.", <String, Object?>{'oltreIlTetto': oltreIlTetto}));
     }
     return righe.join(' ');
   }

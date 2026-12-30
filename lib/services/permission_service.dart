@@ -1,4 +1,5 @@
 import 'package:geolocator/geolocator.dart';
+import '../l10n/lingua.dart';
 
 /// Stato di disponibilita' del GPS / dei permessi.
 enum GpsAvailability {
@@ -22,15 +23,18 @@ extension GpsAvailabilityLabel on GpsAvailability {
   String get message {
     switch (this) {
       case GpsAvailability.ready:
-        return 'GPS pronto';
+        return tr('GPS pronto');
       case GpsAvailability.serviceDisabled:
-        return 'La localizzazione del telefono è disattivata. Attivala per registrare la corsa.';
+        return tr('La localizzazione del telefono è disattivata. Attivala per registrare la '
+                   'corsa.');
       case GpsAvailability.denied:
-        return 'Permesso posizione non concesso. Senza permesso non è possibile registrare la corsa.';
+        return tr('Permesso posizione non concesso. Senza permesso non è possibile '
+                   'registrare la corsa.');
       case GpsAvailability.deniedForever:
-        return 'Permesso posizione negato in modo permanente. Aprilo dalle impostazioni di sistema dell\'app.';
+        return tr('Permesso posizione negato in modo permanente. Aprilo dalle impostazioni '
+                   "di sistema dell'app.");
       case GpsAvailability.unknown:
-        return 'Impossibile verificare lo stato del GPS.';
+        return tr('Impossibile verificare lo stato del GPS.');
     }
   }
 

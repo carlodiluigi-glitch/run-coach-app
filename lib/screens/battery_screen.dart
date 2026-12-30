@@ -5,6 +5,7 @@ import '../services/native_bridge.dart';
 import '../utils/battery_advice.dart';
 import '../widgets/app_card.dart';
 import '../widgets/inset_list.dart';
+import '../l10n/lingua.dart';
 
 /// "Perche' il telefono ferma l'app mentre corri", e cosa farci.
 ///
@@ -55,7 +56,7 @@ class _BatteryScreenState extends State<BatteryScreen> {
     final String nome = BatteryAdvice.displayName(_manufacturer);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Corse che si interrompono')),
+      appBar: AppBar(title: Text(tr('Corse che si interrompono'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -70,38 +71,35 @@ class _BatteryScreenState extends State<BatteryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Se una corsa si ferma a metà',
+                    tr('Se una corsa si ferma a metà'),
                     style: AppText.title.copyWith(color: p.ink),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Quasi mai è colpa del GPS. È Android che chiude le '
-                    'app per risparmiare batteria: lo schermo si spegne, il '
-                    'telefono sta in tasca, e dopo qualche minuto la '
-                    'registrazione muore. Sei chilometri diventano tre, e non '
-                    'c\'è niente da recuperare.\n\n'
-                    'Falcata ora scrive la corsa su disco ogni quindici '
-                    'secondi, quindi anche nel caso peggiore non perdi tutto. '
-                    'Ma la cosa giusta è impedire che succeda.',
+                    tr('Quasi mai è colpa del GPS. È Android che chiude le app per risparmiare '
+                        'batteria: lo schermo si spegne, il telefono sta in tasca, e dopo qualche '
+                        "minuto la registrazione muore. Sei chilometri diventano tre, e non c'è "
+                        'niente da recuperare.\n\nFalcata ora scrive la corsa su disco ogni quindici '
+                        'secondi, quindi anche nel caso peggiore non perdi tutto. Ma la cosa '
+                        'giusta è impedire che succeda.'),
                     style: AppText.body.copyWith(color: p.inkSoft),
                   ),
                 ],
               ),
             ),
 
-            const SectionTitle('Stato'),
+            SectionTitle(tr('Stato')),
             InsetList(
               children: <Widget>[
                 AppListRow(
-                  title: 'Esclusa dal risparmio energetico',
+                  title: tr('Esclusa dal risparmio energetico'),
                   subtitle: _loading
-                      ? 'Controllo in corso...'
+                      ? tr('Controllo in corso...')
                       : (_exempt
-                          ? 'A posto: Android non dovrebbe chiudere l\'app '
-                              'mentre registri.'
-                          : 'Non ancora. È la prima cosa da sistemare.'),
+                          ? tr("A posto: Android non dovrebbe chiudere l'app mentre registri.")
+                          : tr('Non ancora. È la prima cosa da sistemare.')),
                   showChevron: false,
-                  value: _loading ? '' : (_exempt ? 'Sì' : 'No'),
+                  value: _loading ? '' : (_exempt ? tr('Sì') : tr('No')),
                   valueColor: _loading ? null : (_exempt ? p.green : p.orange),
                 ),
               ],
@@ -124,14 +122,14 @@ class _BatteryScreenState extends State<BatteryScreen> {
                     foregroundColor: p.onAccent,
                   ),
                   icon: const Icon(Icons.battery_saver_outlined),
-                  label: const Text('Chiedi l\'esenzione'),
+                  label: Text(tr("Chiedi l'esenzione")),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 4, top: 8),
                 child: Text(
-                  'Si apre una finestra di Android. La decisione resta tua: '
-                  'l\'app può solo chiedere.',
+                  tr("Si apre una finestra di Android. La decisione resta tua: l'app può solo "
+                      'chiedere.'),
                   style: AppText.caption.copyWith(color: p.inkFaint),
                 ),
               ),
@@ -139,7 +137,7 @@ class _BatteryScreenState extends State<BatteryScreen> {
 
             if (extra) ...<Widget>[
               SectionTitle(
-                  nome.isEmpty ? 'Sul tuo telefono' : 'Sul tuo $nome'),
+                  nome.isEmpty ? tr('Sul tuo telefono') : tr('Sul tuo {nome}', <String, Object?>{'nome': nome})),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,9 +150,8 @@ class _BatteryScreenState extends State<BatteryScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Su questo telefono l\'esenzione standard non '
-                            'basta: il produttore ha un gestore suo, più '
-                            'aggressivo.',
+                            tr("Su questo telefono l'esenzione standard non basta: il produttore ha un "
+                                'gestore suo, più aggressivo.'),
                             style: AppText.body.copyWith(color: p.ink),
                           ),
                         ),
@@ -177,19 +174,18 @@ class _BatteryScreenState extends State<BatteryScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _native.openAppSettings(),
                   icon: const Icon(Icons.open_in_new, size: 18),
-                  label: const Text('Apri le impostazioni di Falcata'),
+                  label: Text(tr('Apri le impostazioni di Falcata')),
                 ),
               ),
             ],
 
-            const SectionTitle('Mentre corri'),
+            SectionTitle(tr('Mentre corri')),
             AppCard(
               child: Text(
-                'Se durante una corsa il telefono smette di mandare la '
-                'posizione per più di mezzo minuto, Falcata te lo dice '
-                'subito: compare un avviso rosso e il coach lo annuncia a '
-                'voce. Non è un dettaglio - detto a fine corsa non serve a '
-                'niente, detto mentre succede si può ancora rimediare.',
+                tr('Se durante una corsa il telefono smette di mandare la posizione per più '
+                    'di mezzo minuto, Falcata te lo dice subito: compare un avviso rosso e il '
+                    'coach lo annuncia a voce. Non è un dettaglio - detto a fine corsa non '
+                    'serve a niente, detto mentre succede si può ancora rimediare.'),
                 style: AppText.body.copyWith(color: p.inkSoft),
               ),
             ),

@@ -10,6 +10,7 @@ import '../providers/settings_provider.dart';
 import '../services/native_bridge.dart';
 import '../widgets/corridore.dart';
 import '../widgets/workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// LA SEDUTA DI FORZA GUIDATA
 /// ==========================
@@ -193,10 +194,10 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
       if (e.aTempo) {
         if (e.quanti >= 20 && resta <= 10 && _ultimoDetto < 10) {
           _ultimoDetto = 10;
-          _di('Dieci secondi');
+          _di(tr('Dieci secondi'));
         } else if (resta <= 3 && _ultimoDetto < 13) {
           _ultimoDetto = 13;
-          _di('Tre, due, uno');
+          _di(tr('Tre, due, uno'));
         }
         return;
       }
@@ -212,7 +213,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
         resta <= 3 &&
         _ultimoDetto < 3) {
       _ultimoDetto = 3;
-      _di('Pronti');
+      _di(tr('Pronti'));
     }
   }
 
@@ -223,26 +224,35 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
     final BloccoForza? b = _blocco;
     switch (p.tipo) {
       case _TipoPasso.riscaldamento:
-        _di('Riscaldamento: ${(p.secondi / 60).round()} minuti. Corsa '
-            'leggera sul posto, poi cerchi con le caviglie e con le anche.');
+        _di(tr('Riscaldamento: {minuti} minuti. Corsa leggera sul posto, '
+            'poi cerchi con le caviglie e con le anche.',
+            <String, Object?>{'minuti': (p.secondi / 60).round()}));
         break;
       case _TipoPasso.presenta:
         final Esercizio e = b!.esercizio;
-        _di('${p.blocco == 0 ? 'Si comincia' : 'Recupero. Poi'}: ${e.nome}. '
-            '${b.serie} serie da ${e.quanti}'
-            '${e.aTempo ? ' secondi' : ''}'
-            '${e.perLato ? (_perLato(e) ? ' per lato' : ' per gamba') : ''}.');
+        final Map<String, Object?> v = <String, Object?>{
+          'nome': e.nome,
+          'serie': b.serie,
+          'quanti': e.quanti,
+          'secondi': e.aTempo ? tr(' secondi') : '',
+          'lato': e.perLato
+              ? (_perLato(e) ? tr(' per lato') : tr(' per gamba'))
+              : '',
+        };
+        _di(p.blocco == 0
+            ? tr('Si comincia: {nome}. {serie} serie da {quanti}{secondi}{lato}.', v)
+            : tr('Recupero. Poi: {nome}. {serie} serie da {quanti}{secondi}{lato}.', v));
         break;
       case _TipoPasso.lavoro:
         final Esercizio e = b!.esercizio;
-        if (e.aTempo) _di(e.statico ? 'Tieni' : 'Via');
+        if (e.aTempo) _di(e.statico ? tr('Tieni') : tr('Via'));
         HapticFeedback.mediumImpact();
         break;
       case _TipoPasso.cambioLato:
-        _di(_perLato(b!.esercizio) ? 'Cambia lato' : 'Cambia gamba');
+        _di(_perLato(b!.esercizio) ? tr('Cambia lato') : tr('Cambia gamba'));
         break;
       case _TipoPasso.recupero:
-        _di(p.serie + 2 == b!.serie ? 'Recupero. Ultima serie dopo' : 'Recupero');
+        _di(p.serie + 2 == b!.serie ? tr('Recupero. Ultima serie dopo') : tr('Recupero'));
         break;
     }
   }
@@ -264,7 +274,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
 
   void _finisci() {
     _ticker.stop();
-    _voce.say('Fatto. Bel lavoro.');
+    _voce.say(tr('Fatto. Bel lavoro.'));
     setState(() => _finita = true);
   }
 
@@ -278,7 +288,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
     if (_pausa) {
       _voce.stopVoice();
     } else {
-      _di('Si riparte');
+      _di(tr('Si riparte'));
     }
   }
 
@@ -300,16 +310,16 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
     final bool? esci = await showDialog<bool>(
       context: context,
       builder: (BuildContext c) => AlertDialog(
-        title: const Text('Interrompere la seduta?'),
-        content: const Text('Quello che hai fatto finora non viene salvato.'),
+        title: Text(tr('Interrompere la seduta?')),
+        content: Text(tr('Quello che hai fatto finora non viene salvato.')),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('Continua'),
+            child: Text(tr('Continua')),
           ),
           TextButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('Esci'),
+            child: Text(tr('Esci')),
           ),
         ],
       ),
@@ -410,38 +420,49 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
     String sotto;
     switch (p.tipo) {
       case _TipoPasso.riscaldamento:
-        occhiello = 'RISCALDAMENTO';
+        occhiello = tr('RISCALDAMENTO');
         grande = _mmss(resta);
-        sotto = 'Corsa leggera sul posto, cerchi con le caviglie e le anche, '
-            'qualche slancio delle gambe.';
+        sotto = tr('Corsa leggera sul posto, cerchi con le caviglie e le anche, qualche '
+                    'slancio delle gambe.');
         break;
       case _TipoPasso.presenta:
-        occhiello = p.blocco == 0 ? 'SI COMINCIA' : 'RECUPERO · POI';
+        occhiello = p.blocco == 0 ? tr('SI COMINCIA') : tr('RECUPERO · POI');
         grande = _mmss(resta);
         sotto = e!.come;
         break;
       case _TipoPasso.lavoro:
-        occhiello = 'SERIE ${p.serie + 1} DI ${b!.serie}'
-            '${e!.perLato ? (p.lato == 0 ? ' · PRIMA ${_perLato(e) ? 'PARTE' : 'GAMBA'}' : ' · SECONDA ${_perLato(e) ? 'PARTE' : 'GAMBA'}') : ''}';
+        final String lato = !e!.perLato
+            ? ''
+            : _perLato(e)
+                ? (p.lato == 0 ? tr(' · PRIMA PARTE') : tr(' · SECONDA PARTE'))
+                : (p.lato == 0 ? tr(' · PRIMA GAMBA') : tr(' · SECONDA GAMBA'));
+        occhiello = tr('SERIE {numero} DI {serie}{lato}', <String, Object?>{
+          'numero': p.serie + 1,
+          'serie': b!.serie,
+          'lato': lato,
+        });
         if (e.aTempo) {
           grande = '${resta.ceil()}';
-          sotto = e.statico ? 'secondi · tieni la posizione' : 'secondi';
+          sotto = e.statico ? tr('secondi · tieni la posizione') : tr('secondi');
         } else {
           final int rip =
               ((_t / (e.ritmo * _lento)).floor() + 1).clamp(1, e.quanti);
           grande = '$rip';
-          sotto = 'di ${e.quanti}';
+          sotto = tr('di {quanti}', <String, Object?>{'quanti': e.quanti});
         }
         break;
       case _TipoPasso.cambioLato:
-        occhiello = _perLato(e!) ? 'CAMBIA LATO' : 'CAMBIA GAMBA';
+        occhiello = _perLato(e!) ? tr('CAMBIA LATO') : tr('CAMBIA GAMBA');
         grande = '${resta.ceil()}';
-        sotto = 'Stesso esercizio, dall\'altra parte.';
+        sotto = tr("Stesso esercizio, dall'altra parte.");
         break;
       case _TipoPasso.recupero:
-        occhiello = 'RECUPERO';
+        occhiello = tr('RECUPERO');
         grande = '${resta.ceil()}';
-        sotto = 'Poi serie ${p.serie + 2} di ${b!.serie}. Respira.';
+        sotto = tr('Poi serie {numero} di {serie}. Respira.', <String, Object?>{
+          'numero': p.serie + 2,
+          'serie': b!.serie,
+        });
         break;
     }
 
@@ -498,7 +519,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
                   ),
                 ),
                 Text(
-                  'ESERCIZIO ${p.blocco + 1}/${widget.seduta.blocchi.length}',
+                  tr('ESERCIZIO {p}/{seduta}', <String, Object?>{'p': p.blocco + 1, 'seduta': widget.seduta.blocchi.length}),
                   style: AppText.label.copyWith(color: forzaViola),
                 ),
               ],
@@ -542,7 +563,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
               Expanded(
                 child: _Comando(
                   icona: _lento == 1.0 ? Icons.slow_motion_video : Icons.speed,
-                  testo: _lento == 1.0 ? 'Più lento' : 'Normale',
+                  testo: _lento == 1.0 ? tr('Più lento') : tr('Normale'),
                   acceso: _lento != 1.0,
                   onTap: _cambiaLento,
                 ),
@@ -563,7 +584,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
                     onPressed: _pausaORiprendi,
                     icon: Icon(_pausa ? Icons.play_arrow : Icons.pause, size: 28),
                     label: Text(
-                      _pausa ? 'RIPRENDI' : 'PAUSA',
+                      _pausa ? tr('RIPRENDI') : tr('PAUSA'),
                       style: AppText.number(22, color: WorkoutColors.card),
                     ),
                   ),
@@ -573,7 +594,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
               Expanded(
                 child: _Comando(
                   icona: Icons.skip_next,
-                  testo: 'Salta',
+                  testo: tr('Salta'),
                   onTap: _salta,
                 ),
               ),
@@ -623,39 +644,39 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
       children: <Widget>[
         Text(
-          'FORZA PER CORRERE · ${widget.seduta.tipo.nome.toUpperCase()}',
+          tr('FORZA PER CORRERE · {toUpperCase}', <String, Object?>{'toUpperCase': widget.seduta.tipo.nome.toUpperCase()}),
           style: AppText.label.copyWith(color: forzaViola, letterSpacing: 1.4),
         ),
         const SizedBox(height: 8),
         Text(
-          'FATTO',
+          tr('FATTO'),
           style: AppText.number(64, color: WorkoutColors.cardInk)
               .copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 18),
         Row(
           children: <Widget>[
-            _Numero(valore: _mmss(_totale), etichetta: 'TEMPO'),
-            _Numero(valore: '$esercizi', etichetta: 'ESERCIZI'),
-            _Numero(valore: '$serie', etichetta: 'SERIE'),
+            _Numero(valore: _mmss(_totale), etichetta: tr('TEMPO')),
+            _Numero(valore: '$esercizi', etichetta: tr('ESERCIZI')),
+            _Numero(valore: '$serie', etichetta: tr('SERIE')),
           ],
         ),
         const SizedBox(height: 28),
         Text(
-          'Com\'è andata?',
+          tr("Com'è andata?"),
           style: AppText.title.copyWith(color: WorkoutColors.cardInk),
         ),
         const SizedBox(height: 4),
         Text(
-          'Se è stata facile per due volte di fila, alza il livello.',
+          tr('Se è stata facile per due volte di fila, alza il livello.'),
           style: AppText.caption.copyWith(color: WorkoutColors.cardInkFaint),
         ),
         const SizedBox(height: 12),
         Row(
           children: <Widget>[
-            scelta('Facile', 3),
-            scelta('Giusta', 6),
-            scelta('Dura', 8),
+            scelta(tr('Facile'), 3),
+            scelta(tr('Giusta'), 6),
+            scelta(tr('Dura'), 8),
           ],
         ),
         const SizedBox(height: 32),
@@ -671,7 +692,7 @@ class _ForzaGuidataScreenState extends State<ForzaGuidataScreen>
             ),
             onPressed: _salva,
             child: Text(
-              'SALVA',
+              tr('SALVA'),
               style: AppText.number(22, color: WorkoutColors.card),
             ),
           ),

@@ -9,6 +9,7 @@ import '../providers/forza_provider.dart';
 import '../providers/plan_provider.dart';
 import '../widgets/corridore.dart';
 import '../widgets/workout_blocks.dart';
+import '../l10n/lingua.dart';
 
 /// FORZA PER CORRERE
 /// =================
@@ -52,7 +53,7 @@ class _ForzaScreenState extends State<ForzaScreen> {
     final bool fattaOggi = forza.fattaIl(DateTime.now()) != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Forza per correre')),
+      appBar: AppBar(title: Text(tr('Forza per correre'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -74,8 +75,8 @@ class _ForzaScreenState extends State<ForzaScreen> {
                 children: <Widget>[
                   Text(
                     oggi != null && widget.seduta == null
-                        ? 'OGGI NEL PIANO'
-                        : 'A CASA · CORPO LIBERO',
+                        ? tr('OGGI NEL PIANO')
+                        : tr('A CASA · CORPO LIBERO'),
                     style: AppText.label
                         .copyWith(color: forzaViola, letterSpacing: 1.3),
                   ),
@@ -87,9 +88,13 @@ class _ForzaScreenState extends State<ForzaScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${seduta.minuti} min  ·  ${seduta.blocchi.length} '
-                    'esercizi  ·  livello ${seduta.livello}'
-                    '${seduta.corta ? '  ·  corta' : ''}',
+                    tr('{minuti} min  ·  {esercizi} esercizi  ·  livello {livello}',
+                            <String, Object?>{
+                              'minuti': seduta.minuti,
+                              'esercizi': seduta.blocchi.length,
+                              'livello': seduta.livello,
+                            }) +
+                        (seduta.corta ? tr('  ·  corta') : ''),
                     style: AppText.row.copyWith(color: WorkoutColors.cardInkSoft),
                   ),
                   const SizedBox(height: 8),
@@ -109,14 +114,14 @@ class _ForzaScreenState extends State<ForzaScreen> {
                   _Pillole<int>(
                     valori: const <int>[1, 2, 3],
                     scelto: seduta.livello,
-                    nome: (int l) => 'Livello $l',
+                    nome: (int l) => tr('Livello {l}', <String, Object?>{'l': l}),
                     onTap: (int l) => setState(() => _livello = l),
                   ),
                   const SizedBox(height: 8),
                   _Pillole<bool>(
                     valori: const <bool>[false, true],
                     scelto: seduta.corta,
-                    nome: (bool c) => c ? 'Corta' : 'Intera',
+                    nome: (bool c) => c ? tr('Corta') : tr('Intera'),
                     onTap: (bool c) => setState(() => _corta = c),
                   ),
                 ],
@@ -146,7 +151,7 @@ class _ForzaScreenState extends State<ForzaScreen> {
                     .pushNamed(AppRoutes.forzaGuidata, arguments: seduta),
                 icon: const Icon(Icons.play_arrow, size: 28),
                 label: Text(
-                  'INIZIA',
+                  tr('INIZIA'),
                   style: AppText.number(24, color: WorkoutColors.card),
                 ),
               ),
@@ -154,16 +159,16 @@ class _ForzaScreenState extends State<ForzaScreen> {
             const SizedBox(height: 8),
             Text(
               fattaOggi
-                  ? 'Oggi l\'hai già fatta. Se ne fai un\'altra, falla leggera.'
-                  : 'Il telefono puoi metterlo per terra: il corridore fa '
-                      'l\'esercizio, la voce conta, il recupero parte da solo.',
+                  ? tr("Oggi l'hai già fatta. Se ne fai un'altra, falla leggera.")
+                  : tr("Il telefono puoi metterlo per terra: il corridore fa l'esercizio, la voce "
+                        'conta, il recupero parte da solo.'),
               textAlign: TextAlign.center,
               style: AppText.caption.copyWith(color: p.inkFaint),
             ),
 
             // ------------------------------------------------ nel piano
             const SizedBox(height: 22),
-            Text('NEL PIANO', style: AppText.groupHeader.copyWith(color: p.inkFaint)),
+            Text(tr('NEL PIANO'), style: AppText.groupHeader.copyWith(color: p.inkFaint)),
             const SizedBox(height: 8),
             Material(
               color: p.surface,
@@ -172,10 +177,10 @@ class _ForzaScreenState extends State<ForzaScreen> {
                 children: <Widget>[
                   SwitchListTile(
                     value: forza.attiva,
-                    title: const Text('Metti la forza nel piano'),
-                    subtitle: const Text(
-                      'Due a settimana, una nello scarico. Mai il giorno prima '
-                      'di ripetute, lungo o gara.',
+                    title: Text(tr('Metti la forza nel piano')),
+                    subtitle: Text(
+                      tr('Due a settimana, una nello scarico. Mai il giorno prima di ripetute, '
+                          'lungo o gara.'),
                     ),
                     onChanged: forza.setAttiva,
                   ),
@@ -185,7 +190,7 @@ class _ForzaScreenState extends State<ForzaScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text('Livello nel piano',
+                        Text(tr('Livello nel piano'),
                             style: AppText.row.copyWith(color: p.ink)),
                         const SizedBox(height: 8),
                         Wrap(
@@ -194,7 +199,7 @@ class _ForzaScreenState extends State<ForzaScreen> {
                           children: <Widget>[
                             for (final int? l in <int?>[null, 1, 2, 3])
                               ChoiceChip(
-                                label: Text(l == null ? 'Automatico' : '$l'),
+                                label: Text(l == null ? tr('Automatico') : '$l'),
                                 selected: forza.livelloScelto == l,
                                 selectedColor: forzaViola.withValues(alpha: 0.35),
                                 onSelected: (_) => forza.setLivello(l),
@@ -203,9 +208,8 @@ class _ForzaScreenState extends State<ForzaScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Automatico: livello 1 nella prima metà della '
-                          'costruzione, poi 2. Il 3 lo scegli tu, quando il 2 '
-                          'è facile.',
+                          tr('Automatico: livello 1 nella prima metà della costruzione, poi 2. Il 3 lo '
+                              'scegli tu, quando il 2 è facile.'),
                           style: AppText.caption.copyWith(color: p.inkFaint),
                         ),
                       ],
@@ -214,11 +218,13 @@ class _ForzaScreenState extends State<ForzaScreen> {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.grid_view_rounded, color: forzaViola),
-                    title: Text('Tutti gli esercizi (${eserciziForza.length})'),
+                    title: Text(tr('Tutti gli esercizi ({eserciziForza})', <String, Object?>{'eserciziForza': eserciziForza.length})),
                     subtitle: Text(ultime == 0
-                        ? 'Ancora nessuna seduta fatta'
-                        : '$ultime ${ultime == 1 ? 'seduta' : 'sedute'} '
-                            'nelle ultime quattro settimane'),
+                        ? tr('Ancora nessuna seduta fatta')
+                        : ultime == 1
+                            ? tr('1 seduta nelle ultime quattro settimane')
+                            : tr('{n} sedute nelle ultime quattro settimane',
+                                <String, Object?>{'n': ultime})),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () =>
                         Navigator.of(context).pushNamed(AppRoutes.forzaLibreria),
@@ -403,7 +409,7 @@ Future<void> mostraEsercizio(BuildContext context, Esercizio e) {
             ),
             const SizedBox(height: 8),
             Text(
-              '${e.famiglia.nome.toUpperCase()} · LIVELLO ${e.livello}',
+              tr('{toUpperCase} · LIVELLO {livello}', <String, Object?>{'toUpperCase': e.famiglia.nome.toUpperCase(), 'livello': e.livello}),
               style: AppText.label.copyWith(color: forzaViola, letterSpacing: 1.3),
             ),
             const SizedBox(height: 4),
@@ -430,7 +436,7 @@ Future<void> mostraEsercizio(BuildContext context, Esercizio e) {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Lavora: ${e.cosa}.',
+                    tr('Lavora: {cosa}.', <String, Object?>{'cosa': e.cosa}),
                     style:
                         AppText.caption.copyWith(color: WorkoutColors.cardInkFaint),
                   ),

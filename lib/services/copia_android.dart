@@ -108,7 +108,7 @@ class CopiaAndroid {
   /// "3,2 MB".
   static String peso(int byte) {
     final double mb = byte / (1024 * 1024);
-    if (mb < 0.1) return 'meno di 0,1 MB';
+    if (mb < 0.1) return tr('meno di 0,1 MB');
     return '${mb.toStringAsFixed(1).replaceAll('.', Lingua.virgola)} MB';
   }
 
@@ -126,27 +126,25 @@ class CopiaAndroid {
     if (s.ferma) {
       final int? b = s.byteTroppo;
       righe.add(
-        'La copia automatica si è fermata: l\'archivio '
-        '${b == null ? '' : '(${peso(b)}) '}supera i 25 MB che Google tiene '
-        'per ogni app. Usa "Salva una copia" qui sotto.',
+        tr("La copia automatica si è fermata: l'archivio {b}supera i 25 MB che Google "
+            'tiene per ogni app. Usa "Salva una copia" qui sotto.', <String, Object?>{'b': b == null ? '' : '(${peso(b)}) '}),
       );
     } else {
       final DateTime? f = s.fatta;
       if (f == null) {
         righe.add(
-          'Android non ha ancora fatto una copia automatica di Falcata. Di '
-          'solito la fa una volta al giorno, di notte, col telefono in carica '
-          'e in Wi-Fi, se nelle impostazioni del telefono il backup Google è '
-          'attivo.',
+          tr('Android non ha ancora fatto una copia automatica di Falcata. Di solito la '
+              'fa una volta al giorno, di notte, col telefono in carica e in Wi-Fi, se '
+              'nelle impostazioni del telefono il backup Google è attivo.'),
         );
       } else {
         final String quando = formatRelativeDay(f, now: ora);
         final String alle = formatTimeShort(f);
-        righe.add('Ultima copia automatica: $quando alle $alle.');
+        righe.add(tr('Ultima copia automatica: {quando} alle {alle}.', <String, Object?>{'quando': quando, 'alle': alle}));
         if (giorniFra(f, ora) > 3) {
           righe.add(
-            'È passato un po\': controlla che nelle impostazioni del telefono '
-            'il backup Google sia attivo.',
+            tr("È passato un po': controlla che nelle impostazioni del telefono il backup "
+                'Google sia attivo.'),
           );
         }
       }
@@ -157,17 +155,16 @@ class CopiaAndroid {
       final int percento = (b * 100 / quotaByte).round();
       righe.add(
         percento >= 80
-            ? 'L\'archivio pesa ${peso(b)}: è vicino al limite di 25 MB. '
-                'Salva anche una copia a mano.'
-            : 'L\'archivio pesa ${peso(b)} su 25 MB disponibili.',
+            ? tr("L'archivio pesa {peso}: è vicino al limite di 25 MB. Salva anche una "
+                  'copia a mano.', <String, Object?>{'peso': peso(b)})
+            : tr("L'archivio pesa {peso} su 25 MB disponibili.", <String, Object?>{'peso': peso(b)}),
       );
     }
 
     final DateTime? r = s.rimessa;
     if (r != null && giorniFra(r, ora) <= 30) {
       righe.add(
-        'L\'archivio è stato rimesso da una copia automatica il '
-        '${formatDateShort(r)}.',
+        tr("L'archivio è stato rimesso da una copia automatica il {formatDateShort}.", <String, Object?>{'formatDateShort': formatDateShort(r)}),
       );
     }
     return righe.join(' ');

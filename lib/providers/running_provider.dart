@@ -122,6 +122,8 @@ class RunningProvider extends ChangeNotifier {
     _tapis = attivo;
     if (attivo) {
       unawaited(_stopGpsStream());
+      // Senza GPS la fascia non aspetta niente: la si cerca subito.
+      unawaited(_heart?.connectSaved());
     } else if (_gpsAvailability.isReady) {
       unawaited(_startGpsStream());
     }
@@ -440,10 +442,6 @@ class RunningProvider extends ChangeNotifier {
       // Si avvia subito lo stream per agganciare il segnale prima dello START.
       await _startGpsStream();
 
-      // La fascia si collega adesso, mentre si aspetta il GPS: allo START il
-      // battito c'e' gia'. Non si aspetta: senza fascia si corre lo stesso.
-      unawaited(_heart?.connectSaved());
-
       // Il permesso per il sensore dei passi si chiede QUI, mentre si aspetta
       // il segnale, e non allo START.
       //
@@ -459,6 +457,11 @@ class RunningProvider extends ChangeNotifier {
       // un dato in piu', non una condizione per correre.
       if (request) unawaited(_native.requestStepPermission());
     }
+    // La fascia si collega adesso, mentre si aspetta il GPS: allo START il
+    // battito c'e' gia'. Non si aspetta: senza fascia si corre lo stesso.
+    // Si collega anche col GPS spento: la fascia va col Bluetooth, e sul
+    // tapis roulant il GPS non si accende proprio.
+    if (!isActive) unawaited(_heart?.connectSaved());
     notifyListeners();
     return _gpsAvailability;
   }
@@ -497,6 +500,10 @@ class RunningProvider extends ChangeNotifier {
     }
 
     _resetInternals();
+
+    // Se la fascia non si era ancora collegata (Bluetooth acceso solo
+    // adesso, o GPS spento all'apertura), ci si riprova qui.
+    unawaited(_heart?.connectSaved());
 
     _workout = workout;
     if (workout != null && workout.expand().isNotEmpty) {

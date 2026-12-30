@@ -12,6 +12,7 @@ import '../models/running_shoe.dart';
 import '../models/training_plan.dart';
 import '../models/user_settings.dart';
 import '../models/workout.dart';
+import '../l10n/lingua.dart';
 
 /// Storage locale su file JSON.
 ///
@@ -409,7 +410,7 @@ class StorageService {
         if (raw != null) contenuto[nome] = raw;
       }
       if (contenuto.isEmpty) {
-        lastError = 'Non c\'è ancora niente da salvare.';
+        lastError = tr("Non c'è ancora niente da salvare.");
         return null;
       }
       lastError = null;
@@ -421,7 +422,7 @@ class StorageService {
         'file': contenuto,
       });
     } catch (error) {
-      lastError = 'Copia non riuscita: $error';
+      lastError = tr('Copia non riuscita: {error}', <String, Object?>{'error': error});
       return null;
     }
   }
@@ -444,21 +445,21 @@ class StorageService {
     try {
       decodificato = jsonDecode(raw);
     } catch (_) {
-      return const BackupReport.failed('Questo file non è leggibile.');
+      return BackupReport.failed(tr('Questo file non è leggibile.'));
     }
 
     if (decodificato is! Map) {
-      return const BackupReport.failed('Questo non è un file di Falcata.');
+      return BackupReport.failed(tr('Questo non è un file di Falcata.'));
     }
     if (decodificato['tipo'] != backupMarker) {
-      return const BackupReport.failed(
-        'Questo non è una copia di Falcata. Non ho toccato niente.',
+      return BackupReport.failed(
+        tr('Questo non è una copia di Falcata. Non ho toccato niente.'),
       );
     }
 
     final Object? file = decodificato['file'];
     if (file is! Map) {
-      return const BackupReport.failed('La copia è vuota o danneggiata.');
+      return BackupReport.failed(tr('La copia è vuota o danneggiata.'));
     }
 
     // --- primo giro: si controlla, senza scrivere niente ---
@@ -467,19 +468,19 @@ class StorageService {
       final Object? contenuto = file[nome];
       if (contenuto == null) continue;
       if (contenuto is! String) {
-        return BackupReport.failed('Il pezzo "$nome" è danneggiato.');
+        return BackupReport.failed(tr('Il pezzo "{nome}" è danneggiato.', <String, Object?>{'nome': nome}));
       }
       try {
         jsonDecode(contenuto);
       } catch (_) {
-        return BackupReport.failed('Il pezzo "$nome" non è leggibile.');
+        return BackupReport.failed(tr('Il pezzo "{nome}" non è leggibile.', <String, Object?>{'nome': nome}));
       }
       daScrivere[nome] = contenuto;
     }
 
     if (daScrivere.isEmpty) {
-      return const BackupReport.failed(
-        'Nella copia non c\'è niente che questa versione sappia leggere.',
+      return BackupReport.failed(
+        tr("Nella copia non c'è niente che questa versione sappia leggere."),
       );
     }
 
@@ -527,27 +528,30 @@ class BackupReport {
   String get summary {
     final String? problema = error;
     if (problema != null) return problema;
-    const Map<String, String> nomi = <String, String>{
-      StorageService.activitiesFileName: 'le corse',
-      StorageService.settingsFileName: 'le impostazioni',
-      StorageService.shoesFileName: 'le scarpe',
-      StorageService.workoutsFileName: 'gli allenamenti',
-      StorageService.planFileName: 'il piano',
-      StorageService.profileFileName: 'il profilo',
-      StorageService.checkInsFileName: 'i check-in',
-      StorageService.coachWeeksFileName: 'le settimane del coach',
-      StorageService.pausaFileName: 'la pausa',
-      StorageService.scambiFileName: 'le sedute scambiate',
-      StorageService.forzaFileName: 'la forza',
-      StorageService.riscaldamentiFileName: 'i controlli della forma',
+    final Map<String, String> nomi = <String, String>{
+      StorageService.activitiesFileName: tr('le corse'),
+      StorageService.settingsFileName: tr('le impostazioni'),
+      StorageService.shoesFileName: tr('le scarpe'),
+      StorageService.workoutsFileName: tr('gli allenamenti'),
+      StorageService.planFileName: tr('il piano'),
+      StorageService.profileFileName: tr('il profilo'),
+      StorageService.checkInsFileName: tr('i check-in'),
+      StorageService.coachWeeksFileName: tr('le settimane del coach'),
+      StorageService.pausaFileName: tr('la pausa'),
+      StorageService.scambiFileName: tr('le sedute scambiate'),
+      StorageService.forzaFileName: tr('la forza'),
+      StorageService.riscaldamentiFileName: tr('i controlli della forma'),
     };
     final List<String> pezzi = <String>[
       for (final String f in restored)
         if (nomi[f] != null) nomi[f]!,
     ];
-    if (pezzi.isEmpty) return 'Ripristino completato.';
-    if (pezzi.length == 1) return 'Ho rimesso ${pezzi.first}.';
+    if (pezzi.isEmpty) return tr('Ripristino completato.');
+    if (pezzi.length == 1) return tr('Ho rimesso {first}.', <String, Object?>{'first': pezzi.first});
     final String ultimo = pezzi.removeLast();
-    return 'Ho rimesso ${pezzi.join(', ')} e $ultimo.';
+    return tr('Ho rimesso {pezzi} e {ultimo}.', <String, Object?>{
+      'pezzi': pezzi.join(', '),
+      'ultimo': ultimo,
+    });
   }
 }

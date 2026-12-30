@@ -1,3 +1,5 @@
+import '../l10n/lingua.dart';
+
 /// Cosa e' gratis e cosa si paga una volta sola.
 ///
 /// LA DECISIONE, PRIMA DEL CODICE
@@ -70,19 +72,19 @@ extension FeatureInfo on Feature {
   String get title {
     switch (this) {
       case Feature.recording:
-        return 'Registrare le corse';
+        return tr('Registrare le corse');
       case Feature.workouts:
-        return 'Allenamenti e coach vocale';
+        return tr('Allenamenti e coach vocale');
       case Feature.route:
-        return 'Percorso e dislivello';
+        return tr('Percorso e dislivello');
       case Feature.records:
-        return 'Record e statistiche';
+        return tr('Record e statistiche');
       case Feature.plan:
-        return 'Il piano di allenamento';
+        return tr('Il piano di allenamento');
       case Feature.fitness:
-        return 'Forma, passi e previsioni';
+        return tr('Forma, passi e previsioni');
       case Feature.adaptive:
-        return 'Carico, fatica e prontezza';
+        return tr('Carico, fatica e prontezza');
     }
   }
 
@@ -90,22 +92,21 @@ extension FeatureInfo on Feature {
   String get summary {
     switch (this) {
       case Feature.recording:
-        return 'GPS, giri, storico, anche a schermo spento.';
+        return tr('GPS, giri, storico, anche a schermo spento.');
       case Feature.workouts:
-        return 'Ripetute guidate a voce, con il passo obiettivo.';
+        return tr('Ripetute guidate a voce, con il passo obiettivo.');
       case Feature.route:
-        return 'Il giro che hai fatto e quanto hai salito.';
+        return tr('Il giro che hai fatto e quanto hai salito.');
       case Feature.records:
-        return 'I tuoi migliori su ogni distanza, e i numeri del mese.';
+        return tr('I tuoi migliori su ogni distanza, e i numeri del mese.');
       case Feature.plan:
-        return 'Settimane scritte sui giorni e sul tempo che hai davvero, '
-            'con i passi calcolati sulla tua forma.';
+        return tr('Settimane scritte sui giorni e sul tempo che hai davvero, con i passi '
+                   'calcolati sulla tua forma.');
       case Feature.fitness:
-        return 'Quanto vali adesso, a che passo allenarti, che tempo faresti '
-            'in gara.';
+        return tr('Quanto vali adesso, a che passo allenarti, che tempo faresti in gara.');
       case Feature.adaptive:
-        return 'Quanto ti è costata una seduta, quanta ne hai nelle gambe, '
-            'e se oggi conviene tirare.';
+        return tr('Quanto ti è costata una seduta, quanta ne hai nelle gambe, e se oggi '
+                   'conviene tirare.');
     }
   }
 }
